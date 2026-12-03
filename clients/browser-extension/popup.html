@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 340px; padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    background: #0b101b; color: #f1f5f9;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .logo { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+  .logo span { color: #38bdf8; }
+  .plan-pill {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+    background: rgba(56,189,248,0.14); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3);
+  }
+  .plan-pill.pro { background: rgba(52,211,153,0.16); color: #34d399; border-color: rgba(52,211,153,0.4); }
+  .btn-rec {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444, #f97316); color: #fff;
+    font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 10px;
+  }
+  .btn-studio {
+    width: 100%; padding: 9px; border: 1px solid #24324b; border-radius: 9px;
+    background: #131c2e; color: #cbd5e1; font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  .vault-head {
+    display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8;
+    margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .vault-list { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .v-item {
+    background: #131c2e; border: 1px solid #1e2b42; border-radius: 8px;
+    padding: 8px 10px; cursor: pointer; font-size: 12px;
+  }
+  .v-item:hover { border-color: #38bdf8; }
+  .v-sub { font-size: 10.5px; color: #64748b; margin-top: 2px; }
+  .up-box {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #1e293b;
+    font-size: 11.5px; color: #94a3b8;
+  }
+  .up-links { display: flex; justify-content: space-between; margin-top: 6px; }
+  a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="logo">Step<span>Cast</span></div>
+    <span class="plan-pill" id="plan-badge">FREE PLAN</span>
+  </div>
+  <button class="btn-rec" id="btn-start">● Record Current Tab</button>
+  <button class="btn-studio" id="btn-open-vault">Open SOP Playbook Studio →</button>
+
+  <div class="vault-head">
+    <span>Your SOP Vault</span>
+    <span id="vault-count">0 guides</span>
+  </div>
+  <div class="vault-list" id="vault-list"></div>
+
+  <div class="up-box" id="up-box">
+    <div>Remove watermark & unlock unlimited SOP cloud exports:</div>
+    <div class="up-links">
+      <a href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" target="_blank">Pro $9/mo →</a>
+      <a href="https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G" target="_blank">Annual $69/yr (Save 36%)</a>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

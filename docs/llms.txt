@@ -1,0 +1,6 @@
+# StepCast
+> 1-Click Auto-Zoom Interactive SOP & Bug Replay Client (macOS App + Browser Extension)
+- Website: https://stepcast.meloza.app/
+- Web Studio: https://stepcast.meloza.app/web-studio.html
+- Scribe Alternative: https://stepcast.meloza.app/scribehow-alternative.html
+- Jam.dev Alternative: https://stepcast.meloza.app/jam-dev-alternative.html

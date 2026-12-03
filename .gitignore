@@ -1,0 +1,4 @@
+release_artifacts/
+__pycache__/
+*.pyc
+.DS_Store
