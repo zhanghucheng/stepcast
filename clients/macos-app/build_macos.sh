@@ -175,9 +175,10 @@ cat > "$DMG_STAGE/First-Run-macOS-Tip.txt" << 'TXT'
 StepCast Desktop Studio for macOS (v0.2.0 Universal)
 ====================================================
 1. Drag StepCast.app into your Applications folder.
-2. If macOS Gatekeeper says "unidentified developer" on first launch:
-   Right-click StepCast.app -> Open -> click "Open"
-   (or run in Terminal: xattr -dr com.apple.quarantine /Applications/StepCast.app)
+2. Because this open-source build is not yet Apple-notarized:
+   On first launch, click "Done" on the macOS Gatekeeper dialog, then open:
+   System Settings -> Privacy & Security -> scroll to Security -> click "Open Anyway" next to StepCast.
+   (Alternatively, build locally from source via clients/macos-app/build_macos.sh or use Web Studio at https://stepcast.meloza.app/web-studio.html)
 3. To capture your screen, grant Screen Recording permission in:
    System Settings -> Privacy & Security -> Screen Recording -> StepCast
    (Optional: enable Accessibility for automatic capture on every mouse click.)

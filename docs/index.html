@@ -3428,14 +3428,14 @@
         primaryDmgBtn.addEventListener("click", function () {
           railToast.textContent = isWinVisitor
             ? "Downloading StepCast-Windows-Setup-v0.1.0.exe"
-            : "Downloading StepCast-macOS-v0.1.0.dmg";
+            : "Downloading macOS DMG (unsigned indie build: allow once in System Settings -> Privacy & Security -> Open Anyway, or use Web Studio with zero install)";
           railToast.classList.add("is-visible");
         });
       }
       if (altOsBtn && railToast) {
         altOsBtn.addEventListener("click", function () {
           railToast.textContent = isWinVisitor
-            ? "Downloading StepCast-macOS-v0.1.0.dmg"
+            ? "Downloading macOS DMG (unsigned indie build: allow once in System Settings -> Privacy & Security -> Open Anyway)"
             : "Downloading StepCast-Windows-Setup-v0.1.0.exe";
           railToast.classList.add("is-visible");
         });
