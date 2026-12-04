@@ -1,42 +1,238 @@
 /**
- * StepCast Studio Core (Shared across Browser Extension & Native macOS Desktop Client)
- * Handles interactive spotlight zoom, compounding SOP vault search, cryptographic Pro license verification,
- * and viral interactive HTML / Share-Link / Markdown exports.
+ * StepCast Studio Core (Shared across macOS Native App, Windows Native App, Browser Extension & Web Studio)
  */
 
 const PRO_COMMITMENT_SHA256 = "c91a885d39aee5d3a16a055cf792c47639141b0ae328f0a5bec628142d23f0b0";
 
+/* ---------- Native Bridge Detection ---------- */
+const NativeBridge = (() => {
+  const hasMacBridge = () => Boolean(window.STEPCAST_NATIVE && typeof window.STEPCAST_NATIVE.invoke === "function");
+  return {
+    isNative() {
+      return hasMacBridge();
+    },
+    platform() {
+      return hasMacBridge() ? window.STEPCAST_NATIVE.platform || "macos" : "web";
+    },
+    async invoke(action, payload = {}) {
+      if (!hasMacBridge()) return null;
+      return window.STEPCAST_NATIVE.invoke(action, payload);
+    },
+  };
+})();
+
+/* ---------- Pure JS SHA-256 Fallback (works even outside HTTPS / crypto.subtle) ---------- */
+function sha256Fallback(ascii) {
+  function rightRotate(value, amount) {
+    return (value >>> amount) | (value << (32 - amount));
+  }
+  const maxWord = Math.pow(2, 32);
+  let result = "";
+  const words = [];
+  const utf8 = unescape(encodeURIComponent(ascii));
+  const bitLength = utf8.length * 8;
+  const hash = [];
+  const k = [];
+  let primeCounter = 0;
+  const isComposite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  let padded = utf8 + "\x80";
+  while ((padded.length % 64) - 56) padded += "\x00";
+  for (let i = 0; i < padded.length; i++) {
+    const j = padded.charCodeAt(i);
+    words[i >> 2] |= j << (((3 - i) % 4) * 8);
+  }
+  words[words.length] = (bitLength / maxWord) | 0;
+  words[words.length] = bitLength;
+
+  for (let j = 0; j < words.length; ) {
+    const w = words.slice(j, (j += 16));
+    const oldHash = hash.slice(0);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 =
+        hash[7] +
+        (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+        ((e & hash[5]) ^ (~e & hash[6])) +
+        k[i] +
+        (w[i] =
+          i < 16
+            ? w[i]
+            : (w[i - 16] +
+                (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                w[i - 7] +
+                (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+              0);
+      const temp2 =
+        (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+        ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.unshift((temp1 + temp2) | 0);
+      hash[4] = (hash[4] + temp1) | 0;
+      hash.pop();
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
+async function sha256Hex(str) {
+  try {
+    if (typeof crypto !== "undefined" && crypto.subtle && typeof crypto.subtle.digest === "function") {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (_) {
+    // Fall back to pure JS SHA-256
+  }
+  return sha256Fallback(str);
+}
+
+/* ---------- Storage Adapter (Native Disk -> Extension -> LocalStorage) ---------- */
 const StorageAdapter = {
   async load() {
+    if (NativeBridge.isNative()) {
+      try {
+        const res = await NativeBridge.invoke("storage.load");
+        if (res && typeof res === "object") {
+          return {
+            stepcast_vault: Array.isArray(res.stepcast_vault) ? res.stepcast_vault : [],
+            stepcast_pro_license: res.stepcast_pro_license || null,
+          };
+        }
+      } catch (e) {
+        console.warn("Native storage.load failed:", e);
+      }
+    }
     if (typeof chrome !== "undefined" && chrome.storage?.local) {
       return new Promise((resolve) =>
         chrome.storage.local.get(["stepcast_vault", "stepcast_pro_license"], resolve)
       );
     }
-    return {
-      stepcast_vault: JSON.parse(localStorage.getItem("stepcast_vault") || "[]"),
-      stepcast_pro_license: JSON.parse(localStorage.getItem("stepcast_pro_license") || "null"),
-    };
+    try {
+      return {
+        stepcast_vault: JSON.parse(localStorage.getItem("stepcast_vault") || "[]"),
+        stepcast_pro_license: JSON.parse(localStorage.getItem("stepcast_pro_license") || "null"),
+      };
+    } catch (_) {
+      return { stepcast_vault: [], stepcast_pro_license: null };
+    }
   },
   async save(patch) {
+    if (NativeBridge.isNative()) {
+      try {
+        await NativeBridge.invoke("storage.save", patch);
+        return;
+      } catch (e) {
+        console.warn("Native storage.save failed:", e);
+      }
+    }
     if (typeof chrome !== "undefined" && chrome.storage?.local) {
       return new Promise((resolve) => chrome.storage.local.set(patch, resolve));
     }
-    for (const [k, v] of Object.entries(patch)) {
-      localStorage.setItem(k, JSON.stringify(v));
+    try {
+      for (const [k, v] of Object.entries(patch)) {
+        localStorage.setItem(k, JSON.stringify(v));
+      }
+    } catch (e) {
+      showToast("Storage full in browser cache. Export HTML to back up your guide.");
     }
   },
 };
 
+/* ---------- Clipboard & External Link Helpers ---------- */
+async function copyTextReliable(text) {
+  if (NativeBridge.isNative()) {
+    const res = await NativeBridge.invoke("clipboard.write", { text });
+    if (res?.ok) return true;
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {}
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch (_) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function openExternalUrl(url) {
+  if (NativeBridge.isNative()) {
+    NativeBridge.invoke("openExternal", { url });
+  } else {
+    window.open(url, "_blank", "noopener");
+  }
+}
+
+/* ---------- Toast & Status UI ---------- */
+let toastTimer = null;
+function showToast(msg, actionLabel = "", onAction = null) {
+  const el = document.getElementById("toast");
+  const msgEl = document.getElementById("toast-msg");
+  if (!el || !msgEl) return;
+  msgEl.textContent = msg;
+  const oldBtn = el.querySelector("button");
+  if (oldBtn) oldBtn.remove();
+  if (actionLabel && typeof onAction === "function") {
+    const btn = document.createElement("button");
+    btn.textContent = actionLabel;
+    btn.addEventListener("click", () => {
+      onAction();
+      el.classList.remove("show");
+    });
+    el.appendChild(btn);
+  }
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), actionLabel ? 6500 : 3200);
+}
+
+function setStatus(text) {
+  const el = document.getElementById("status-text");
+  if (el) el.textContent = text;
+}
+
+/* ---------- Sample Guide ---------- */
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function makeSampleSvgDataUrl(stepNum, label, cx, cy) {
-  const safeLabel = String(label).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const safeLabel = escapeHtml(label);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
     <rect width="960" height="600" fill="#EAE9E3"/>
     <rect x="40" y="36" width="880" height="528" rx="6" fill="#F7F6F2" stroke="#141413" stroke-width="2"/>
     <rect x="40" y="36" width="210" height="528" rx="6" fill="#E1E0D8" stroke="#141413" stroke-width="2"/>
     <text x="68" y="84" fill="#141413" font-family="sans-serif" font-weight="bold" font-size="20">Meloza Console</text>
-    <rect x="64" y="120" width="160" height="36" rx="4" fill="${stepNum === 1 ? '#141413' : '#EAE9E3'}"/>
-    <text x="80" y="143" fill="${stepNum === 1 ? '#F7F6F2' : '#141413'}" font-family="sans-serif" font-weight="bold" font-size="14">Balance &amp; Payouts</text>
+    <rect x="64" y="120" width="160" height="36" rx="4" fill="${stepNum === 1 ? "#141413" : "#EAE9E3"}"/>
+    <text x="80" y="143" fill="${stepNum === 1 ? "#F7F6F2" : "#141413"}" font-family="sans-serif" font-weight="bold" font-size="14">Balance &amp; Payouts</text>
     <rect x="290" y="90" width="580" height="148" rx="4" fill="#EAE9E3" stroke="#BEBDB4" stroke-width="1.5"/>
     <text x="320" y="135" fill="#4E4D48" font-family="sans-serif" font-weight="bold" font-size="15">Step ${stepNum} Optical Capture Surface</text>
     <text x="320" y="178" fill="#141413" font-family="sans-serif" font-weight="bold" font-size="24">${safeLabel}</text>
@@ -49,7 +245,7 @@ function makeSampleSvgDataUrl(stepNum, label, cx, cy) {
 function createSampleGuide() {
   return {
     id: "sc_sample_" + Date.now().toString(36),
-    title: "How to Connect Payout Account & Export API Keys",
+    title: "Sample SOP: Connect Payout & Export API Keys",
     startedAt: new Date().toISOString(),
     steps: [
       {
@@ -63,16 +259,16 @@ function createSampleGuide() {
       },
       {
         index: 2,
-        actionTitle: 'Select "Alipay (Individual)" & verify real-name profile',
+        actionTitle: 'Select payout method & mask personal details',
         clickXRatio: 0.58,
         clickYRatio: 0.52,
         zoom: 1.9,
-        blurRects: [{ x: 0.34, y: 0.26, w: 0.32, h: 0.08 }],
+        blurRects: [{ x: 0.34, y: 0.26, w: 0.32, h: 0.09 }],
         screenshot: makeSampleSvgDataUrl(2, "Configure Verified Payout", 0.58, 0.52),
       },
       {
         index: 3,
-        actionTitle: 'Click "Save Default Payout" to activate auto-settlement',
+        actionTitle: 'Click "Save Default Payout" to activate settlement',
         clickXRatio: 0.72,
         clickYRatio: 0.68,
         zoom: 1.8,
@@ -83,14 +279,6 @@ function createSampleGuide() {
   };
 }
 
-async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/**
- * License format: SC1-<PLAN>-<SECRET_TOKEN>
- */
 async function verifyProLicenseKey(rawKey) {
   const trimmed = (rawKey || "").trim();
   const m = /^SC1-(MONTHLY|ANNUAL)-([A-Za-z0-9_-]{16,})$/.exec(trimmed);
@@ -100,10 +288,18 @@ async function verifyProLicenseKey(rawKey) {
   return { valid: true, plan: m[1], activatedAt: new Date().toISOString() };
 }
 
+/* ---------- State ---------- */
 let vault = [];
 let proLicense = null;
 let currentGuide = null;
 let activeStepIdx = 0;
+let zoomPreviewEnabled = true;
+let isRecording = false;
+let playTimer = null;
+
+async function persistVault() {
+  await StorageAdapter.save({ stepcast_vault: vault });
+}
 
 async function init() {
   const data = await StorageAdapter.load();
@@ -112,75 +308,161 @@ async function init() {
 
   if (vault.length === 0) {
     vault.push(createSampleGuide());
-    await StorageAdapter.save({ stepcast_vault: vault });
+    await persistVault();
   }
 
   const reqId = new URLSearchParams(location.search).get("id");
   currentGuide = vault.find((g) => g.id === reqId) || vault[0];
+
+  if (NativeBridge.isNative()) {
+    const envBadge = document.getElementById("env-badge");
+    if (envBadge) {
+      envBadge.textContent = "macOS Native";
+      envBadge.classList.remove("hidden");
+    }
+    refreshPermissions();
+  } else {
+    // Web / Extension: show screen capture via browser getDisplayMedia fallback
+    setStatus("Web Studio — capture screen via browser or drop screenshots");
+  }
+
   updateLicenseUi();
   renderSidebar();
   renderStage();
 }
 
+async function refreshPermissions() {
+  if (!NativeBridge.isNative()) return;
+  try {
+    const p = await NativeBridge.invoke("permissions.status");
+    const scPill = document.getElementById("perm-screen");
+    const axPill = document.getElementById("perm-ax");
+    if (scPill) {
+      scPill.classList.remove("hidden");
+      scPill.classList.toggle("ok", Boolean(p?.screen));
+      document.getElementById("perm-screen-lbl").textContent = p?.screen ? "Screen Ready" : "Grant Screen Access";
+    }
+    if (axPill) {
+      axPill.classList.remove("hidden");
+      axPill.classList.toggle("ok", Boolean(p?.accessibility));
+      document.getElementById("perm-ax-lbl").textContent = p?.accessibility ? "Auto-Click Ready" : "Enable Auto-Click";
+    }
+  } catch (_) {}
+}
+
 function updateLicenseUi() {
   const el = document.getElementById("lic-status");
+  if (!el) return;
   if (proLicense?.active) {
-    el.textContent = `⚡ PRO (${proLicense.plan})`;
-    el.style.background = "rgba(52,211,153,0.18)";
-    el.style.color = "#34d399";
+    el.textContent = `PRO (${proLicense.plan})`;
+    el.classList.add("pro");
+  } else {
+    el.textContent = "Free Edition";
+    el.classList.remove("pro");
   }
 }
 
 function renderSidebar(filter = "") {
-  const q = filter.toLowerCase().trim();
+  const q = (filter || "").toLowerCase().trim();
   const items = vault.filter(
     (g) =>
       !q ||
-      g.title.toLowerCase().includes(q) ||
-      g.steps.some((s) => s.actionTitle.toLowerCase().includes(q))
+      (g.title || "").toLowerCase().includes(q) ||
+      (g.steps || []).some((s) => (s.actionTitle || "").toLowerCase().includes(q))
   );
   const container = document.getElementById("vault-items");
   container.innerHTML = items
     .map(
       (g) => `
-    <div class="g-card ${currentGuide?.id === g.id ? "active" : ""}" data-id="${g.id}">
-      <div style="font-weight:700;margin-bottom:3px;">${g.title}</div>
-      <div style="font-size:11px;color:var(--muted);">${g.steps.length} steps</div>
+    <div class="g-card ${currentGuide?.id === g.id ? "active" : ""}" data-id="${escapeHtml(g.id)}">
+      <div class="g-card-row">
+        <div style="font-weight:700;margin-bottom:2px;word-break:break-word;">${escapeHtml(g.title || "Untitled SOP")}</div>
+        <button class="g-del" data-del="${escapeHtml(g.id)}" title="Delete guide">×</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);">${(g.steps || []).length} steps</div>
     </div>`
     )
     .join("");
 
   container.querySelectorAll(".g-card").forEach((card) => {
-    card.addEventListener("click", () => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".g-del")) return;
+      stopPlayback();
       currentGuide = vault.find((x) => x.id === card.dataset.id);
       activeStepIdx = 0;
       renderSidebar(document.getElementById("inp-search").value);
       renderStage();
     });
   });
+
+  container.querySelectorAll(".g-del").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.del;
+      vault = vault.filter((x) => x.id !== id);
+      if (vault.length === 0) {
+        vault.push(createSampleGuide());
+      }
+      if (currentGuide?.id === id) {
+        currentGuide = vault[0];
+        activeStepIdx = 0;
+      }
+      await persistVault();
+      renderSidebar(document.getElementById("inp-search").value);
+      renderStage();
+      showToast("Guide removed");
+    });
+  });
 }
 
 function renderStage() {
-  if (!currentGuide || !currentGuide.steps.length) return;
-  const step = currentGuide.steps[activeStepIdx] || currentGuide.steps[0];
-  document.getElementById("guide-title").value = currentGuide.title;
-  document.getElementById("step-img").src = step.screenshot || "";
+  const emptyEl = document.getElementById("empty-stage");
+  const imgEl = document.getElementById("step-img");
+  const dotEl = document.getElementById("pulse-dot");
+  const blurBox = document.getElementById("blur-container");
+  const chips = document.getElementById("step-chips");
+
+  if (!currentGuide) return;
+  document.getElementById("guide-title").value = currentGuide.title || "";
+
+  if (!currentGuide.steps || currentGuide.steps.length === 0) {
+    emptyEl.classList.remove("hidden");
+    imgEl.removeAttribute("src");
+    dotEl.classList.add("hidden");
+    blurBox.innerHTML = "";
+    chips.innerHTML = "";
+    document.getElementById("step-caption").textContent = "0 steps — Capture a screen or import an image to begin";
+    document.getElementById("inp-step-title").value = "";
+    document.getElementById("lbl-coords").textContent = "X: — · Y: —";
+    return;
+  }
+
+  emptyEl.classList.add("hidden");
+  dotEl.classList.remove("hidden");
+  if (activeStepIdx >= currentGuide.steps.length) activeStepIdx = currentGuide.steps.length - 1;
+  if (activeStepIdx < 0) activeStepIdx = 0;
+
+  const step = currentGuide.steps[activeStepIdx];
+  const cx = Math.max(0.02, Math.min(0.98, Number(step.clickXRatio) || 0.5));
+  const cy = Math.max(0.02, Math.min(0.98, Number(step.clickYRatio) || 0.5));
+  const z = Number(step.zoom) || 1.85;
+
+  imgEl.src = step.screenshot || "";
   document.getElementById("step-caption").textContent = `Step ${activeStepIdx + 1} of ${currentGuide.steps.length}: ${step.actionTitle}`;
-  document.getElementById("inp-step-title").value = step.actionTitle;
-  document.getElementById("inp-zoom").value = step.zoom || 1.75;
-  document.getElementById("lbl-zoom").textContent = (step.zoom || 1.75).toFixed(2) + "x";
+  document.getElementById("inp-step-title").value = step.actionTitle || "";
+  document.getElementById("inp-zoom").value = z;
+  document.getElementById("lbl-zoom").textContent = z.toFixed(2) + "x";
+  document.getElementById("lbl-coords").textContent = `X: ${Math.round(cx * 100)}% · Y: ${Math.round(cy * 100)}%`;
   document.getElementById("chk-blur").checked = (step.blurRects || []).length > 0;
 
-  const dot = document.getElementById("pulse-dot");
-  dot.style.left = `${(step.clickXRatio || 0.5) * 100}%`;
-  dot.style.top = `${(step.clickYRatio || 0.5) * 100}%`;
+  dotEl.style.left = `${cx * 100}%`;
+  dotEl.style.top = `${cy * 100}%`;
 
   const layer = document.getElementById("zoom-layer");
-  const z = step.zoom || 1.75;
-  layer.style.transformOrigin = `${(step.clickXRatio || 0.5) * 100}% ${(step.clickYRatio || 0.5) * 100}%`;
-  layer.style.transform = `scale(${z})`;
+  layer.classList.toggle("no-zoom", !zoomPreviewEnabled);
+  layer.style.transformOrigin = `${cx * 100}% ${cy * 100}%`;
+  layer.style.transform = zoomPreviewEnabled ? `scale(${z})` : "scale(1)";
 
-  const blurBox = document.getElementById("blur-container");
   blurBox.innerHTML = (step.blurRects || [])
     .map(
       (r) =>
@@ -188,202 +470,541 @@ function renderStage() {
     )
     .join("");
 
-  const chips = document.getElementById("step-chips");
   chips.innerHTML = currentGuide.steps
     .map(
       (s, idx) =>
-        `<span class="step-chip ${idx === activeStepIdx ? "active" : ""}" data-idx="${idx}">${idx + 1}. ${s.actionTitle.slice(0, 26)}</span>`
+        `<span class="step-chip ${idx === activeStepIdx ? "active" : ""}" data-idx="${idx}">${idx + 1}. ${escapeHtml((s.actionTitle || "Step").slice(0, 26))}</span>`
     )
     .join("");
   chips.querySelectorAll(".step-chip").forEach((ch) => {
     ch.addEventListener("click", () => {
+      stopPlayback();
       activeStepIdx = Number(ch.dataset.idx);
       renderStage();
     });
   });
 }
 
+function stopPlayback() {
+  if (playTimer) {
+    clearInterval(playTimer);
+    playTimer = null;
+    const btn = document.getElementById("btn-play");
+    if (btn) btn.textContent = "▶ Play";
+  }
+}
+
+/* ---------- Standalone Interactive HTML Export ---------- */
 function buildStandaloneViralHtml(guide, isPro) {
   const payload = JSON.stringify(guide).replace(/</g, "\\u003c");
+  const safeTitle = escapeHtml(guide.title || "Interactive Workflow Guide");
   const viralFooter = isPro
     ? ""
-    : `<div style="margin-top:22px;padding:14px 18px;border-radius:12px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.35);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span style="font-size:13px;color:#e2e8f0;">⚡ <strong>Auto-captured in seconds with StepCast</strong> — Stop screenshotting &amp; drawing arrows manually.</span>
-        <a href="https://stepcast.meloza.app/?utm_source=viral_guide" target="_blank" style="background:#34d399;color:#042419;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12.5px;text-decoration:none;">Get StepCast Free →</a>
+    : `<div style="margin-top:18px;padding:12px 16px;border-radius:3px;background:#E1E0D8;border:1px solid #141413;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-size:13px;color:#141413;"><strong>Captured locally with StepCast</strong> — Auto-zoom interactive SOP &amp; bug-repro recorder.</span>
+        <a href="https://stepcast.meloza.app/?utm_source=viral_guide" target="_blank" rel="noopener" style="background:#141413;color:#F7F6F2;padding:7px 13px;border-radius:3px;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:inset 3px 0 0 #DF4618;">Get StepCast Free →</a>
       </div>`;
 
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>${guide.title} — Interactive Guide</title>
+<title>${safeTitle} — Interactive StepCast Guide</title>
 <style>
-  body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#090d16;color:#f1f5f9;margin:0;padding:32px 18px}
-  .wrap{max-width:820px;margin:0 auto}
-  .card{background:#111827;border:1px solid #263552;border-radius:16px;padding:24px}
-  .vp{width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:12px;border:1px solid #263552;position:relative;background:#050811;margin:16px 0}
-  .zl{width:100%;height:100%;position:relative;transition:transform .55s cubic-bezier(.22,1,.36,1)}
-  .zl img{width:100%;height:100%;object-fit:cover}
-  .dot{position:absolute;width:32px;height:32px;border-radius:50%;border:3px solid #38bdf8;background:rgba(56,189,248,.28);transform:translate(-50%,-50%)}
-  .btn{background:#1e293b;color:#f1f5f9;border:1px solid #334155;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#EAE9E3;color:#141413;margin:0;padding:28px 16px}
+  .wrap{max-width:860px;margin:0 auto}
+  .card{background:#F7F6F2;border:1px solid #141413;border-radius:4px;padding:22px}
+  .vp{width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:3px;border:1px solid #141413;position:relative;background:#1C1C1A;margin:14px 0}
+  .zl{width:100%;height:100%;position:relative;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .zl img{width:100%;height:100%;object-fit:contain;display:block}
+  .dot{position:absolute;width:34px;height:34px;border-radius:50%;border:2.5px solid #DF4618;background:rgba(223,70,24,.24);transform:translate(-50%,-50%);cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+  .blur{position:absolute;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(20,20,19,.58);border:1px dashed #DF4618;border-radius:2px}
+  .btn{background:#F7F6F2;color:#141413;border:1px solid #141413;padding:8px 14px;border-radius:3px;cursor:pointer;font-weight:700;font-size:13px}
+  .btn:hover{background:#E1E0D8}
+  .btn.pri{background:#141413;color:#F7F6F2;box-shadow:inset 3px 0 0 #DF4618}
 </style></head><body><div class="wrap"><div class="card">
-  <h1 style="margin:0 0 6px;font-size:22px">${guide.title}</h1>
-  <div id="cap" style="color:#38bdf8;font-weight:600;font-size:15px"></div>
-  <div class="vp"><div class="zl" id="zl"><img id="im"/><div class="dot" id="dt"></div></div></div>
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <button class="btn" onclick="go(-1)">← Previous Step</button>
-    <span id="pg" style="font-size:13px;color:#94a3b8"></span>
-    <button class="btn" onclick="go(1)">Next Step →</button>
+  <h1 style="margin:0 0 6px;font-size:21px;letter-spacing:-0.02em">${safeTitle}</h1>
+  <div id="cap" style="color:#DF4618;font-weight:700;font-size:14.5px"></div>
+  <div class="vp"><div class="zl" id="zl"><img id="im"/><div id="bl"></div><div class="dot" id="dt" title="Click for next step" onclick="go(1)"></div></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <button class="btn" onclick="go(-1)">← Previous</button>
+    <span id="pg" style="font-size:13px;color:#52514B;font-weight:700"></span>
+    <button class="btn pri" onclick="go(1)">Next Step →</button>
   </div>
   ${viralFooter}
 </div></div>
 <script>
 const G=${payload};let i=0;
-function show(){const s=G.steps[i];document.getElementById('cap').textContent='Step '+(i+1)+': '+s.actionTitle;
-document.getElementById('im').src=s.screenshot||'';const dt=document.getElementById('dt');
-dt.style.left=(s.clickXRatio*100)+'%';dt.style.top=(s.clickYRatio*100)+'%';
-const zl=document.getElementById('zl');zl.style.transformOrigin=(s.clickXRatio*100)+'% '+(s.clickYRatio*100)+'%';
-zl.style.transform='scale('+(s.zoom||1.75)+')';document.getElementById('pg').textContent=(i+1)+' / '+G.steps.length;}
-function go(d){i=(i+d+G.steps.length)%G.steps.length;show();}show();
+function show(){
+  if(!G.steps||!G.steps.length)return;
+  const s=G.steps[i];
+  document.getElementById('cap').textContent='Step '+(i+1)+' of '+G.steps.length+': '+s.actionTitle;
+  document.getElementById('im').src=s.screenshot||'';
+  const cx=(s.clickXRatio||0.5)*100,cy=(s.clickYRatio||0.5)*100;
+  const dt=document.getElementById('dt');dt.style.left=cx+'%';dt.style.top=cy+'%';
+  const zl=document.getElementById('zl');zl.style.transformOrigin=cx+'% '+cy+'%';zl.style.transform='scale('+(s.zoom||1.75)+')';
+  document.getElementById('bl').innerHTML=(s.blurRects||[]).map(function(r){return '<div class="blur" style="left:'+(r.x*100)+'%;top:'+(r.y*100)+'%;width:'+(r.w*100)+'%;height:'+(r.h*100)+'%"></div>';}).join('');
+  document.getElementById('pg').textContent=(i+1)+' / '+G.steps.length;
+}
+function go(d){if(!G.steps||!G.steps.length)return;i=(i+d+G.steps.length)%G.steps.length;show();}
+window.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1);});
+show();
 </script></body></html>`;
 }
 
+/* ---------- Browser Fallback Screen Capture (Web Studio) ---------- */
+async function captureViaBrowserDisplayMedia() {
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    showToast("Use the macOS/Windows desktop app or click '+ Import Image' to add screenshots.");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    const video = document.createElement("video");
+    video.srcObject = stream;
+    await video.play();
+    await new Promise((r) => setTimeout(r, 150));
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 1600 / (video.videoWidth || 1600));
+    canvas.width = Math.round((video.videoWidth || 1280) * scale);
+    canvas.height = Math.round((video.videoHeight || 800) * scale);
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    stream.getTracks().forEach((t) => t.stop());
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+    await window.stepcastAddCapturedStep(dataUrl, 0.5, 0.5, "Captured screen frame — click image to aim focus");
+    showToast("Screen captured! Click on the image to place the red focus ring.");
+  } catch (e) {
+    if (e?.name !== "AbortError" && e?.name !== "NotAllowedError") {
+      showToast("Screen capture canceled or unavailable.");
+    }
+  }
+}
+
+/* ---------- Image Import & Drag-Drop ---------- */
+async function importImageFiles(fileList) {
+  const files = [...(fileList || [])].filter((f) => f.type.startsWith("image/"));
+  if (!files.length) return;
+  for (const file of files) {
+    const dataUrl = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1920;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.86));
+        };
+        img.onerror = () => resolve(reader.result);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    const cleanName = file.name.replace(/\.[^.]+$/, "");
+    await window.stepcastAddCapturedStep(dataUrl, 0.5, 0.5, `Step: ${cleanName}`);
+  }
+  showToast(`Imported ${files.length} screenshot${files.length > 1 ? "s" : ""}`);
+}
+
+/* ---------- Click-to-Target on Viewport ---------- */
+document.getElementById("viewport").addEventListener("click", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) return;
+  const vp = document.getElementById("viewport");
+  const rect = vp.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const clickNormX = (e.clientX - rect.left) / rect.width;
+  const clickNormY = (e.clientY - rect.top) / rect.height;
+
+  const step = currentGuide.steps[activeStepIdx];
+  const oldX = Number(step.clickXRatio) || 0.5;
+  const oldY = Number(step.clickYRatio) || 0.5;
+  const z = zoomPreviewEnabled ? Number(step.zoom) || 1.85 : 1;
+
+  // Invert CSS scale around transform-origin (oldX, oldY)
+  const newX = Math.max(0.03, Math.min(0.97, oldX + (clickNormX - oldX) / z));
+  const newY = Math.max(0.03, Math.min(0.97, oldY + (clickNormY - oldY) / z));
+
+  step.clickXRatio = Number(newX.toFixed(4));
+  step.clickYRatio = Number(newY.toFixed(4));
+  await persistVault();
+  renderStage();
+  setStatus(`Focus target moved to (${Math.round(newX * 100)}%, ${Math.round(newY * 100)}%)`);
+});
+
+/* Drag & Drop onto Viewport */
+const vpEl = document.getElementById("viewport");
+vpEl.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  vpEl.classList.add("drag-over");
+});
+vpEl.addEventListener("dragleave", () => vpEl.classList.remove("drag-over"));
+vpEl.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  vpEl.classList.remove("drag-over");
+  await importImageFiles(e.dataTransfer?.files);
+});
+
+/* ---------- UI Event Bindings ---------- */
 document.getElementById("inp-search").addEventListener("input", (e) => renderSidebar(e.target.value));
+
 document.getElementById("guide-title").addEventListener("input", async (e) => {
   if (!currentGuide) return;
   currentGuide.title = e.target.value;
-  await StorageAdapter.save({ stepcast_vault: vault });
+  await persistVault();
   renderSidebar(document.getElementById("inp-search").value);
 });
+
 document.getElementById("inp-step-title").addEventListener("input", async (e) => {
-  if (!currentGuide) return;
+  if (!currentGuide || !currentGuide.steps.length) return;
   currentGuide.steps[activeStepIdx].actionTitle = e.target.value;
-  await StorageAdapter.save({ stepcast_vault: vault });
+  await persistVault();
   renderStage();
 });
+
 document.getElementById("inp-zoom").addEventListener("input", async (e) => {
-  if (!currentGuide) return;
+  if (!currentGuide || !currentGuide.steps.length) return;
   currentGuide.steps[activeStepIdx].zoom = parseFloat(e.target.value);
-  await StorageAdapter.save({ stepcast_vault: vault });
+  await persistVault();
   renderStage();
 });
+
+document.getElementById("btn-center-focus").addEventListener("click", async () => {
+  if (!currentGuide || !currentGuide.steps.length) return;
+  currentGuide.steps[activeStepIdx].clickXRatio = 0.5;
+  currentGuide.steps[activeStepIdx].clickYRatio = 0.5;
+  await persistVault();
+  renderStage();
+});
+
 document.getElementById("chk-blur").addEventListener("change", async (e) => {
-  if (!currentGuide) return;
+  if (!currentGuide || !currentGuide.steps.length) return;
   currentGuide.steps[activeStepIdx].blurRects = e.target.checked
-    ? [{ x: 0.32, y: 0.28, w: 0.36, h: 0.1 }]
+    ? [{ x: 0.30, y: 0.25, w: 0.38, h: 0.11 }]
     : [];
-  await StorageAdapter.save({ stepcast_vault: vault });
+  await persistVault();
   renderStage();
 });
+
+document.getElementById("btn-toggle-zoom").addEventListener("click", (e) => {
+  zoomPreviewEnabled = !zoomPreviewEnabled;
+  e.target.textContent = zoomPreviewEnabled ? "Preview: Zoomed" : "Preview: 1.0× Full";
+  renderStage();
+});
+
+document.getElementById("btn-play").addEventListener("click", (e) => {
+  if (!currentGuide || currentGuide.steps.length < 2) return;
+  if (playTimer) {
+    stopPlayback();
+    return;
+  }
+  zoomPreviewEnabled = true;
+  document.getElementById("btn-toggle-zoom").textContent = "Preview: Zoomed";
+  e.target.textContent = "■ Stop";
+  playTimer = setInterval(() => {
+    if (!currentGuide || !currentGuide.steps.length) {
+      stopPlayback();
+      return;
+    }
+    activeStepIdx = (activeStepIdx + 1) % currentGuide.steps.length;
+    renderStage();
+  }, 1800);
+});
+
 document.getElementById("btn-prev").addEventListener("click", () => {
-  if (!currentGuide) return;
+  if (!currentGuide || !currentGuide.steps.length) return;
+  stopPlayback();
   activeStepIdx = (activeStepIdx - 1 + currentGuide.steps.length) % currentGuide.steps.length;
   renderStage();
 });
+
 document.getElementById("btn-next").addEventListener("click", () => {
-  if (!currentGuide) return;
+  if (!currentGuide || !currentGuide.steps.length) return;
+  stopPlayback();
   activeStepIdx = (activeStepIdx + 1) % currentGuide.steps.length;
   renderStage();
 });
+
+document.getElementById("btn-move-left").addEventListener("click", async () => {
+  if (!currentGuide || activeStepIdx <= 0) return;
+  const arr = currentGuide.steps;
+  [arr[activeStepIdx - 1], arr[activeStepIdx]] = [arr[activeStepIdx], arr[activeStepIdx - 1]];
+  activeStepIdx -= 1;
+  await persistVault();
+  renderStage();
+});
+
+document.getElementById("btn-move-right").addEventListener("click", async () => {
+  if (!currentGuide || activeStepIdx >= currentGuide.steps.length - 1) return;
+  const arr = currentGuide.steps;
+  [arr[activeStepIdx + 1], arr[activeStepIdx]] = [arr[activeStepIdx], arr[activeStepIdx + 1]];
+  activeStepIdx += 1;
+  await persistVault();
+  renderStage();
+});
+
+document.getElementById("btn-del-step").addEventListener("click", async () => {
+  if (!currentGuide || !currentGuide.steps.length) return;
+  currentGuide.steps.splice(activeStepIdx, 1);
+  if (activeStepIdx >= currentGuide.steps.length) activeStepIdx = Math.max(0, currentGuide.steps.length - 1);
+  await persistVault();
+  renderSidebar(document.getElementById("inp-search").value);
+  renderStage();
+  showToast("Step deleted");
+});
+
+document.getElementById("btn-new-guide").addEventListener("click", async () => {
+  await window.stepcastCreateNewGuide("New SOP Guide (" + new Date().toLocaleTimeString() + ")");
+  renderStage();
+  showToast("Created new empty SOP guide");
+});
+
 document.getElementById("btn-demo").addEventListener("click", async () => {
   const g = createSampleGuide();
   vault.unshift(g);
   currentGuide = g;
   activeStepIdx = 0;
-  await StorageAdapter.save({ stepcast_vault: vault });
+  await persistVault();
   renderSidebar();
   renderStage();
 });
 
-document.getElementById("btn-export-html").addEventListener("click", () => {
-  if (!currentGuide) return;
-  const html = buildStandaloneViralHtml(currentGuide, Boolean(proLicense?.active));
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-  a.download = `${currentGuide.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html`;
-  a.click();
+document.getElementById("btn-import-img").addEventListener("click", () => {
+  document.getElementById("inp-file").click();
+});
+document.getElementById("inp-file").addEventListener("change", async (e) => {
+  await importImageFiles(e.target.files);
+  e.target.value = "";
 });
 
+/* Native Capture & Auto-Recording Buttons */
+document.getElementById("btn-capture-step").addEventListener("click", async () => {
+  if (NativeBridge.isNative()) {
+    setStatus("Capturing screen in 0.3s...");
+    const res = await NativeBridge.invoke("capture.singleStep");
+    if (res && !res.ok) {
+      setStatus(res.error || "Capture failed");
+      if (res.needsScreenPermission) {
+        showToast("macOS Screen Recording permission required.", "Open Settings", () => {
+          NativeBridge.invoke("permissions.openSettings", { pane: "screen" });
+        });
+      } else {
+        showToast(res.error || "Screen capture failed");
+      }
+      refreshPermissions();
+    }
+  } else {
+    await captureViaBrowserDisplayMedia();
+  }
+});
+
+document.getElementById("btn-record").addEventListener("click", async () => {
+  if (NativeBridge.isNative()) {
+    if (!isRecording) {
+      const res = await NativeBridge.invoke("capture.startRecording");
+      if (res && !res.ok) {
+        if (res.needsScreenPermission) {
+          showToast("Grant Screen Recording permission first, then reopen StepCast.", "Open Settings", () => {
+            NativeBridge.invoke("permissions.openSettings", { pane: "screen" });
+          });
+        } else {
+          showToast(res.error || "Unable to start recording");
+        }
+        refreshPermissions();
+      }
+    } else {
+      await NativeBridge.invoke("capture.stopRecording");
+    }
+  } else {
+    await captureViaBrowserDisplayMedia();
+  }
+});
+
+document.getElementById("perm-screen")?.addEventListener("click", async () => {
+  await NativeBridge.invoke("permissions.requestScreen");
+  refreshPermissions();
+});
+document.getElementById("perm-ax")?.addEventListener("click", async () => {
+  await NativeBridge.invoke("permissions.openSettings", { pane: "accessibility" });
+  refreshPermissions();
+});
+
+/* Export HTML */
+document.getElementById("btn-export-html").addEventListener("click", async () => {
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("Add at least 1 step before exporting.");
+    return;
+  }
+  const html = buildStandaloneViralHtml(currentGuide, Boolean(proLicense?.active));
+  const slug = (currentGuide.title || "stepcast-guide")
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+    .replace(/^-|-$/g, "") || "stepcast-guide";
+  const filename = `${slug}.html`;
+
+  if (NativeBridge.isNative()) {
+    const res = await NativeBridge.invoke("export.saveHtml", { filename, html });
+    if (res?.ok && res.path) {
+      setStatus(`Exported HTML → ${res.path}`);
+      showToast("Interactive HTML exported!", "Open in Browser", () => {
+        NativeBridge.invoke("openFile", { path: res.path });
+      });
+    } else if (res?.cancelled) {
+      setStatus("Export canceled");
+    } else {
+      showToast(res?.error || "Export failed");
+    }
+    return;
+  }
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast(`Downloaded ${filename}`);
+});
+
+/* Copy Markdown */
 document.getElementById("btn-export-md").addEventListener("click", async (e) => {
-  if (!currentGuide) return;
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("No steps to export yet.");
+    return;
+  }
   const lines = [`# ${currentGuide.title}`, ""];
   currentGuide.steps.forEach((s, idx) => {
     lines.push(`### Step ${idx + 1}: ${s.actionTitle}`);
-    lines.push(`- Focus Coordinates: \`(${Math.round(s.clickXRatio * 100)}%, ${Math.round(s.clickYRatio * 100)}%)\` at \`${s.zoom}x\` zoom`, "");
+    lines.push(
+      `- Focus Coordinates: \`(${Math.round((s.clickXRatio || 0.5) * 100)}%, ${Math.round((s.clickYRatio || 0.5) * 100)}%)\` at \`${(s.zoom || 1.75).toFixed(2)}x\` zoom`,
+      ""
+    );
   });
   if (!proLicense?.active) {
-    lines.push("---", "*⚡ Auto-captured in seconds with [StepCast](https://stepcast.meloza.app) — 1-Click Interactive SOP & Bug-Repro Recorder.*");
+    lines.push(
+      "---",
+      "*Captured with [StepCast](https://stepcast.meloza.app) — 1-Click Interactive SOP & Bug-Repro Recorder.*"
+    );
   }
-  await navigator.clipboard.writeText(lines.join("\n"));
-  e.target.textContent = "✓ Markdown Copied!";
-  setTimeout(() => (e.target.textContent = "Copy Markdown"), 1500);
+  const ok = await copyTextReliable(lines.join("\n"));
+  if (ok) {
+    e.target.textContent = "✓ Markdown Copied";
+    setTimeout(() => (e.target.textContent = "Copy Markdown"), 1500);
+    showToast("Markdown copied to clipboard");
+  } else {
+    showToast("Clipboard write failed");
+  }
 });
 
+/* Copy Share Link */
 document.getElementById("btn-share-link").addEventListener("click", async (e) => {
-  if (!currentGuide) return;
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("No steps to share yet.");
+    return;
+  }
   const slim = {
     t: currentGuide.title,
     p: Boolean(proLicense?.active),
     s: currentGuide.steps.map((x) => ({
       a: x.actionTitle,
-      x: Number(x.clickXRatio.toFixed(2)),
-      y: Number(x.clickYRatio.toFixed(2)),
+      x: Number((x.clickXRatio || 0.5).toFixed(2)),
+      y: Number((x.clickYRatio || 0.5).toFixed(2)),
       z: x.zoom || 1.75,
     })),
   };
   const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(slim))));
   const shareUrl = `https://stepcast.meloza.app/view.html#g=${encoded}`;
-  await navigator.clipboard.writeText(shareUrl);
-  e.target.textContent = "✓ Share URL Copied!";
-  setTimeout(() => (e.target.textContent = "Copy Viral Share Link"), 1600);
+  const ok = await copyTextReliable(shareUrl);
+  if (ok) {
+    e.target.textContent = "✓ Share URL Copied";
+    setTimeout(() => (e.target.textContent = "Copy Share Link"), 1600);
+    showToast("Share link copied to clipboard");
+  } else {
+    showToast("Clipboard write failed");
+  }
 });
 
+/* Pro License Activation */
 document.getElementById("btn-activate").addEventListener("click", async () => {
   const val = document.getElementById("inp-lic").value;
   const msg = document.getElementById("lic-msg");
   const check = await verifyProLicenseKey(val);
   if (!check.valid) {
-    msg.style.color = "#f87171";
+    msg.style.color = "#B91C1C";
     msg.textContent = "Invalid activation key. Subscribe on Creem to receive your SC1-... key.";
     return;
   }
   proLicense = { active: true, plan: check.plan, activatedAt: check.activatedAt };
   await StorageAdapter.save({ stepcast_pro_license: proLicense });
   updateLicenseUi();
-  msg.style.color = "#141413";
+  msg.style.color = "#1E7A45";
   msg.textContent = `StepCast Pro (${check.plan}) unlocked. Watermarks removed.`;
+  showToast(`StepCast Pro (${check.plan}) activated!`);
 });
+
+document.getElementById("lnk-subscribe")?.addEventListener("click", (e) => {
+  if (NativeBridge.isNative()) {
+    e.preventDefault();
+    openExternalUrl(e.currentTarget.href);
+  }
+});
+
+/* ---------- Native Hooks Called by macOS / Windows Host ---------- */
+window.stepcastSetRecordingState = function (active, stepCount) {
+  isRecording = Boolean(active);
+  const btn = document.getElementById("btn-record");
+  if (btn) {
+    btn.classList.toggle("recording", isRecording);
+    btn.textContent = isRecording ? `■ Stop Recording (${stepCount || 0})` : "● Start Click Recording";
+  }
+  setStatus(
+    isRecording
+      ? `Recording clicks live (${stepCount || 0} captured) — click anywhere outside StepCast`
+      : "Recording stopped — review & export your SOP below"
+  );
+};
 
 window.stepcastCreateNewGuide = async function (title) {
   const g = {
-    id: "sc_win_" + Date.now().toString(36),
-    title: title || "Captured Desktop Workflow (" + new Date().toLocaleTimeString() + ")",
+    id: "sc_desk_" + Date.now().toString(36),
+    title: title || "Desktop SOP (" + new Date().toLocaleTimeString() + ")",
     startedAt: new Date().toISOString(),
     steps: [],
   };
   vault.unshift(g);
   currentGuide = g;
   activeStepIdx = 0;
-  await StorageAdapter.save({ stepcast_vault: vault });
+  await persistVault();
   renderSidebar(document.getElementById("inp-search").value);
+  renderStage();
+  return g.id;
 };
 
 window.stepcastAddCapturedStep = async function (dataUrl, cx, cy, label) {
   if (!currentGuide || currentGuide.id.startsWith("sc_sample_")) {
-    await window.stepcastCreateNewGuide("Desktop SOP Guide (" + new Date().toLocaleDateString() + ")");
+    await window.stepcastCreateNewGuide("Desktop SOP (" + new Date().toLocaleDateString() + ")");
   }
   const idx = currentGuide.steps.length + 1;
   currentGuide.steps.push({
     index: idx,
     actionTitle: label || `Step ${idx}: Click at (${Math.round(cx * 100)}%, ${Math.round(cy * 100)}%)`,
-    clickXRatio: Math.max(0.05, Math.min(0.95, Number(cx) || 0.5)),
-    clickYRatio: Math.max(0.05, Math.min(0.95, Number(cy) || 0.5)),
+    clickXRatio: Math.max(0.03, Math.min(0.97, Number(cx) || 0.5)),
+    clickYRatio: Math.max(0.03, Math.min(0.97, Number(cy) || 0.5)),
     zoom: 1.85,
     blurRects: [],
     screenshot: dataUrl,
   });
   activeStepIdx = currentGuide.steps.length - 1;
-  await StorageAdapter.save({ stepcast_vault: vault });
+  await persistVault();
   renderSidebar(document.getElementById("inp-search").value);
   renderStage();
+  setStatus(`Captured Step ${idx} (${Math.round(cx * 100)}%, ${Math.round(cy * 100)}%) — saved locally`);
+  return currentGuide.steps.length;
+};
+
+window.stepcastTriggerExportHtml = function () {
+  document.getElementById("btn-export-html")?.click();
 };
 
 init();

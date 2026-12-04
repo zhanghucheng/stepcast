@@ -3,109 +3,567 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>StepCast Web Studio — Interactive SOP &amp; Bug-Repro Vault</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<title>StepCast Studio — Interactive SOP &amp; Bug-Repro Vault</title>
 <style>
   :root {
-    --bg: #EAE9E3; --panel: #F7F6F2; --panel2: #E1E0D8; --border: #BEBDB4;
-    --text: #141413; --muted: #4E4D48; --brand: #DF4618;
+    --bg: #EAE9E3;
+    --panel: #F7F6F2;
+    --panel2: #E1E0D8;
+    --border: #BEBDB4;
+    --ink: #141413;
+    --muted: #52514B;
+    --brand: #DF4618;
+    --ok: #1E7A45;
+    --warn: #B45309;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; font-size: 15px; }
-  header {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-    padding: 12px 20px; border-bottom: 1px solid #141413; background: var(--panel);
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
   }
-  .logo { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 20px; color: var(--text); text-decoration: none; }
-  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  /* Top Hardware-Style Bar */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--ink);
+    background: var(--panel);
+    flex-shrink: 0;
+  }
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .logo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--brand);
+    display: inline-block;
+  }
+  .badge {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .badge.pro {
+    background: #E6F4EC;
+    border-color: #1E7A45;
+    color: #1E7A45;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
   button, .btn-link {
-    padding: 9px 14px; border-radius: 3px; border: 1px solid #141413;
-    background: var(--panel); color: var(--text); font-weight: 600; font-size: 14.5px; cursor: pointer; text-decoration: none;
+    padding: 7px 12px;
+    border-radius: 3px;
+    border: 1px solid var(--ink);
+    background: var(--panel);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.2;
+    user-select: none;
   }
   button:hover, .btn-link:hover { background: var(--panel2); }
-  button.primary { background: #141413; color: #F7F6F2; border: 1px solid #141413; font-weight: 700; box-shadow: inset 4px 0 0 #DF4618; }
-  .layout { flex: 1; display: grid; grid-template-columns: 280px 1fr 320px; overflow: hidden; }
-  .sidebar { border-right: 1px solid var(--border); background: var(--panel); padding: 14px; overflow-y: auto; }
-  .rightbar { border-left: 1px solid var(--border); background: var(--panel); padding: 16px; overflow-y: auto; }
-  .stage { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 18px; background: var(--bg); }
-  .search { width: 100%; padding: 9px 10px; border-radius: 3px; border: 1px solid #141413; background: var(--panel); color: var(--text); margin-bottom: 12px; font-size: 14.5px; }
-  .g-card { padding: 10px 12px; border-radius: 3px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 8px; cursor: pointer; font-size: 14.5px; line-height: 1.5; }
-  .g-card.active { border-color: #141413; box-shadow: inset 4px 0 0 var(--brand); background: var(--panel); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary {
+    background: var(--ink);
+    color: var(--panel);
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+  button.primary:hover { background: #262623; }
+  button.record {
+    background: var(--brand);
+    color: #FFF;
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  button.record:hover { background: #C83C12; }
+  button.record.recording {
+    background: #991B1B;
+    animation: rec-pulse 1.2s infinite;
+  }
+  @keyframes rec-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(223,70,24,0.5); }
+    50% { box-shadow: 0 0 0 5px rgba(223,70,24,0); }
+  }
+  button.danger {
+    color: #991B1B;
+    border-color: #D4B5B0;
+    background: #FDF7F6;
+  }
+  button.danger:hover { background: #FAE9E7; }
+  button.sm { padding: 5px 9px; font-size: 12px; }
+
+  /* Native Capture & Status Ribbon */
+  .capture-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 18px;
+    background: var(--panel2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .capture-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .perm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .perm-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+  .perm-pill.ok .perm-dot { background: var(--ok); }
+  .perm-pill.ok { color: var(--ok); border-color: #A7D7BA; }
+
+  /* Toast banner */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: var(--panel);
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    transition: transform 0.22s ease;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 90vw;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast button {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  /* Main 3-Column Studio Grid */
+  .layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 260px 1fr 310px;
+    overflow: hidden;
+  }
+  .sidebar {
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sidebar-head {
+    display: flex;
+    gap: 6px;
+  }
+  .search {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 9px;
+    border-radius: 3px;
+    border: 1px solid var(--ink);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .g-card {
+    padding: 9px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    margin-bottom: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+    position: relative;
+  }
+  .g-card:hover { border-color: var(--ink); }
+  .g-card.active {
+    border-color: var(--ink);
+    box-shadow: inset 3px 0 0 var(--brand);
+    background: var(--panel);
+  }
+  .g-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .g-del {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 0 4px;
+    font-size: 14px;
+    line-height: 1;
+    opacity: 0.65;
+  }
+  .g-del:hover { color: #991B1B; background: transparent; opacity: 1; }
+
+  .stage {
+    padding: 18px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg);
+  }
   .player-card {
-    width: 100%; max-width: 780px; background: var(--panel);
-    border: 1px solid #141413; border-radius: 4px; padding: 20px;
+    width: 100%;
+    max-width: 840px;
+    background: var(--panel);
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    padding: 16px 18px;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
   }
   .title-inp {
-    width: 100%; background: transparent; border: none; color: var(--text);
-    font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 12px; outline: none;
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid transparent;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    padding: 2px 0;
+    outline: none;
+  }
+  .title-inp:focus { border-bottom-color: var(--brand); }
+
+  .viewport-wrap {
+    position: relative;
+    width: 100%;
   }
   .viewport {
-    width: 100%; aspect-ratio: 16/10; background: #262623; border-radius: 3px;
-    overflow: hidden; position: relative; border: 1px solid #141413;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #1C1C1A;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--ink);
+    cursor: crosshair;
+  }
+  .viewport.drag-over {
+    outline: 3px dashed var(--brand);
+    outline-offset: -4px;
   }
   .zoom-layer {
-    width: 100%; height: 100%; position: relative;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .zoom-layer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .zoom-layer.no-zoom {
+    transform: scale(1) !important;
+  }
+  .zoom-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
   .pulse-dot {
-    position: absolute; width: 38px; height: 38px; border-radius: 50%;
-    border: 2.5px solid #DF4618; background: rgba(223,70,24,0.22);
-    transform: translate(-50%, -50%); pointer-events: none;
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2.5px solid var(--brand);
+    background: rgba(223,70,24,0.22);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.7);
+  }
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+    transform: translate(-50%, -50%);
   }
   .blur-mask {
-    position: absolute; backdrop-filter: blur(11px); background: rgba(20,20,19,0.55);
-    border: 1px dashed #DF4618; border-radius: 2px;
+    position: absolute;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(20,20,19,0.58);
+    border: 1px dashed var(--brand);
+    border-radius: 2px;
+    pointer-events: none;
   }
-  .step-bar { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  .step-chip { padding: 6px 12px; border-radius: 3px; font-size: 14px; background: var(--bg); border: 1px solid var(--border); cursor: pointer; }
-  .step-chip.active { background: #141413; color: #F7F6F2; font-weight: 700; border-color: #141413; }
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+  .stage-hint {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(20,20,19,0.78);
+    color: #F7F6F2;
+    font-size: 11.5px;
+    padding: 4px 8px;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .empty-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #D6D5CE;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .stage-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .step-bar {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .step-chip {
+    padding: 5px 10px;
+    border-radius: 3px;
+    font-size: 12.5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .step-chip.active {
+    background: var(--ink);
+    color: var(--panel);
+    font-weight: 700;
+    border-color: var(--ink);
+  }
+
+  .rightbar {
+    border-left: 1px solid var(--border);
+    background: var(--panel);
+    padding: 14px;
+    overflow-y: auto;
+  }
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
   .field input[type="text"], .field input[type="range"] { width: 100%; }
-  .field input[type="text"] { padding: 8px 10px; border-radius: 3px; border: 1px solid #141413; background: var(--bg); color: var(--text); font-size: 14.5px; }
-  .lic-box { margin-top: 18px; padding: 14px; border-radius: 3px; background: var(--bg); border: 1px solid var(--border); font-size: 14.5px; line-height: 1.55; }
-  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .field input[type="text"] {
+    padding: 7px 9px;
+    border-radius: 3px;
+    border: 1px solid var(--ink);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .coord-readout {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 6px 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+  }
+  .step-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .lic-box {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 3px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; overflow: auto; }
+    .sidebar, .rightbar { border: none; border-bottom: 1px solid var(--border); }
+  }
 </style>
 </head>
 <body>
   <header>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <a class="btn-link" href="./index.html">Back to Home</a>
-      <div class="logo">StepCast Studio</div>
-      <span id="lic-status" style="font-size:13px;padding:3px 9px;border-radius:2px;background:#EAE9E3;border:1px solid #BEBDB4;color:#141413;font-weight:700;">Free Edition</span>
+    <div class="brand-group">
+      <a class="btn-link" href="./index.html">← Home</a>
+      <div class="logo"><span class="logo-dot"></span>StepCast Studio</div>
+      <span id="lic-status" class="badge">Free Edition</span>
+      <span id="env-badge" class="badge hidden">macOS Native</span>
     </div>
     <div class="actions">
-      <button id="btn-demo">Load Sample SOP</button>
+      <button id="btn-demo">Sample SOP</button>
       <button id="btn-share-link">Copy Share Link</button>
       <button id="btn-export-md">Copy Markdown</button>
       <button class="primary" id="btn-export-html">Export Single-File HTML</button>
     </div>
   </header>
 
+  <div class="capture-bar">
+    <div class="capture-controls">
+      <button id="btn-record" class="record">● Start Click Recording</button>
+      <button id="btn-capture-step" class="primary">Capture Screen Step</button>
+      <button id="btn-import-img">+ Import Image</button>
+      <input type="file" id="inp-file" accept="image/*" multiple class="hidden" />
+      <button id="btn-new-guide">New SOP</button>
+    </div>
+    <div class="status-strip">
+      <span id="status-text">Ready — capture screen or click image to set optical focus</span>
+      <span id="perm-screen" class="perm-pill hidden" title="Screen Recording permission">
+        <span class="perm-dot"></span><span id="perm-screen-lbl">Screen Permission</span>
+      </span>
+      <span id="perm-ax" class="perm-pill hidden" title="Accessibility permission for global auto-click detection">
+        <span class="perm-dot"></span><span id="perm-ax-lbl">Auto-Click</span>
+      </span>
+    </div>
+  </div>
+
   <div class="layout">
     <aside class="sidebar">
-      <input class="search" id="inp-search" placeholder="Search SOP Playbook Vault..." />
+      <div class="sidebar-head">
+        <input class="search" id="inp-search" placeholder="Search SOP Vault..." />
+      </div>
       <div id="vault-items"></div>
     </aside>
 
     <main class="stage">
       <div class="player-card">
-        <input class="title-inp" id="guide-title" value="Interactive Workflow Guide" />
-        <div class="viewport">
-          <div class="zoom-layer" id="zoom-layer">
-            <img id="step-img" alt="Step capture" />
-            <div id="blur-container"></div>
-            <div class="pulse-dot" id="pulse-dot"></div>
+        <div class="title-row">
+          <input class="title-inp" id="guide-title" value="Interactive Workflow Guide" placeholder="SOP Title..." />
+          <button id="btn-toggle-zoom" class="sm" title="Switch between zoomed preview and 1.0x full frame for picking click target">Preview: Zoomed</button>
+          <button id="btn-play" class="sm">▶ Play</button>
+        </div>
+
+        <div class="viewport-wrap">
+          <div class="viewport" id="viewport">
+            <div class="zoom-layer" id="zoom-layer">
+              <img id="step-img" alt="Step capture" />
+              <div id="blur-container"></div>
+              <div class="pulse-dot" id="pulse-dot"></div>
+            </div>
+            <div class="stage-hint" id="stage-hint">Click anywhere on frame to move focus target</div>
+            <div class="empty-stage hidden" id="empty-stage">
+              <div style="font-size:16px;font-weight:700;color:#F7F6F2;">No steps captured in this SOP yet</div>
+              <div style="font-size:13px;max-width:420px;line-height:1.5;">
+                Click <strong>Start Click Recording</strong>, press <strong>Capture Screen Step</strong> (⇧⌘2), or drop PNG/JPG screenshots directly onto this canvas.
+              </div>
+            </div>
           </div>
         </div>
-        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
-          <div id="step-caption" style="font-weight:700;font-size:15px;">Step 1</div>
-          <div style="display:flex;gap:8px;">
-            <button id="btn-prev">Previous</button>
-            <button id="btn-next">Next Step</button>
+
+        <div class="stage-footer">
+          <div id="step-caption" style="font-weight:700;font-size:14px;">Step 1</div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-prev" class="sm">← Previous</button>
+            <button id="btn-next" class="sm">Next Step →</button>
           </div>
         </div>
         <div class="step-bar" id="step-chips"></div>
@@ -113,32 +571,50 @@
     </main>
 
     <aside class="rightbar">
+      <div class="section-label">Optical Frame Controls</div>
       <div class="field">
-        <label>Selected Step Instruction</label>
-        <input type="text" id="inp-step-title" />
+        <label>Step Instruction</label>
+        <input type="text" id="inp-step-title" placeholder="Describe this action..." />
       </div>
       <div class="field">
-        <label>Optical Zoom (<span id="lbl-zoom">1.75x</span>)</label>
-        <input type="range" id="inp-zoom" min="1" max="2.5" step="0.05" value="1.75" />
+        <label>Optical Zoom (<span id="lbl-zoom">1.85x</span>)</label>
+        <input type="range" id="inp-zoom" min="1" max="2.5" step="0.05" value="1.85" />
       </div>
       <div class="field">
-        <label><input type="checkbox" id="chk-blur" /> Enable On-Device Privacy Mask</label>
+        <label>Click Focus Target (click canvas to adjust)</label>
+        <div class="coord-readout">
+          <span id="lbl-coords">X: 50% · Y: 50%</span>
+          <button id="btn-center-focus" class="sm">Reset 50%</button>
+        </div>
+      </div>
+      <div class="field">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="chk-blur" /> Enable On-Device Privacy Mask
+        </label>
+      </div>
+
+      <div class="step-actions">
+        <button id="btn-move-left" class="sm">← Move Up</button>
+        <button id="btn-move-right" class="sm">Move Down →</button>
+        <button id="btn-del-step" class="sm danger">Delete Step</button>
       </div>
 
       <div class="lic-box">
-        <div style="font-weight:700;margin-bottom:6px;">StepCast Pro License</div>
-        <p style="color:var(--muted);line-height:1.55;margin-bottom:10px;">
-          Free exports include a restrained StepCast footer colophon. Upgrade to Pro ($9/mo or $69/yr) to remove attribution watermarks and unlock unlimited client exports.
+        <div style="font-weight:700;margin-bottom:5px;">StepCast Pro License</div>
+        <p style="color:var(--muted);margin-bottom:8px;">
+          Free exports include a StepCast colophon. Upgrade to Pro ($9/mo or $69/yr) to remove attribution watermarks.
         </p>
-        <input type="text" id="inp-lic" placeholder="Enter SC1-... License Key" style="width:100%;padding:8px 10px;border-radius:3px;border:1px solid #141413;background:var(--panel);color:var(--text);margin-bottom:8px;font-size:14.5px;" />
-        <div style="display:flex;gap:8px;">
-          <button id="btn-activate" class="primary" style="flex:1;">Activate Key</button>
-          <a class="btn-link" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" target="_blank" rel="noopener">Subscribe $9/mo</a>
+        <input type="text" id="inp-lic" placeholder="Enter SC1-... License Key" style="width:100%;padding:7px 9px;border-radius:3px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);margin-bottom:8px;font-size:13px;" />
+        <div style="display:flex;gap:6px;">
+          <button id="btn-activate" class="primary" style="flex:1;justify-content:center;">Activate Key</button>
+          <a id="lnk-subscribe" class="btn-link" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" target="_blank" rel="noopener">Subscribe</a>
         </div>
-        <div id="lic-msg" style="margin-top:6px;font-size:13.5px;color:#141413;font-weight:700;"></div>
+        <div id="lic-msg" style="margin-top:6px;font-size:12.5px;font-weight:700;"></div>
       </div>
     </aside>
   </div>
+
+  <div class="toast" id="toast"><span id="toast-msg"></span></div>
   <script src="studio.js"></script>
   <script data-meloza-analytics="stepcast">(function(){try{if(location.protocol!=='https:'||navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|curl|wget|python/i.test(navigator.userAgent||''))return;var s='stepcast',d=new Date(Date.now()+288e5).toISOString().slice(0,10).replace(/-/g,'_'),b='https://abacus.jasoncameron.dev/hit/meloza_analytics_9f4c2e8a/';fetch(b+'pv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});fetch(b+'tot_'+s,{mode:'cors',keepalive:true}).catch(function(){});var k='_mz_uv_'+s+'_'+d;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');fetch(b+'uv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});}}catch(e){}})();</script>
 </body>
