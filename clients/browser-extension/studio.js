@@ -246,6 +246,7 @@ function createSampleGuide() {
   return {
     id: "sc_sample_" + Date.now().toString(36),
     title: "Sample SOP: Connect Payout & Export API Keys",
+    tags: ["onboarding", "billing"],
     startedAt: new Date().toISOString(),
     steps: [
       {
@@ -293,6 +294,7 @@ let vault = [];
 let proLicense = null;
 let currentGuide = null;
 let activeStepIdx = 0;
+let activeTag = "";
 let zoomPreviewEnabled = true;
 let isRecording = false;
 let playTimer = null;
@@ -362,14 +364,44 @@ function updateLicenseUi() {
   }
 }
 
+function renderTagFilterBar() {
+  const bar = document.getElementById("tag-filter-bar");
+  if (!bar) return;
+  const tagSet = new Set();
+  vault.forEach((g) => (g.tags || []).forEach((t) => t && tagSet.add(t)));
+  const tags = [...tagSet].sort();
+  if (tags.length === 0) {
+    bar.innerHTML = "";
+    activeTag = "";
+    return;
+  }
+  const pills = [`<span class="tag-pill ${activeTag === "" ? "active" : ""}" data-tag="">All</span>`].concat(
+    tags.map(
+      (t) =>
+        `<span class="tag-pill ${activeTag === t ? "active" : ""}" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`
+    )
+  );
+  bar.innerHTML = pills.join("");
+  bar.querySelectorAll(".tag-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      activeTag = pill.dataset.tag || "";
+      renderSidebar(document.getElementById("inp-search").value);
+    });
+  });
+}
+
 function renderSidebar(filter = "") {
+  renderTagFilterBar();
   const q = (filter || "").toLowerCase().trim();
-  const items = vault.filter(
-    (g) =>
+  const items = vault.filter((g) => {
+    const matchesTag = !activeTag || (g.tags || []).includes(activeTag);
+    const matchesQuery =
       !q ||
       (g.title || "").toLowerCase().includes(q) ||
-      (g.steps || []).some((s) => (s.actionTitle || "").toLowerCase().includes(q))
-  );
+      (g.tags || []).some((t) => t.toLowerCase().includes(q)) ||
+      (g.steps || []).some((s) => (s.actionTitle || "").toLowerCase().includes(q));
+    return matchesTag && matchesQuery;
+  });
   const container = document.getElementById("vault-items");
   container.innerHTML = items
     .map(
@@ -379,7 +411,9 @@ function renderSidebar(filter = "") {
         <div style="font-weight:700;margin-bottom:2px;word-break:break-word;">${escapeHtml(g.title || "Untitled SOP")}</div>
         <button class="g-del" data-del="${escapeHtml(g.id)}" title="Delete guide">×</button>
       </div>
-      <div style="font-size:11.5px;color:var(--muted);">${(g.steps || []).length} steps</div>
+      <div style="font-size:11.5px;color:var(--muted);">${(g.steps || []).length} steps${
+        (g.tags || []).length ? " · " + g.tags.map((t) => "#" + escapeHtml(t)).join(" ") : ""
+      }</div>
     </div>`
     )
     .join("");
@@ -424,6 +458,10 @@ function renderStage() {
 
   if (!currentGuide) return;
   document.getElementById("guide-title").value = currentGuide.title || "";
+  const tagsInput = document.getElementById("guide-tags");
+  if (tagsInput && document.activeElement !== tagsInput) {
+    tagsInput.value = (currentGuide.tags || []).join(", ");
+  }
 
   if (!currentGuide.steps || currentGuide.steps.length === 0) {
     emptyEl.classList.remove("hidden");
@@ -492,6 +530,258 @@ function stopPlayback() {
     const btn = document.getElementById("btn-play");
     if (btn) btn.textContent = "▶ Play";
   }
+}
+
+/* ---------- Canvas High-Res Poster PNG Export Engine (v0.2.0) ---------- */
+function loadImageEl(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = String(text || "").split(/\s+/);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const next = current ? current + " " + word : word;
+    if (ctx.measureText(next).width <= maxWidth) {
+      current = next;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.length ? lines : [""];
+}
+
+async function renderPosterPngDataUrl(guide, isPro) {
+  const W = 1280;
+  const PAD = 48;
+  const CARD_W = W - PAD * 2;
+  const IMG_W = CARD_W - 44;
+  const IMG_H = Math.round((IMG_W * 10) / 16);
+  const HEADER_H = 152;
+  const STEP_CARD_H = IMG_H + 124;
+  const STEP_GAP = 28;
+  const FOOTER_H = isPro ? 44 : 96;
+  const steps = guide.steps || [];
+  const totalH = PAD + HEADER_H + steps.length * (STEP_CARD_H + STEP_GAP) + FOOTER_H + PAD;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = totalH;
+  const ctx = canvas.getContext("2d");
+
+  // Warm Braun paper background
+  ctx.fillStyle = "#EAE9E3";
+  ctx.fillRect(0, 0, W, totalH);
+
+  // Header panel
+  ctx.fillStyle = "#F7F6F2";
+  ctx.strokeStyle = "#141413";
+  ctx.lineWidth = 2;
+  ctx.fillRect(PAD, PAD, CARD_W, HEADER_H - 16);
+  ctx.strokeRect(PAD, PAD, CARD_W, HEADER_H - 16);
+  ctx.fillStyle = "#DF4618";
+  ctx.fillRect(PAD, PAD, 8, HEADER_H - 16);
+
+  ctx.fillStyle = "#DF4618";
+  ctx.font = "700 16px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("STEPCAST OPTICAL SOP POSTER", PAD + 30, PAD + 36);
+
+  ctx.fillStyle = "#141413";
+  ctx.font = "800 32px -apple-system, BlinkMacSystemFont, sans-serif";
+  const titleLines = wrapCanvasText(ctx, guide.title || "Interactive Workflow Guide", CARD_W - 60);
+  ctx.fillText(titleLines[0].slice(0, 62), PAD + 30, PAD + 80);
+
+  ctx.fillStyle = "#52514B";
+  ctx.font = "600 17px -apple-system, BlinkMacSystemFont, sans-serif";
+  const tagText = (guide.tags || []).length ? "  ·  " + guide.tags.map((t) => "#" + t).join(" ") : "";
+  ctx.fillText(
+    `${steps.length} Steps  ·  Generated ${new Date().toISOString().slice(0, 10)}${tagText}`,
+    PAD + 30,
+    PAD + 114
+  );
+
+  // Render each step card
+  let y = PAD + HEADER_H + 10;
+  for (let idx = 0; idx < steps.length; idx++) {
+    const s = steps[idx];
+    const cx = Math.max(0.04, Math.min(0.96, Number(s.clickXRatio) || 0.5));
+    const cy = Math.max(0.04, Math.min(0.96, Number(s.clickYRatio) || 0.5));
+    const zoom = Number(s.zoom) || 1.85;
+
+    ctx.fillStyle = "#F7F6F2";
+    ctx.strokeStyle = "#141413";
+    ctx.lineWidth = 2;
+    ctx.fillRect(PAD, y, CARD_W, STEP_CARD_H);
+    ctx.strokeRect(PAD, y, CARD_W, STEP_CARD_H);
+
+    // Step number badge
+    ctx.fillStyle = "#DF4618";
+    ctx.beginPath();
+    ctx.arc(PAD + 44, y + 44, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 20px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(String(idx + 1).padStart(2, "0"), PAD + 44, y + 51);
+    ctx.textAlign = "left";
+
+    // Step instruction title
+    ctx.fillStyle = "#141413";
+    ctx.font = "700 22px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText((s.actionTitle || `Step ${idx + 1}`).slice(0, 74), PAD + 80, y + 46);
+
+    ctx.fillStyle = "#52514B";
+    ctx.font = "600 14px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillText(`FOCUS (${Math.round(cx * 100)}%, ${Math.round(cy * 100)}%)  ·  ZOOM ${zoom.toFixed(2)}x`, PAD + 80, y + 70);
+
+    // Screenshot viewport
+    const imgX = PAD + 22;
+    const imgY = y + 92;
+    ctx.fillStyle = "#1C1C1A";
+    ctx.fillRect(imgX, imgY, IMG_W, IMG_H);
+
+    const img = await loadImageEl(s.screenshot);
+    if (img && img.width && img.height) {
+      const scale = Math.min(IMG_W / img.width, IMG_H / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const drawX = imgX + (IMG_W - drawW) / 2;
+      const drawY = imgY + (IMG_H - drawH) / 2;
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+      // Privacy blur masks
+      for (const r of s.blurRects || []) {
+        const bx = imgX + r.x * IMG_W;
+        const by = imgY + r.y * IMG_H;
+        const bw = r.w * IMG_W;
+        const bh = r.h * IMG_H;
+        ctx.fillStyle = "rgba(20,20,19,0.88)";
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = "#DF4618";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#F7F6F2";
+        ctx.font = "700 13px ui-monospace, monospace";
+        ctx.fillText("REDACTED ON-DEVICE", bx + 10, by + bh / 2 + 5);
+      }
+
+      // Focus target reticle
+      const dotX = imgX + cx * IMG_W;
+      const dotY = imgY + cy * IMG_H;
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 22, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(223,70,24,0.24)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#DF4618";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#DF4618";
+      ctx.fill();
+
+      // 2.0x Optical Loupe Inset (Bottom-Right corner of screenshot)
+      const loupeW = 280;
+      const loupeH = 175;
+      const loupeX = imgX + IMG_W - loupeW - 18;
+      const loupeY = imgY + IMG_H - loupeH - 18;
+      const cropW = img.width / Math.max(1.8, zoom);
+      const cropH = (cropW * loupeH) / loupeW;
+      const srcX = Math.max(0, Math.min(img.width - cropW, cx * img.width - cropW / 2));
+      const srcY = Math.max(0, Math.min(img.height - cropH, cy * img.height - cropH / 2));
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = "#141413";
+      ctx.fillRect(loupeX - 4, loupeY - 26, loupeW + 8, loupeH + 30);
+      ctx.restore();
+
+      ctx.fillStyle = "#141413";
+      ctx.fillRect(loupeX - 4, loupeY - 26, loupeW + 8, 24);
+      ctx.fillStyle = "#F7F6F2";
+      ctx.font = "700 12px ui-monospace, monospace";
+      ctx.fillText(`OPTICAL LOUPE ${zoom.toFixed(1)}x`, loupeX + 6, loupeY - 9);
+
+      ctx.drawImage(img, srcX, srcY, cropW, cropH, loupeX, loupeY, loupeW, loupeH);
+      ctx.strokeStyle = "#DF4618";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(loupeX, loupeY, loupeW, loupeH);
+
+      // Center crosshair inside loupe
+      ctx.beginPath();
+      ctx.arc(loupeX + loupeW / 2, loupeY + loupeH / 2, 16, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#DF4618";
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#141413";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(imgX, imgY, IMG_W, IMG_H);
+
+    y += STEP_CARD_H + STEP_GAP;
+  }
+
+  // Viral colophon footer (Free Edition)
+  if (!isPro) {
+    ctx.fillStyle = "#141413";
+    ctx.fillRect(PAD, y, CARD_W, 74);
+    ctx.fillStyle = "#DF4618";
+    ctx.fillRect(PAD, y, 8, 74);
+    ctx.fillStyle = "#F7F6F2";
+    ctx.font = "700 20px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("Captured locally in seconds with StepCast", PAD + 28, y + 34);
+    ctx.fillStyle = "#BEBDB4";
+    ctx.font = "600 15px ui-monospace, monospace";
+    ctx.fillText("stepcast.meloza.app  ·  1-Click Auto-Zoom SOP & Bug Repro Recorder", PAD + 28, y + 58);
+  }
+
+  return canvas.toDataURL("image/png");
+}
+
+function buildPrintablePdfHtml(guide, isPro) {
+  const safeTitle = escapeHtml(guide.title || "StepCast SOP Guide");
+  const stepsHtml = (guide.steps || [])
+    .map((s, idx) => {
+      const cx = (Number(s.clickXRatio) || 0.5) * 100;
+      const cy = (Number(s.clickYRatio) || 0.5) * 100;
+      const blurs = (s.blurRects || [])
+        .map(
+          (r) =>
+            `<div style="position:absolute;left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%;background:rgba(20,20,19,0.85);border:1px dashed #DF4618;"></div>`
+        )
+        .join("");
+      return `<div class="ps-step" style="page-break-inside:avoid;border:1px solid #141413;border-radius:4px;padding:16px;margin-bottom:16px;background:#F7F6F2;">
+        <div style="font-weight:800;font-size:15px;margin-bottom:8px;"><span style="background:#DF4618;color:#fff;padding:2px 8px;border-radius:2px;margin-right:8px;">${String(idx + 1).padStart(2, "0")}</span>${escapeHtml(s.actionTitle)}</div>
+        <div class="ps-img-wrap" style="position:relative;border:1px solid #141413;overflow:hidden;">
+          <img src="${s.screenshot || ""}" style="width:100%;display:block;" />
+          ${blurs}
+          <div class="ps-dot" style="position:absolute;left:${cx}%;top:${cy}%;width:30px;height:30px;border-radius:50%;border:3px solid #DF4618;background:rgba(223,70,24,0.22);transform:translate(-50%,-50%);"></div>
+        </div>
+      </div>`;
+    })
+    .join("");
+  const footer = isPro
+    ? ""
+    : `<div style="margin-top:16px;padding:10px 14px;background:#141413;color:#F7F6F2;font-size:12px;">Captured locally with <strong>StepCast</strong> — https://stepcast.meloza.app</div>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><title>${safeTitle}</title></head><body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#141413;padding:24px;max-width:860px;margin:0 auto;">
+    <h1 style="font-size:24px;margin:0 0 6px;">${safeTitle}</h1>
+    <div style="font-size:12.5px;color:#52514B;margin-bottom:18px;">${(guide.steps || []).length} Steps · Exported ${new Date().toISOString().slice(0, 10)}</div>
+    ${stepsHtml}${footer}
+  </body></html>`;
 }
 
 /* ---------- Standalone Interactive HTML Export ---------- */
@@ -654,6 +944,70 @@ document.getElementById("guide-title").addEventListener("input", async (e) => {
   currentGuide.title = e.target.value;
   await persistVault();
   renderSidebar(document.getElementById("inp-search").value);
+});
+
+document.getElementById("guide-tags")?.addEventListener("input", async (e) => {
+  if (!currentGuide) return;
+  currentGuide.tags = e.target.value
+    .split(",")
+    .map((s) => s.trim().toLowerCase().replace(/^#/, ""))
+    .filter(Boolean);
+  await persistVault();
+  renderSidebar(document.getElementById("inp-search").value);
+});
+
+/* Vault JSON Backup & Import */
+document.getElementById("btn-backup-vault")?.addEventListener("click", async () => {
+  const jsonText = JSON.stringify({ exportedAt: new Date().toISOString(), version: "0.2.0", vault }, null, 2);
+  const filename = `stepcast-vault-${new Date().toISOString().slice(0, 10)}.json`;
+  if (NativeBridge.isNative()) {
+    const b64 = btoa(unescape(encodeURIComponent(jsonText)));
+    const res = await NativeBridge.invoke("export.saveBinary", { filename, base64: b64, title: "Backup SOP Vault (JSON)" });
+    if (res?.ok) showToast(`Vault backed up (${vault.length} guides)`);
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([jsonText], { type: "application/json" }));
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast(`Backed up ${vault.length} SOP guides`);
+});
+
+document.getElementById("btn-import-vault")?.addEventListener("click", () => {
+  document.getElementById("inp-vault-file")?.click();
+});
+
+document.getElementById("inp-vault-file")?.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const incoming = Array.isArray(parsed) ? parsed : Array.isArray(parsed.vault) ? parsed.vault : [];
+    const existingIds = new Set(vault.map((g) => g.id));
+    let added = 0;
+    for (const g of incoming) {
+      if (g && g.id && !existingIds.has(g.id)) {
+        vault.unshift(g);
+        existingIds.add(g.id);
+        added++;
+      }
+    }
+    if (added > 0) {
+      currentGuide = vault[0];
+      activeStepIdx = 0;
+      await persistVault();
+      renderSidebar(document.getElementById("inp-search").value);
+      renderStage();
+      showToast(`Imported ${added} SOP guide${added > 1 ? "s" : ""}`);
+    } else {
+      showToast("No new guides found in backup file.");
+    }
+  } catch (_) {
+    showToast("Invalid StepCast JSON backup file.");
+  }
 });
 
 document.getElementById("inp-step-title").addEventListener("input", async (e) => {
@@ -828,6 +1182,92 @@ document.getElementById("perm-screen")?.addEventListener("click", async () => {
 document.getElementById("perm-ax")?.addEventListener("click", async () => {
   await NativeBridge.invoke("permissions.openSettings", { pane: "accessibility" });
   refreshPermissions();
+});
+
+/* Export Poster PNG (High-Res Steps + Optical Zoom Loupe) */
+document.getElementById("btn-export-png")?.addEventListener("click", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("Add at least 1 step before exporting a poster.");
+    return;
+  }
+  const btn = e.currentTarget;
+  const oldLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Rendering PNG...";
+  try {
+    const dataUrl = await renderPosterPngDataUrl(currentGuide, Boolean(proLicense?.active));
+    const slug =
+      (currentGuide.title || "stepcast-poster")
+        .toLowerCase()
+        .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+        .replace(/^-|-$/g, "") || "stepcast-poster";
+    const filename = `${slug}-poster.png`;
+
+    if (NativeBridge.isNative()) {
+      const b64 = dataUrl.split(",")[1] || "";
+      const res = await NativeBridge.invoke("export.saveBinary", {
+        filename,
+        base64: b64,
+        title: "Export High-Res StepCast Poster PNG",
+      });
+      if (res?.ok && res.path) {
+        setStatus(`Exported Poster PNG → ${res.path}`);
+        showToast("High-res poster PNG exported!", "Open Image", () => {
+          NativeBridge.invoke("openFile", { path: res.path });
+        });
+      }
+    } else {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Downloaded ${filename}`);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+  }
+});
+
+/* Export Printable PDF */
+document.getElementById("btn-export-pdf")?.addEventListener("click", async () => {
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("Add at least 1 step before exporting PDF.");
+    return;
+  }
+  const slug =
+    (currentGuide.title || "stepcast-guide")
+      .toLowerCase()
+      .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+      .replace(/^-|-$/g, "") || "stepcast-guide";
+  const pdfHtml = buildPrintablePdfHtml(currentGuide, Boolean(proLicense?.active));
+
+  if (NativeBridge.isNative()) {
+    setStatus("Generating native PDF...");
+    const res = await NativeBridge.invoke("export.savePdf", {
+      filename: `${slug}.pdf`,
+      html: pdfHtml,
+    });
+    if (res?.ok && res.path) {
+      setStatus(`Exported PDF → ${res.path}`);
+      showToast("PDF guide exported!", "Open PDF", () => {
+        NativeBridge.invoke("openFile", { path: res.path });
+      });
+    } else if (res?.cancelled) {
+      setStatus("PDF export canceled");
+    } else {
+      showToast(res?.error || "PDF export failed");
+    }
+    return;
+  }
+
+  const sheet = document.getElementById("print-sheet");
+  if (sheet) {
+    sheet.innerHTML = pdfHtml.replace(/^[\s\S]*<body[^>]*>/i, "").replace(/<\/body>[\s\S]*$/i, "");
+    window.print();
+  }
 });
 
 /* Export HTML */
@@ -1005,6 +1445,10 @@ window.stepcastAddCapturedStep = async function (dataUrl, cx, cy, label) {
 
 window.stepcastTriggerExportHtml = function () {
   document.getElementById("btn-export-html")?.click();
+};
+
+window.stepcastTriggerExportPng = function () {
+  document.getElementById("btn-export-png")?.click();
 };
 
 init();

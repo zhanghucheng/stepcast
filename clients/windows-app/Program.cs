@@ -30,7 +30,7 @@ public sealed class StudioForm : Form
 
     public StudioForm()
     {
-        Text = "StepCast Desktop Studio (v0.1.0)";
+        Text = "StepCast Desktop Studio (v0.2.0)";
         Width = 1260;
         Height = 820;
         MinimumSize = new Size(920, 620);

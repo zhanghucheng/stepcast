@@ -341,6 +341,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
 
         fileMenu.addItem(NSMenuItem.separator())
         fileMenu.addItem(withTitle: "Export Single-File HTML...", action: #selector(triggerExportHtml), keyEquivalent: "e")
+        let pngItem = NSMenuItem(title: "Export Poster PNG...", action: #selector(triggerExportPng), keyEquivalent: "P")
+        pngItem.keyEquivalentModifierMask = [.command, .shift]
+        fileMenu.addItem(pngItem)
         fileMenu.addItem(NSMenuItem.separator())
         fileMenu.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         fileItem.submenu = fileMenu
@@ -530,7 +533,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         case "export.saveHtml":
             let filename = payload["filename"] as? String ?? "stepcast-guide.html"
             let html = payload["html"] as? String ?? ""
-            presentExportSavePanel(filename: filename, html: html, reqId: reqId)
+            presentExportSavePanel(filename: filename, data: Data(html.utf8), title: "Export Interactive StepCast HTML", reqId: reqId)
+
+        case "export.saveBinary":
+            let filename = payload["filename"] as? String ?? "stepcast-poster.png"
+            let b64 = payload["base64"] as? String ?? ""
+            let title = payload["title"] as? String ?? "Export StepCast File"
+            if let data = Data(base64Encoded: b64) {
+                presentExportSavePanel(filename: filename, data: data, title: title, reqId: reqId)
+            } else {
+                resolveJS(reqId, result: ["ok": false, "error": "Invalid binary payload"])
+            }
+
+        case "export.savePdf":
+            let filename = payload["filename"] as? String ?? "stepcast-guide.pdf"
+            let html = payload["html"] as? String ?? ""
+            exportHtmlToPdf(filename: filename, html: html, reqId: reqId)
 
         case "permissions.status":
             let hasScreen = CGPreflightScreenCaptureAccess()
@@ -581,10 +599,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         }
     }
 
-    // MARK: - Native Save Panel
-    private func presentExportSavePanel(filename: String, html: String, reqId: Int) {
+    // MARK: - Native Save Panel & PDF Generator
+    private var pdfWebView: WKWebView?
+    private var pdfPendingFilename: String?
+    private var pdfPendingReqId: Int?
+
+    private func presentExportSavePanel(filename: String, data: Data, title: String, reqId: Int) {
         let panel = NSSavePanel()
-        panel.title = "Export Interactive StepCast HTML"
+        panel.title = title
         panel.nameFieldStringValue = filename
         panel.canCreateDirectories = true
         panel.beginSheetModal(for: window) { [weak self] response in
@@ -593,10 +615,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                 return
             }
             do {
-                try html.write(to: dest, atomically: true, encoding: .utf8)
+                try data.write(to: dest, options: .atomic)
                 self?.resolveJS(reqId, result: ["ok": true, "path": dest.path])
             } catch {
                 self?.resolveJS(reqId, result: ["ok": false, "error": error.localizedDescription])
+            }
+        }
+    }
+
+    private func exportHtmlToPdf(filename: String, html: String, reqId: Int) {
+        let config = WKWebViewConfiguration()
+        let offscreen = WKWebView(frame: NSRect(x: 0, y: 0, width: 920, height: 1200), configuration: config)
+        self.pdfWebView = offscreen
+        self.pdfPendingFilename = filename
+        self.pdfPendingReqId = reqId
+        offscreen.loadHTMLString(html, baseURL: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { [weak self] in
+            guard let self = self, let wv = self.pdfWebView else { return }
+            let pdfConfig = WKPDFConfiguration()
+            wv.createPDF(configuration: pdfConfig) { [weak self] result in
+                guard let self = self else { return }
+                self.pdfWebView = nil
+                switch result {
+                case .success(let pdfData):
+                    self.presentExportSavePanel(
+                        filename: self.pdfPendingFilename ?? "stepcast-guide.pdf",
+                        data: pdfData,
+                        title: "Export StepCast SOP as PDF",
+                        reqId: self.pdfPendingReqId ?? reqId
+                    )
+                case .failure(let err):
+                    self.resolveJS(reqId, result: ["ok": false, "error": err.localizedDescription])
+                }
             }
         }
     }
@@ -896,6 +946,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     @objc private func triggerExportHtml() {
         showStudioWindow()
         webView?.evaluateJavaScript("window.stepcastTriggerExportHtml && window.stepcastTriggerExportHtml();", completionHandler: nil)
+    }
+
+    @objc private func triggerExportPng() {
+        showStudioWindow()
+        webView?.evaluateJavaScript("window.stepcastTriggerExportPng && window.stepcastTriggerExportPng();", completionHandler: nil)
     }
 
     @objc private func openUpgradePage() {

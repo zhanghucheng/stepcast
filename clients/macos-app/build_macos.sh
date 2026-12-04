@@ -3,11 +3,12 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 APP_NAME="StepCast"
-VERSION="0.1.0"
+VERSION="0.2.0"
 BUILD_DIR="$ROOT_DIR/release_artifacts"
 APP_BUNDLE="$BUILD_DIR/${APP_NAME}.app"
 DMG_OUT="$BUILD_DIR/StepCast-macOS-v${VERSION}.dmg"
 EXT_ZIP="$BUILD_DIR/StepCast-Browser-Extension-v${VERSION}.zip"
+FF_ZIP="$BUILD_DIR/StepCast-Firefox-Extension-v${VERSION}.zip"
 TMP_BUILD="$BUILD_DIR/_tmp"
 
 rm -rf "$BUILD_DIR"
@@ -187,8 +188,27 @@ TXT
 hdiutil create -volname "StepCast v0.2.0" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_OUT" >/dev/null
 rm -rf "$DMG_STAGE" "$TMP_BUILD"
 
-# 7. Rebuild Chrome/Edge extension zip with latest Studio UI
+# 7. Rebuild Chrome/Edge extension zip and Firefox AMO-compatible extension zip
 (cd "$ROOT_DIR/clients/browser-extension" && zip -qr "$EXT_ZIP" . -x "*.DS_Store")
 
+FF_STAGE="$BUILD_DIR/_firefox_stage"
+rm -rf "$FF_STAGE"
+cp -R "$ROOT_DIR/clients/browser-extension" "$FF_STAGE"
+python3 -c '
+import json, sys
+p = sys.argv[1]
+m = json.load(open(p, "r", encoding="utf-8"))
+m["background"] = {"scripts": ["background.js"]}
+m["browser_specific_settings"] = {
+    "gecko": {
+        "id": "stepcast@meloza.app",
+        "strict_min_version": "109.0"
+    }
+}
+json.dump(m, open(p, "w", encoding="utf-8"), indent=2)
+' "$FF_STAGE/manifest.json"
+(cd "$FF_STAGE" && zip -qr "$FF_ZIP" . -x "*.DS_Store")
+rm -rf "$FF_STAGE"
+
 file "$APP_BUNDLE/Contents/MacOS/StepCast"
-ls -lh "$DMG_OUT" "$EXT_ZIP"
+ls -lh "$DMG_OUT" "$EXT_ZIP" "$FF_ZIP"

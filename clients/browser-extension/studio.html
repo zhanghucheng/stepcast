@@ -76,12 +76,75 @@
     border-color: #1E7A45;
     color: #1E7A45;
   }
-  .actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
+    .actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .tag-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .tag-pill {
+      padding: 3px 8px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tag-pill.active {
+      background: var(--ink);
+      color: var(--panel);
+      border-color: var(--ink);
+    }
+    .tags-inp {
+      width: 100%;
+      padding: 5px 8px;
+      margin-bottom: 10px;
+      border-radius: 3px;
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+    }
+    #print-sheet { display: none; }
+    @media print {
+      body > *:not(#print-sheet) { display: none !important; }
+      #print-sheet {
+        display: block !important;
+        padding: 18px;
+        background: #fff;
+        color: #141413;
+      }
+      .ps-step {
+        page-break-inside: avoid;
+        border: 1px solid #141413;
+        border-radius: 4px;
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+      .ps-img-wrap { position: relative; margin-top: 8px; border: 1px solid #BEBDB4; }
+      .ps-img-wrap img { width: 100%; display: block; }
+      .ps-dot {
+        position: absolute;
+        width: 28px; height: 28px;
+        border-radius: 50%;
+        border: 3px solid #DF4618;
+        transform: translate(-50%, -50%);
+      }
+    }
   button, .btn-link {
     padding: 7px 12px;
     border-radius: 3px;
@@ -500,9 +563,11 @@
     </div>
     <div class="actions">
       <button id="btn-demo">Sample SOP</button>
-      <button id="btn-share-link">Copy Share Link</button>
-      <button id="btn-export-md">Copy Markdown</button>
-      <button class="primary" id="btn-export-html">Export Single-File HTML</button>
+      <button id="btn-share-link">Share Link</button>
+      <button id="btn-export-md">Markdown</button>
+      <button id="btn-export-png">Export Poster PNG</button>
+      <button id="btn-export-pdf">Export PDF</button>
+      <button class="primary" id="btn-export-html">Export HTML</button>
     </div>
   </header>
 
@@ -530,7 +595,13 @@
       <div class="sidebar-head">
         <input class="search" id="inp-search" placeholder="Search SOP Vault..." />
       </div>
+      <div class="tag-bar" id="tag-filter-bar"></div>
       <div id="vault-items"></div>
+      <div class="sidebar-foot">
+        <button id="btn-backup-vault" class="sm" style="flex:1;justify-content:center;">Backup JSON</button>
+        <button id="btn-import-vault" class="sm" style="flex:1;justify-content:center;">Import JSON</button>
+        <input type="file" id="inp-vault-file" accept=".json,application/json" class="hidden" />
+      </div>
     </aside>
 
     <main class="stage">
@@ -540,6 +611,7 @@
           <button id="btn-toggle-zoom" class="sm" title="Switch between zoomed preview and 1.0x full frame for picking click target">Preview: Zoomed</button>
           <button id="btn-play" class="sm">▶ Play</button>
         </div>
+        <input class="tags-inp" id="guide-tags" placeholder="Tags (comma-separated, e.g. onboarding, billing, bug-repro)" />
 
         <div class="viewport-wrap">
           <div class="viewport" id="viewport">
@@ -613,6 +685,7 @@
     </aside>
   </div>
 
+  <div id="print-sheet"></div>
   <div class="toast" id="toast"><span id="toast-msg"></span></div>
   <script src="studio.js"></script>
 </body>

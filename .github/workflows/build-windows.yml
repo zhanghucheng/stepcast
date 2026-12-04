@@ -43,17 +43,17 @@ jobs:
           New-Item -ItemType Directory -Force -Path release_artifacts | Out-Null
           Compress-Archive `
             -Path "clients/windows-app/publish/win-x64/*" `
-            -DestinationPath "release_artifacts/StepCast-Windows-Portable-v0.1.0.zip" `
+            -DestinationPath "release_artifacts/StepCast-Windows-Portable-v0.2.0.zip" `
             -Force
           iscc "clients/windows-app/installer.iss"
           Get-ChildItem release_artifacts/StepCast-Windows-* | Select-Object Name, Length
 
-      - name: Upload Windows Binaries to GitHub Release v0.1.0
+      - name: Upload Windows Binaries to GitHub Release v0.2.0
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload v0.1.0 `
-            "release_artifacts/StepCast-Windows-Setup-v0.1.0.exe" `
-            "release_artifacts/StepCast-Windows-Portable-v0.1.0.zip" `
+          gh release upload v0.2.0 `
+            "release_artifacts/StepCast-Windows-Setup-v0.2.0.exe" `
+            "release_artifacts/StepCast-Windows-Portable-v0.2.0.zip" `
             --clobber
