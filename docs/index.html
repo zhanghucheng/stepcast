@@ -1,214 +1,3452 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StepCast — 1-Click Auto-Zoom Interactive SOP &amp; Bug Replay Client</title>
-  <meta name="description" content="Stop taking screenshots and drawing red arrows manually. Click through any workflow for 15 seconds — StepCast Desktop &amp; Browser Extension builds an interactive zoomed guide automatically." />
-  <link rel="canonical" href="https://stepcast.meloza.app/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StepCast — 15s Auto-Zoom Interactive SOP &amp; Bug Repro Recorder</title>
+  <meta name="description" content="Stop cropping screenshots and drawing red boxes manually. Click through any workflow for 15 seconds — StepCast auto-generates 1.85x zoomed interactive SOP guides, redacts PII on-device, and compounds your local Playbook Vault.">
+  <link rel="canonical" href="https://stepcast.meloza.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StepCast">
+  <meta property="og:title" content="StepCast — Click Through Once. Get a Zoomed Interactive Guide in 15s.">
+  <meta property="og:description" content="Native macOS App &amp; Chromium Extension that turns 15 seconds of real clicking into 1.85x optical-zoomed SOP walkthroughs with on-device PII redaction.">
+  <meta property="og:url" content="https://stepcast.meloza.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='1' y='1' width='34' height='34' rx='3' fill='%23EAE9E3' stroke='%23141413' stroke-width='2'/%3E%3Cpath d='M6 12V6h6M24 6h6v6M6 24v6h6M30 24v6h-6' fill='none' stroke='%23141413' stroke-width='2.2'/%3E%3Ccircle cx='18' cy='18' r='4.5' fill='%23DF4618'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"StepCast","operatingSystem":"macOS 13.0+, Windows 10/11 (x64), Chrome, Brave, Edge","applicationCategory":"DeveloperApplication","softwareVersion":"0.1.0","url":"https://stepcast.meloza.app/","downloadUrl":"https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg","offers":[{"@type":"Offer","name":"Starter Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"StepCast Pro Monthly","price":"9.00","priceCurrency":"USD"},{"@type":"Offer","name":"StepCast Pro Annual","price":"69.00","priceCurrency":"USD"}],"description":"Native macOS, Windows, and Chromium client that turns 15 seconds of clicking into 1.85x spotlight-zoomed interactive SOP guides and bug repros with on-device PII redaction."}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-:root {
-  --bg: #070b14; --card: #101726; --card2: #162033; --border: #243451;
-  --text: #f1f5f9; --muted: #94a3b8; --brand: #38bdf8; --accent: #34d399;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-a { color: var(--brand); text-decoration: none; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 72px; }
-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; margin-bottom: 34px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 14px; }
-.logo { font-weight: 800; font-size: 1.3rem; color: var(--text); letter-spacing: -0.02em; }
-.logo span { color: var(--brand); }
-nav { display: flex; gap: 18px; font-size: 0.92rem; align-items: center; flex-wrap: wrap; }
-nav a { color: var(--muted); }
-nav a:hover { color: var(--text); }
-.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: rgba(56,189,248,0.13); color: var(--brand); border: 1px solid rgba(56,189,248,0.35); margin-bottom: 14px; }
-.hero { text-align: center; max-width: 840px; margin: 0 auto 32px; }
-h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 14px; }
-.sub { color: var(--muted); font-size: 1.08rem; max-width: 700px; margin: 0 auto 24px; }
-.dl-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 11px; font-weight: 700; font-size: 0.96rem; border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer; }
-.btn.pri { background: var(--accent); color: #042419; border: none; }
-.btn.sec { border-color: rgba(56,189,248,0.45); color: var(--brand); }
-.demo-shell {
-  background: linear-gradient(155deg, #121d33, #0c1322); border: 1px solid var(--border);
-  border-radius: 18px; padding: 22px; max-width: 900px; margin: 0 auto 56px;
-  box-shadow: 0 28px 70px rgba(0,0,0,0.55);
-}
-.demo-vp { width: 100%; aspect-ratio: 16/9.5; background: #060912; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; position: relative; margin: 14px 0; }
-.demo-zl { width: 100%; height: 100%; position: relative; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.pulse { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--brand); background: rgba(56,189,248,0.25); transform: translate(-50%, -50%); box-shadow: 0 0 0 10px rgba(56,189,248,0.14); }
-.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 52px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
-.card.featured { border: 2px solid var(--accent); background: linear-gradient(160deg, #11243b, #0e2424); }
-.card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-.card p, .card li { color: var(--muted); font-size: 0.93rem; }
-.card ul { padding-left: 18px; margin: 12px 0 18px; display: flex; flex-direction: column; gap: 6px; }
-.price-big { font-size: 2.1rem; font-weight: 800; margin: 8px 0; }
-footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 0.85rem; }
-</style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "StepCast", "operatingSystem": "macOS, Chrome, Edge, Brave", "applicationCategory": "ProductivityApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Click through any workflow once to auto-generate interactive spotlight-zoomed SOP guides, bug repros, and privacy-redacted playbooks."}</script>
+    :root {
+      --bg-chassis: #EAE9E3;
+      --bg-panel: #F7F6F2;
+      --bg-recess: #E1E0D8;
+      --border-grid: #BEBDB4;
+      --border-strong: #141413;
+      --ink-primary: #141413;
+      --ink-secondary: #4E4D48;
+      --signal-orange: #C9360C;
+      --signal-orange-hover: #AE2D08;
+
+      --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+
+      font-synthesis: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background-color: var(--bg-chassis);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-chassis);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      color: var(--ink-primary);
+      font-weight: 800;
+      text-wrap: balance;
+      letter-spacing: -0.02em;
+    }
+
+    p { text-wrap: pretty; }
+    button, input, a { font-family: inherit; color: inherit; }
+
+    /* =========================================================
+       DUAL-COLUMN DIETER RAMS OPTICAL CONSOLE SKELETON
+       ========================================================= */
+    .console-shell {
+      display: grid;
+      grid-template-columns: 274px minmax(0, 1fr);
+      min-height: 100vh;
+      max-width: 1680px;
+      margin: 0 auto;
+      border-right: 1px solid var(--border-grid);
+    }
+
+    /* ---------- LEFT STICKY RAIL ---------- */
+    .optical-rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background-color: var(--bg-chassis);
+      border-right: 1px solid var(--border-grid);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 30;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .rail-top-group { display: flex; flex-direction: column; }
+
+    .rail-nameplate {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border-grid);
+      background-color: var(--bg-panel);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand-mark { width: 34px; height: 34px; flex-shrink: 0; display: block; }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--ink-primary);
+      letter-spacing: -0.025em;
+    }
+
+    .model-code {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+
+    /* Braun 4-Position Mechanical Language Switcher */
+    .lang-switch-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      overflow: hidden;
+      background-color: var(--bg-chassis);
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--border-grid);
+      background-color: var(--bg-chassis);
+      padding: 5px 4px;
+      min-height: 32px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:last-child { border-right: none; }
+    .lang-btn:hover { background-color: var(--bg-panel); color: var(--ink-primary); }
+    .lang-btn.is-active {
+      background-color: var(--ink-primary);
+      color: var(--bg-panel);
+    }
+
+    /* Section Scale Navigation */
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border-grid);
+    }
+
+    .rail-nav-btn {
+      appearance: none;
+      background: var(--bg-chassis);
+      border: none;
+      border-bottom: 1px solid var(--border-grid);
+      padding: 11px 18px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .rail-nav-btn:last-child { border-bottom: none; }
+    .rail-nav-btn:hover { background-color: var(--bg-panel); color: var(--ink-primary); }
+    .rail-nav-btn.is-active {
+      background-color: var(--bg-panel);
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .nav-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--border-grid);
+      flex-shrink: 0;
+    }
+
+    .rail-nav-btn.is-active .nav-led {
+      background-color: var(--signal-orange);
+    }
+
+    /* Live Optical Telemetry Readout Table */
+    .rail-telemetry {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-grid);
+      background-color: var(--bg-chassis);
+    }
+
+    .telemetry-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .shutter-lamp {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background-color: var(--signal-orange);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      border: 1px solid var(--border-grid);
+      background-color: var(--bg-panel);
+      border-radius: 3px;
+    }
+
+    .telemetry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-grid);
+      font-size: 14px;
+    }
+
+    .telemetry-row:last-child { border-bottom: none; }
+    .telemetry-key { color: var(--ink-secondary); font-weight: 500; }
+    .telemetry-val {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Bottom Primary Shutter CTA Compartment */
+    .rail-cta-bay {
+      padding: 16px 18px 18px;
+      background-color: var(--bg-panel);
+      border-top: 1px solid var(--border-grid);
+    }
+
+    .btn-shutter-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      background-color: var(--signal-orange);
+      color: #FFFFFF;
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-shutter-primary:hover { background-color: var(--signal-orange-hover); }
+    .btn-shutter-primary:active { transform: translateY(1px); }
+    .btn-shutter-primary img { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+
+    .dmg-spec-note {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      text-align: center;
+    }
+
+    .secondary-ext-bar {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-grid);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .ext-link-full {
+      grid-column: 1 / -1;
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 6px 6px;
+      flex: 1;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      text-decoration: none;
+      border: 1px solid var(--border-grid);
+      border-radius: 3px;
+      background-color: var(--bg-chassis);
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .ext-link:hover { background-color: #DFDDD4; }
+    .ext-link img { width: 15px; height: 15px; display: block; }
+
+    .console-toast {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--ink-primary);
+    }
+
+    .console-toast.is-visible { display: block; }
+
+    /* ---------- RIGHT MODULAR SOLID-LINE BENCH ---------- */
+    .engineering-bench {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background-color: var(--bg-chassis);
+    }
+
+    .bench-spec-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border-grid);
+      background-color: var(--bg-chassis);
+    }
+
+    .spec-cell {
+      padding: 9px 20px;
+      border-right: 1px solid var(--border-grid);
+      font-size: 14px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spec-cell:last-child { border-right: none; }
+    .spec-cell strong {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .bench-bay { border-bottom: 1px solid var(--border-grid); }
+
+    /* =========================================================
+       BAY 1: MANIFESTO + INTERACTIVE MACRO OPTICAL VIEWFINDER
+       ========================================================= */
+    .manifesto-header {
+      padding: 26px 36px 20px;
+      background-color: var(--bg-chassis);
+      border-bottom: 1px solid var(--border-grid);
+    }
+
+    .hero-headline {
+      font-size: clamp(28px, 3.1vw, 44px);
+      line-height: 1.16;
+      font-weight: 800;
+      color: var(--ink-primary);
+      margin-bottom: 12px;
+    }
+
+    .headline-sentence { display: block; }
+
+    .hero-subcopy {
+      font-size: 16.5px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      max-width: 52em;
+    }
+
+    .viewfinder-unit {
+      padding: 20px 36px 26px;
+      background-color: var(--bg-chassis);
+    }
+
+    .vf-chassis {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .vf-control-deck {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      border-bottom: 1px solid var(--border-grid);
+      background-color: var(--bg-panel);
+    }
+
+    .vf-step-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-right: 1px solid var(--border-grid);
+    }
+
+    .vf-step-btn {
+      appearance: none;
+      background-color: var(--bg-chassis);
+      border: none;
+      border-right: 1px solid var(--border-grid);
+      padding: 10px 12px;
+      min-height: 54px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color 0.15s ease;
+    }
+
+    .vf-step-btn:last-child { border-right: none; }
+    .vf-step-btn:hover { background-color: var(--bg-panel); }
+    .vf-step-btn.is-active {
+      background-color: var(--bg-panel);
+      box-shadow: inset 0 3px 0 var(--signal-orange);
+    }
+
+    .vf-step-index {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vf-step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--border-grid);
+    }
+
+    .vf-step-btn.is-active .vf-step-dot { background-color: var(--signal-orange); }
+
+    .vf-step-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vf-step-btn.is-active .vf-step-name { color: var(--ink-primary); }
+
+    .vf-zoom-deck {
+      padding: 8px 16px;
+      border-right: 1px solid var(--border-grid);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--bg-panel);
+    }
+
+    .vf-zoom-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .vf-zoom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .vf-zoom-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      background: var(--bg-recess);
+      border: 1px solid var(--border-grid);
+      border-radius: 2px;
+    }
+
+    .vf-zoom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 26px;
+      background: var(--signal-orange);
+      border: 1px solid var(--ink-primary);
+      border-radius: 2px;
+      margin-top: -11px;
+    }
+
+    .vf-zoom-slider::-moz-range-track {
+      height: 6px;
+      background: var(--bg-recess);
+      border: 1px solid var(--border-grid);
+      border-radius: 2px;
+    }
+
+    .vf-zoom-slider::-moz-range-thumb {
+      width: 18px;
+      height: 26px;
+      background: var(--signal-orange);
+      border: 1px solid var(--ink-primary);
+      border-radius: 2px;
+    }
+
+    .vf-zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .vf-privacy-deck {
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-panel);
+    }
+
+    .privacy-lever-btn {
+      appearance: none;
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      padding: 8px 12px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .privacy-lever-btn:hover { background-color: #DFDDD4; }
+
+    .lever-track {
+      width: 36px;
+      height: 20px;
+      background-color: var(--bg-recess);
+      border: 1px solid var(--ink-primary);
+      border-radius: 2px;
+      position: relative;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .lever-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      background-color: var(--ink-secondary);
+      border-radius: 1px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+    }
+
+    .privacy-lever-btn[aria-checked="true"] .lever-knob {
+      transform: translateX(16px);
+      background-color: var(--signal-orange);
+    }
+
+    /* Optical Ruled Frame + Viewport */
+    .vf-optical-frame {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      grid-template-rows: 28px 404px;
+      background-color: var(--bg-recess);
+    }
+
+    .vf-ruler-corner {
+      background-color: var(--bg-chassis);
+      border-right: 1px solid var(--border-grid);
+      border-bottom: 1px solid var(--border-grid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .vf-ruler-x {
+      position: relative;
+      background-color: var(--bg-chassis);
+      border-bottom: 1px solid var(--border-grid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      overflow: hidden;
+      background-image: repeating-linear-gradient(to right, var(--border-grid) 0, var(--border-grid) 1px, transparent 1px, transparent 20px);
+      background-size: 100% 6px;
+      background-position: bottom left;
+      background-repeat: no-repeat;
+    }
+
+    .ruler-tick-num {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background-color: var(--bg-chassis);
+      padding: 0 3px;
+    }
+
+    .vf-marker-x {
+      position: absolute;
+      bottom: 0;
+      left: 79.8%;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      background-color: var(--signal-orange);
+      clip-path: polygon(50% 100%, 0 0, 100% 0);
+      transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+    }
+
+    .vf-ruler-y {
+      position: relative;
+      background-color: var(--bg-chassis);
+      border-right: 1px solid var(--border-grid);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      overflow: hidden;
+      background-image: repeating-linear-gradient(to bottom, var(--border-grid) 0, var(--border-grid) 1px, transparent 1px, transparent 20px);
+      background-size: 6px 100%;
+      background-position: top right;
+      background-repeat: no-repeat;
+    }
+
+    .vf-marker-y {
+      position: absolute;
+      right: 0;
+      top: 24.5%;
+      width: 10px;
+      height: 10px;
+      margin-top: -5px;
+      background-color: var(--signal-orange);
+      clip-path: polygon(100% 50%, 0 0, 0 100%);
+      transition: top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+    }
+
+    .vf-stage {
+      position: relative;
+      overflow: hidden;
+      background-color: #262623;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vf-hud-coords {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      z-index: 15;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: 2px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      pointer-events: none;
+    }
+
+    .vf-hud-mask-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      z-index: 15;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: 2px;
+      padding: 4px 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: none;
+    }
+
+    .vf-canvas {
+      position: relative;
+      width: 92%;
+      height: 94%;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      transform-origin: 79.8% 24.5%;
+      transform: scale(1.35);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform-origin 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .mock-win-bar {
+      height: 38px;
+      background-color: var(--bg-chassis);
+      border-bottom: 1px solid var(--border-grid);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .mock-win-dots { display: flex; align-items: center; gap: 6px; }
+    .mock-win-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--ink-secondary);
+      background-color: var(--bg-panel);
+    }
+
+    .mock-win-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .mock-win-user {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-grid);
+      padding: 1px 8px;
+      border-radius: 2px;
+    }
+
+    .mock-win-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 162px minmax(0, 1fr);
+      background-color: var(--bg-panel);
+      min-height: 0;
+    }
+
+    .mock-side-menu {
+      background-color: var(--bg-chassis);
+      border-right: 1px solid var(--border-grid);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mock-menu-item {
+      padding: 6px 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background-color: var(--bg-chassis);
+      border-radius: 2px;
+    }
+
+    .mock-menu-item.is-current {
+      background-color: var(--bg-panel);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-grid);
+    }
+
+    .mock-main-pane {
+      padding: 14px 18px;
+      background-color: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mock-pane-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-grid);
+    }
+
+    .mock-pane-heading { font-size: 15px; font-weight: 700; color: var(--ink-primary); }
+
+    .mock-target-btn {
+      padding: 6px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mock-target-btn.is-focused {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 2px;
+      background-color: #FFF5F1;
+    }
+
+    .mock-fields-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+
+    .mock-field { display: flex; flex-direction: column; gap: 4px; }
+    .mock-field-label { font-size: 13px; font-weight: 600; color: var(--ink-secondary); }
+
+    .mock-input-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--border-grid);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      color: var(--ink-primary);
+    }
+
+    .mock-input-box.is-redacted {
+      background-color: #EFECE6;
+      border-color: var(--ink-primary);
+    }
+
+    .redact-pill {
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background-color: var(--ink-primary);
+      padding: 1px 6px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .mock-pane-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-grid);
+    }
+
+    .mock-status-text { font-size: 14.5px; color: var(--ink-secondary); }
+
+    .vf-reticle {
+      position: absolute;
+      left: 79.8%;
+      top: 24.5%;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -26px;
+      pointer-events: none;
+      z-index: 12;
+      transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .vf-reticle::before, .vf-reticle::after {
+      content: "";
+      position: absolute;
+      background-color: rgba(223, 70, 24, 0.45);
+    }
+    .vf-reticle::before { top: 50%; left: -18px; right: -18px; height: 1px; }
+    .vf-reticle::after { left: 50%; top: -18px; bottom: -18px; width: 1px; }
+
+    .vf-reticle-ring {
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--signal-orange);
+      border-radius: 50%;
+      position: relative;
+      animation: reticlePulse 2.2s ease-out infinite;
+    }
+
+    .vf-reticle-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background-color: var(--signal-orange);
+      border: 1.5px solid #FFFFFF;
+    }
+
+    @keyframes reticlePulse {
+      0% { transform: scale(0.88); opacity: 1; }
+      70% { transform: scale(1.16); opacity: 0.45; }
+      100% { transform: scale(0.88); opacity: 1; }
+    }
+
+    .vf-caption-bar {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 11px 18px;
+      border-top: 1px solid var(--border-grid);
+      background-color: var(--bg-panel);
+    }
+
+    .vf-auto-title { font-size: 15px; font-weight: 700; color: var(--ink-primary); }
+    .vf-dom-selector {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .vf-reset-btn {
+      appearance: none;
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--border-grid);
+      border-radius: 3px;
+      padding: 6px 12px;
+      min-height: 40px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .vf-reset-btn:hover { border-color: var(--ink-primary); }
+
+    /* =========================================================
+       BAY 2: 15-SECOND WORKFLOW TIMING CROSS-SECTION TRACK
+       ========================================================= */
+    .section-head {
+      padding: 30px 36px 20px;
+      border-bottom: 1px solid var(--border-grid);
+      background-color: var(--bg-chassis);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .section-title { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.22; margin-bottom: 6px; }
+    .section-desc { font-size: 16px; color: var(--ink-secondary); max-width: 46em; }
+
+    .section-spec-stamp {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-grid);
+      padding: 6px 12px;
+      border-radius: 3px;
+    }
+
+    .timing-track-wrap { padding: 24px 36px 32px; background-color: var(--bg-chassis); }
+
+    .timing-rail {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--ink-primary);
+      border-bottom: none;
+      background-color: var(--bg-panel);
+      border-radius: 4px 4px 0 0;
+      overflow: hidden;
+    }
+
+    .timing-node-btn {
+      appearance: none;
+      background-color: var(--bg-chassis);
+      border: none;
+      border-right: 1px solid var(--border-grid);
+      border-bottom: 1px solid var(--border-grid);
+      padding: 15px 16px 14px;
+      min-height: 76px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .timing-node-btn:last-child { border-right: none; }
+    .timing-node-btn:hover { background-color: var(--bg-panel); }
+    .timing-node-btn.is-active {
+      background-color: var(--bg-panel);
+      border-bottom-color: var(--bg-panel);
+      box-shadow: inset 0 4px 0 var(--signal-orange);
+    }
+
+    .timing-stamp-line {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timing-plunger {
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid var(--ink-primary);
+      border-radius: 50%;
+      background-color: var(--bg-chassis);
+    }
+
+    .timing-node-btn.is-active .timing-plunger {
+      background-color: var(--signal-orange);
+      border-color: var(--signal-orange);
+    }
+
+    .timing-node-label { font-size: 14.5px; font-weight: 700; color: var(--ink-secondary); line-height: 1.35; }
+    .timing-node-btn.is-active .timing-node-label { color: var(--ink-primary); }
+
+    .timing-inspector {
+      display: grid;
+      grid-template-columns: 1fr 1.28fr;
+      border: 1px solid var(--ink-primary);
+      border-top: none;
+      background-color: var(--bg-panel);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .inspector-meta-col {
+      padding: 24px 26px;
+      border-right: 1px solid var(--border-grid);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .inspector-headline { font-size: 21px; line-height: 1.28; margin-bottom: 10px; }
+    .inspector-body { font-size: 16px; line-height: 1.7; color: var(--ink-secondary); }
+
+    .inspector-kv-list {
+      border-top: 1px solid var(--border-grid);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .inspector-kv-item { display: flex; flex-direction: column; gap: 2px; }
+    .inspector-kv-k { font-size: 13.5px; color: var(--ink-secondary); }
+    .inspector-kv-v {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .inspector-slice-col {
+      padding: 22px 26px;
+      background-color: var(--bg-recess);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slice-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .slice-bar {
+      padding: 8px 14px;
+      background-color: var(--bg-chassis);
+      border-bottom: 1px solid var(--border-grid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .osc-diagram-wrap {
+      padding: 12px 16px 10px;
+      background-color: #F2F1EC;
+      border-bottom: 1px solid var(--border-grid);
+    }
+
+    .osc-svg { width: 100%; height: auto; display: block; }
+
+    .slice-content {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slice-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--border-grid);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      color: var(--ink-primary);
+    }
+
+    .slice-highlight {
+      border-color: var(--ink-primary);
+      box-shadow: inset 4px 0 0 var(--signal-orange);
+      background-color: #FFF8F5;
+    }
+
+    /* =========================================================
+       BAY 3: DUAL COMPOUNDING ENGINE (VAULT + VIRAL LOOP)
+       ========================================================= */
+    .vault-drawer {
+      padding: 26px 36px 30px;
+      border-bottom: 1px solid var(--border-grid);
+      background-color: var(--bg-chassis);
+    }
+
+    .vault-box {
+      border: 1px solid var(--ink-primary);
+      border-radius: 4px;
+      background-color: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .vault-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 14px 18px;
+      background-color: var(--bg-chassis);
+      border-bottom: 1px solid var(--border-grid);
+      align-items: center;
+    }
+
+    .vault-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      padding: 0 12px;
+      min-height: 46px;
+    }
+
+    .vault-search-input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      min-height: 44px;
+      font-size: 15px;
+      color: var(--ink-primary);
+    }
+
+    .vault-search-input::placeholder { color: var(--ink-secondary); }
+
+    .vault-filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .vault-filter-btn {
+      appearance: none;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-grid);
+      border-radius: 3px;
+      padding: 8px 12px;
+      min-height: 42px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .vault-filter-btn.is-active {
+      background-color: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: var(--bg-panel);
+    }
+
+    .vault-body { display: grid; grid-template-columns: 1.32fr 1fr; }
+
+    .vault-list {
+      border-right: 1px solid var(--border-grid);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vault-item-btn {
+      appearance: none;
+      background-color: var(--bg-panel);
+      border: none;
+      border-bottom: 1px solid var(--border-grid);
+      padding: 13px 18px;
+      min-height: 58px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 0.15s ease;
+    }
+
+    .vault-item-btn:last-child { border-bottom: none; }
+    .vault-item-btn:hover { background-color: var(--bg-chassis); }
+    .vault-item-btn.is-selected {
+      background-color: #F2EFE9;
+      box-shadow: inset 4px 0 0 var(--signal-orange);
+    }
+
+    .vault-item-title { font-size: 15px; font-weight: 700; color: var(--ink-primary); margin-bottom: 3px; }
+    .vault-item-sub { font-size: 14.5px; color: var(--ink-secondary); }
+
+    .vault-item-tag {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--border-grid);
+      padding: 3px 8px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .vault-empty { padding: 28px 18px; font-size: 15px; color: var(--ink-secondary); text-align: center; }
+
+    .vault-preview-pane {
+      padding: 20px 22px;
+      background-color: var(--bg-chassis);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .vault-path-code {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      word-break: break-all;
+    }
+
+    .vault-preview-title { font-size: 18.5px; font-weight: 800; color: var(--ink-primary); line-height: 1.3; }
+
+    .vault-step-ol { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .vault-step-ol li {
+      padding: 8px 11px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-grid);
+      border-radius: 2px;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+    }
+
+    .vault-preview-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn-instrument {
+      appearance: none;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      padding: 8px 13px;
+      min-height: 42px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .btn-instrument:hover { background-color: #DFDDD4; }
+
+    .flywheel-panel { padding: 26px 36px 32px; background-color: var(--bg-chassis); }
+    .flywheel-subhead { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .flywheel-lead { font-size: 16px; color: var(--ink-secondary); margin-bottom: 18px; max-width: 48em; }
+
+    .dual-loop-box {
+      margin-bottom: 18px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: 4px;
+      padding: 16px 20px;
+    }
+    .dual-loop-svg { width: 100%; height: auto; display: block; }
+
+    .flywheel-schematic {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--ink-primary);
+      border-radius: 4px;
+      background-color: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .flywheel-cell {
+      padding: 20px 22px;
+      border-right: 1px solid var(--border-grid);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .flywheel-cell:last-child { border-right: none; background-color: #F2F0E9; }
+
+    .flywheel-stage-tag { font-size: 14.5px; font-weight: 700; color: var(--ink-primary); }
+    .flywheel-cell h3 { font-size: 18px; line-height: 1.3; margin-bottom: 6px; }
+    .flywheel-cell p { font-size: 15px; line-height: 1.66; color: var(--ink-secondary); }
+
+    .browser-compat-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
+    .compat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--border-grid);
+      border-radius: 2px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .compat-chip img { width: 15px; height: 15px; display: block; }
+
+    .exported-badge-mock {
+      padding: 10px 12px;
+      background-color: var(--bg-chassis);
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .exported-badge-cta {
+      padding: 4px 8px;
+      background-color: var(--ink-primary);
+      color: var(--bg-panel);
+      border-radius: 2px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       BAY 4: SUBSCRIPTION & BENCHMARK SPECIFICATION
+       ========================================================= */
+    .pricing-wrap { padding: 26px 36px 36px; background-color: var(--bg-chassis); }
+
+    .benchmark-strip {
+      margin-bottom: 18px;
+      padding: 16px 20px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--ink-secondary);
+    }
+
+    .benchmark-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .benchmark-strip strong { color: var(--ink-primary); font-weight: 700; }
+    .benchmark-svg { width: 100%; height: auto; display: block; }
+
+    .pricing-table-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--ink-primary);
+      border-radius: 4px;
+      background-color: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .plan-col {
+      padding: 24px 24px 26px;
+      border-right: 1px solid var(--border-grid);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      background-color: var(--bg-panel);
+    }
+    .plan-col:last-child { border-right: none; }
+    .plan-col.is-featured {
+      box-shadow: inset 0 4px 0 var(--signal-orange);
+      background-color: #FCFBF8;
+    }
+
+    .plan-header { border-bottom: 1px solid var(--border-grid); padding-bottom: 16px; }
+
+    .plan-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .plan-name { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--ink-primary); }
+
+    .plan-save-tag {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--bg-panel);
+      background-color: var(--ink-primary);
+      padding: 2px 8px;
+      border-radius: 2px;
+    }
+
+    .plan-price-line { display: flex; align-items: baseline; gap: 6px; }
+
+    .plan-amount {
+      font-family: var(--font-display);
+      font-size: 68px;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+    }
+
+    .plan-period { font-size: 15px; font-weight: 600; color: var(--ink-secondary); }
+    .plan-equiv { margin-top: 8px; font-size: 14px; color: var(--ink-secondary); }
+
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .plan-features li {
+      font-size: 15px;
+      line-height: 1.58;
+      color: var(--ink-primary);
+      padding-left: 16px;
+      position: relative;
+    }
+    .plan-features li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      background-color: var(--ink-primary);
+    }
+    .plan-col.is-featured .plan-features li::before { background-color: var(--signal-orange); }
+
+    .btn-plan {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 16px;
+      border-radius: 3px;
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--ink-primary);
+      transition: background-color 0.15s ease;
+    }
+    .btn-plan-neutral { background-color: var(--bg-chassis); color: var(--ink-primary); }
+    .btn-plan-neutral:hover { background-color: #DFDDD4; }
+    .btn-plan-dark { background-color: var(--ink-primary); color: var(--bg-panel); }
+    .btn-plan-dark:hover { background-color: #2C2C29; }
+    .btn-plan-vermilion {
+      background-color: var(--signal-orange);
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .btn-plan-vermilion:hover { background-color: var(--signal-orange-hover); }
+
+    .activate-bar {
+      margin-top: 14px;
+      padding: 12px 18px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-grid);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+    .activate-bar a {
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Footer Nameplate */
+    .bench-footer {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      background-color: var(--bg-panel);
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .footer-cell {
+      padding: 20px 24px;
+      border-right: 1px solid var(--border-grid);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .footer-cell:last-child { border-right: none; }
+    .footer-label { font-size: 13.5px; font-weight: 700; color: var(--ink-secondary); }
+    .footer-links-row { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+    .footer-cell a {
+      color: var(--ink-primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* =========================================================
+       RESPONSIVE ADAPTATION
+       ========================================================= */
+    @media (max-width: 1140px) {
+      .vf-control-deck { grid-template-columns: 1fr; }
+      .vf-step-group { border-right: none; border-bottom: 1px solid var(--border-grid); }
+      .vf-zoom-deck { border-right: none; border-bottom: 1px solid var(--border-grid); }
+      .timing-inspector, .vault-body { grid-template-columns: 1fr; }
+      .inspector-meta-col, .vault-list { border-right: none; border-bottom: 1px solid var(--border-grid); }
+    }
+
+    @media (max-width: 960px) {
+      .console-shell { grid-template-columns: 1fr; border-right: none; }
+      .optical-rail {
+        position: relative;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-strong);
+      }
+      .rail-nameplate {
+        padding: 14px 16px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .brand-lockup { margin-bottom: 0; }
+      .model-code { display: none; }
+      .lang-switch-bar { width: 176px; }
+      .rail-telemetry { display: none; }
+      .rail-nav { display: grid; grid-template-columns: 1fr 1fr; }
+      .rail-nav-btn { padding: 9px 14px; min-height: 44px; font-size: 13.5px; }
+      .rail-nav-btn:nth-child(odd) { border-right: 1px solid var(--border-grid); }
+      .rail-nav-btn:nth-last-child(-n+2) { border-bottom: none; }
+      .rail-cta-bay { padding: 12px 16px 14px; }
+
+      .bench-spec-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .spec-cell {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 2px;
+        padding: 8px 10px;
+        font-size: 13.5px;
+      }
+      .spec-cell strong { font-size: 14px; }
+
+      .manifesto-header,
+      .viewfinder-unit,
+      .section-head,
+      .timing-track-wrap,
+      .vault-drawer,
+      .flywheel-panel,
+      .pricing-wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .manifesto-header { padding-top: 20px; padding-bottom: 16px; }
+      .hero-headline { font-size: clamp(24px, 6.2vw, 34px); }
+
+      .vf-step-btn { padding: 8px; min-height: 48px; }
+      .vf-optical-frame {
+        grid-template-columns: 28px minmax(0, 1fr);
+        grid-template-rows: 24px 368px;
+      }
+      .vf-stage { padding: 12px; }
+      .vf-hud-coords { display: none; }
+      .vf-hud-mask-badge {
+        bottom: 8px;
+        left: 8px;
+        right: 8px;
+        justify-content: center;
+        font-size: 14px;
+        padding: 4px 8px;
+      }
+
+      .mock-win-title { display: none; }
+      .mock-win-body { grid-template-columns: 1fr; }
+      .mock-side-menu { display: none; }
+      .mock-fields-grid { grid-template-columns: 1fr; }
+      .vf-caption-bar { grid-template-columns: 1fr; gap: 8px; }
+
+      .timing-rail { grid-template-columns: 1fr 1fr; }
+      .timing-node-btn { min-height: 58px; }
+      .timing-node-btn:nth-child(even) { border-right: none; }
+      .vault-toolbar { grid-template-columns: 1fr; }
+
+      .flywheel-schematic,
+      .pricing-table-grid,
+      .bench-footer {
+        grid-template-columns: 1fr;
+      }
+
+      .flywheel-cell,
+      .plan-col,
+      .footer-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border-grid);
+      }
+
+      .flywheel-cell:last-child,
+      .plan-col:last-child,
+      .footer-cell:last-child { border-bottom: none; }
+
+      .plan-amount { font-size: 54px; }
+    }
+  </style>
 </head>
 <body>
-  <div class="wrap">
-    
-    <header>
-      <a class="logo" href="./index.html">⚡ Step<span>Cast</span></a>
-      <nav>
-        <a href="./index.html#demo">Live Interactive Demo</a>
-        <a href="./web-studio.html">Web Studio</a>
-        <a href="./scribehow-alternative.html">vs Scribe</a>
-        <a href="./jam-dev-alternative.html">vs Jam.dev</a>
-        <a href="./index.html#pricing">Pricing ($9/mo)</a>
-        <a class="btn pri" style="padding:8px 14px;font-size:0.85rem;" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg">Download App</a>
-      </nav>
-    </header>
-    
-    <section class="hero">
-      <span class="pill">Native macOS Desktop App (.dmg) + Chrome / Edge Extension</span>
-      <h1>Turn 15 Seconds of Clicking Into an Interactive Zoomed Guide.</h1>
-      <p class="sub">Never manually crop screenshots, draw red arrows, or blur customer emails again. Record once — StepCast builds a searchable local SOP vault &amp; shareable interactive walkthrough automatically.</p>
-      <div class="dl-row">
-        <a class="btn pri" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg">⬇ Download for macOS (.dmg)</a>
-        <a class="btn sec" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-Browser-Extension-v0.1.0.zip">🧩 Get Browser Extension (.zip)</a>
-        <a class="btn" href="./web-studio.html">Open Web Studio →</a>
-      </div>
-      <div style="font-size:0.82rem;color:var(--muted);">Free forever local SOP Vault · Local-first privacy redaction · Pro unlocks watermark-free unlimited shares</div>
-    </section>
-
-    <section class="demo-shell" id="demo">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div>
-          <div style="font-size:0.76rem;color:var(--accent);font-weight:700;text-transform:uppercase;">Interactive Live Output Preview (Click Next Step)</div>
-          <div id="d-title" style="font-weight:700;font-size:1.05rem;margin-top:2px;">Step 1 of 3: Click "Create API Token" in Security Settings</div>
+  <div class="console-shell">
+    <!-- =======================================================
+         LEFT 274PX STICKY OPTICAL CONSOLE RAIL
+         ======================================================= -->
+    <aside class="optical-rail" aria-label="StepCast Optical Console Rail">
+      <div class="rail-top-group">
+        <div class="rail-nameplate">
+          <div class="brand-lockup">
+            <svg class="brand-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="1" y="1" width="34" height="34" rx="3" fill="#EAE9E3" stroke="#141413" stroke-width="1.5"/>
+              <path d="M6 12V6H12" stroke="#141413" stroke-width="2" stroke-linecap="square"/>
+              <path d="M24 6H30V12" stroke="#141413" stroke-width="2" stroke-linecap="square"/>
+              <path d="M6 24V30H12" stroke="#141413" stroke-width="2" stroke-linecap="square"/>
+              <path d="M30 24V30H24" stroke="#141413" stroke-width="2" stroke-linecap="square"/>
+              <rect x="11" y="11" width="14" height="14" stroke="#4E4D48" stroke-width="1.2"/>
+              <line x1="18" y1="8" x2="18" y2="12" stroke="#141413" stroke-width="1.2"/>
+              <line x1="18" y1="24" x2="18" y2="28" stroke="#141413" stroke-width="1.2"/>
+              <line x1="8" y1="18" x2="12" y2="18" stroke="#141413" stroke-width="1.2"/>
+              <line x1="24" y1="18" x2="28" y2="18" stroke="#141413" stroke-width="1.2"/>
+              <circle cx="18" cy="18" r="3.6" fill="#DF4618"/>
+            </svg>
+            <div class="brand-name">StepCast</div>
+          </div>
+          <div class="model-code">DESKTOP &amp; EXTENSION v0.1.0</div>
+          <div class="lang-switch-bar" role="group" aria-label="Language selector">
+            <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="ja">JA</button>
+            <button type="button" class="lang-btn" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn" style="padding:7px 13px;font-size:0.84rem;" onclick="stepDemo(-1)">← Prev</button>
-          <button class="btn pri" style="padding:7px 14px;font-size:0.84rem;" onclick="stepDemo(1)">Next Step →</button>
+
+        <nav class="rail-nav" aria-label="Section navigation">
+          <button type="button" class="rail-nav-btn is-active" data-scroll-target="bay-viewfinder">
+            <span data-i18n="nav1">I. Optical Viewfinder</span>
+            <span class="nav-led" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="rail-nav-btn" data-scroll-target="bay-timeline">
+            <span data-i18n="nav2">II. 15s Capture Track</span>
+            <span class="nav-led" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="rail-nav-btn" data-scroll-target="bay-compound">
+            <span data-i18n="nav3">III. Playbook Vault</span>
+            <span class="nav-led" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="rail-nav-btn" data-scroll-target="bay-pricing">
+            <span data-i18n="nav4">IV. Client Pricing</span>
+            <span class="nav-led" aria-hidden="true"></span>
+          </button>
+        </nav>
+
+        <div class="rail-telemetry" aria-label="Live optical telemetry">
+          <div class="telemetry-heading">
+            <span data-i18n="telemetryTitle">Live Optical Readout</span>
+            <span class="shutter-lamp" title="Viewfinder Active"></span>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-row">
+              <span class="telemetry-key" data-i18n="telZoom">Magnification</span>
+              <span class="telemetry-val" id="railZoomVal">1.4x</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="telemetry-key" data-i18n="telCoord">Reticle XY</span>
+              <span class="telemetry-val" id="railCoordVal">79.8 / 24.5</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="telemetry-key" data-i18n="telMask">PII Shield</span>
+              <span class="telemetry-val" id="railMaskVal">Active Local</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="telemetry-key" data-i18n="telCloud">Cloud Upload</span>
+              <span class="telemetry-val">0 KB</span>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="demo-vp">
-        <div class="demo-zl" id="d-zl">
-          <svg viewBox="0 0 960 570" style="width:100%;height:100%;display:block;">
-            <rect width="960" height="570" fill="#0b1220"/>
-            <rect x="34" y="28" width="892" height="514" rx="14" fill="#131d31" stroke="#283a5a"/>
-            <rect x="34" y="28" width="210" height="514" rx="14" fill="#0f172a"/>
-            <text x="60" y="72" fill="#38bdf8" font-family="sans-serif" font-weight="bold" font-size="18">Acme Cloud</text>
-            <rect x="54" y="110" width="170" height="36" rx="8" fill="#1e293b"/>
-            <text x="70" y="133" fill="#cbd5e1" font-family="sans-serif" font-size="13">Security &amp; Tokens</text>
-            <rect x="280" y="74" width="600" height="130" rx="12" fill="#0b1220" stroke="#263552"/>
-            <text x="308" y="112" fill="#94a3b8" font-family="sans-serif" font-size="13">Customer Account Email (Auto-Redacted Locally)</text>
-            <rect x="308" y="126" width="260" height="28" rx="6" fill="#1e293b"/>
-            <text x="320" y="145" fill="#64748b" font-family="monospace" font-size="13">██████████@company.com</text>
-            <rect x="680" y="118" width="172" height="44" rx="10" fill="#10b981"/>
-            <text x="766" y="145" text-anchor="middle" fill="#042419" font-family="sans-serif" font-weight="bold" font-size="14">Create API Token</text>
-            <rect x="280" y="236" width="600" height="260" rx="12" fill="#0b1220" stroke="#263552"/>
-            <text x="308" y="278" fill="#f1f5f9" font-family="sans-serif" font-weight="bold" font-size="16">Scoped Permissions</text>
-            <rect x="308" y="305" width="240" height="42" rx="8" fill="#1d4ed8"/>
-            <text x="428" y="331" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold" font-size="13">Zone : DNS : Edit</text>
-            <rect x="680" y="424" width="172" height="46" rx="10" fill="#38bdf8"/>
-            <text x="766" y="452" text-anchor="middle" fill="#041e2e" font-family="sans-serif" font-weight="bold" font-size="14">Save &amp; Copy Key</text>
-          </svg>
-          <div class="pulse" id="d-pulse" style="left:79%;top:24%;"></div>
+
+      <div class="rail-cta-bay">
+        <a
+          href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg"
+          class="btn-shutter-primary"
+          id="primaryDmgBtn"
+        >
+          <img id="primaryOsIcon" src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRjVGNUY3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+QXBwbGU8L3RpdGxlPjxwYXRoIGQ9Ik0xMi4xNTIgNi44OTZjLS45NDggMC0yLjQxNS0xLjA3OC0zLjk2LTEuMDQtMi4wNC4wMjctMy45MSAxLjE4My00Ljk2MSAzLjAxNC0yLjExNyAzLjY3NS0uNTQ2IDkuMTAzIDEuNTE5IDEyLjA5IDEuMDEzIDEuNDU0IDIuMjA4IDMuMDkgMy43OTIgMy4wMzkgMS41Mi0uMDY1IDIuMDktLjk4NyAzLjkzNS0uOTg3IDEuODMxIDAgMi4zNS45ODcgMy45Ni45NDggMS42MzctLjAyNiAyLjY3Ni0xLjQ4IDMuNjc2LTIuOTQ4IDEuMTU2LTEuNjg4IDEuNjM2LTMuMzI1IDEuNjYyLTMuNDE1LS4wMzktLjAxMy0zLjE4Mi0xLjIyMS0zLjIyLTQuODU3LS4wMjYtMy4wNCAyLjQ4LTQuNDk0IDIuNTk3LTQuNTU5LTEuNDI5LTIuMDktMy42MjMtMi4zMjQtNC4zOS0yLjM3Ni0yLS4xNTYtMy42NzUgMS4wOS00LjYxIDEuMDl6TTE1LjUzIDMuODNjLjg0My0xLjAxMiAxLjQtMi40MjcgMS4yNDUtMy44My0xLjIwNy4wNTItMi42NjIuODA1LTMuNTMyIDEuODE4LS43OC44OTYtMS40NTQgMi4zMzgtMS4yNzMgMy43MTQgMS4zMzguMTA0IDIuNzE1LS42ODggMy41NTktMS43MDEiLz48L3N2Zz4=" alt="OS">
+          <span id="primaryOsLabel" data-i18n="ctaMac">Download macOS</span>
+        </a>
+        <div class="dmg-spec-note" id="primaryOsSpec">macOS 13.0+ (.dmg) / Windows 10+ (.exe)</div>
+
+        <div class="secondary-ext-bar">
+          <a
+            href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-Windows-Setup-v0.1.0.exe"
+            class="ext-link"
+            id="altOsBtn"
+            title="Download StepCast-Windows-Setup-v0.1.0.exe"
+          >
+            <img id="altOsIcon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iIzAwNzhENCIgY2xhc3M9ImJpIGJpLXdpbmRvd3MiIHZpZXdCb3g9IjAgMCAxNiAxNiI+CiAgPHBhdGggZD0iTTYuNTU1IDEuMzc1IDAgMi4yMzd2NS40NWg2LjU1NXpNMCAxMy43OTVsNi41NTUuOTMzVjguMzEzSDB6bTcuMjc4LTUuNC4wMjYgNi4zNzhMMTYgMTZWOC4zOTV6TTE2IDAgNy4zMyAxLjI0NHY2LjQxNEgxNnoiLz4KPC9zdmc+" alt="Windows">
+            <span id="altOsLabel">Win .exe</span>
+          </a>
+          <a
+            href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-Browser-Extension-v0.1.0.zip"
+            class="ext-link"
+            id="extZipBtn"
+            title="Download StepCast-Browser-Extension-v0.1.0.zip"
+          >
+            <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNDI4NUY0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+R29vZ2xlIENocm9tZTwvdGl0bGU+PHBhdGggZD0iTTEyIDBDOC4yMSAwIDQuODMxIDEuNzU3IDIuNjMyIDQuNTAxbDMuOTUzIDYuODQ4QTUuNDU0IDUuNDU0IDAgMCAxIDEyIDYuNTQ1aDEwLjY5MUExMiAxMiAwIDAgMCAxMiAwek0xLjkzMSA1LjQ3QTExLjk0MyAxMS45NDMgMCAwIDAgMCAxMmMwIDYuMDEyIDQuNDIgMTAuOTkxIDEwLjE4OSAxMS44NjRsMy45NTMtNi44NDdhNS40NSA1LjQ1IDAgMCAxLTYuODY1LTIuMjl6bTEzLjM0MiAyLjE2NmE1LjQ0NiA1LjQ0NiAwIDAgMSAxLjQ1IDcuMDlsLjAwMi4wMDFoLS4wMDJsLTUuMzQ0IDkuMjU3Yy4yMDYuMDEuNDEzLjAxNi42MjEuMDE2IDYuNjI3IDAgMTItNS4zNzMgMTItMTIgMC0xLjU0LS4yOS0zLjAxMS0uODE4LTQuMzY0ek0xMiAxNi4zNjRhNC4zNjQgNC4zNjQgMCAxIDEgMC04LjcyOCA0LjM2NCA0LjM2NCAwIDAgMSAwIDguNzI4WiIvPjwvc3ZnPg==" alt="Chrome">
+            <span data-i18n="ctaExt">Chrome .zip</span>
+          </a>
+          <a href="./web-studio.html" class="ext-link ext-link-full">
+            <span data-i18n="ctaStudio">Open Web Studio</span>
+          </a>
+        </div>
+
+        <div class="console-toast" id="railToast" role="status" aria-live="polite"></div>
+      </div>
+    </aside>
+
+    <!-- =======================================================
+         RIGHT MODULAR SOLID-LINE ENGINEERING BENCH
+         ======================================================= -->
+    <main class="engineering-bench">
+      <div class="bench-spec-strip" aria-label="Client runtime specifications">
+        <div class="spec-cell">
+          <span data-i18n="spec1k">Native Clients</span>
+          <strong>macOS + Win + MV3</strong>
+        </div>
+        <div class="spec-cell">
+          <span data-i18n="spec2k">Capture Cycle</span>
+          <strong data-i18n="spec2v">15.0s Zero-Edit</strong>
+        </div>
+        <div class="spec-cell">
+          <span data-i18n="spec3k">Default Cloud Upload</span>
+          <strong data-i18n="spec3v">0 KB Local-First</strong>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;color:var(--muted);flex-wrap:wrap;gap:8px;">
-        <span>Every guide you send carries interactive zoom + optional brand badge that brings referrals back automatically.</span>
-        <span id="d-zoom-tag" style="color:var(--brand);font-weight:700;">Auto-Spotlight: 1.80x</span>
-      </div>
-    </section>
 
-    <h2 style="text-align:center;font-size:1.85rem;margin-bottom:8px;">Built to Compound Your Team's Knowledge</h2>
-    <p style="text-align:center;color:var(--muted);max-width:660px;margin:0 auto 24px;">Unlike disposable screenshot tools, every capture builds a searchable SOP vault on your machine.</p>
-    <div class="grid3">
-      <div class="card">
-        <h3>1. 15-Second Capture</h3>
-        <p>Click through any workflow once in Chrome, Edge, or Desktop Studio. StepCast detects target labels, coordinates, and viewport frames automatically.</p>
-      </div>
-      <div class="card">
-        <h3>2. On-Device PII Shield</h3>
-        <p>Password fields, API secrets, and customer emails are masked locally on your device before you export or share a link — zero cloud privacy leaks.</p>
-      </div>
-      <div class="card">
-        <h3>3. Compounding SOP Vault</h3>
-        <p>Search 100+ past onboarding guides, customer support replies, and bug reproductions in milliseconds. Export interactive HTML, Share URLs, or Markdown.</p>
-      </div>
-    </div>
+      <!-- =====================================================
+           BAY 1: MANIFESTO + MACRO OPTICAL VIEWFINDER
+           ===================================================== -->
+      <section class="bench-bay" id="bay-viewfinder">
+        <header class="manifesto-header">
+          <h1 class="hero-headline">
+            <span class="headline-sentence" data-i18n="heroH1a">Stop cropping screenshots and drawing red boxes.</span>
+            <span class="headline-sentence" data-i18n="heroH1b">Click through once. Get a zoomed guide in 15s.</span>
+          </h1>
+          <p class="hero-subcopy" data-i18n="heroSub">StepCast captures real clicks locally, extracts semantic button labels, pans smoothly onto each focal coordinate at 1.85x, and masks emails, passwords, and API secrets before export.</p>
+        </header>
 
-    <h2 id="pricing" style="text-align:center;font-size:1.85rem;margin-bottom:8px;">Simple Client Subscription Pricing</h2>
-    <p style="text-align:center;color:var(--muted);margin-bottom:26px;">Start free forever. Upgrade to Pro when you want clean custom branding and unlimited client shares.</p>
-    <div class="grid3">
-      <div class="card">
-        <div style="font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;">Starter</div>
-        <div class="price-big">$0 <span style="font-size:0.9rem;color:var(--muted);font-weight:400;">forever</span></div>
-        <ul>
-          <li>macOS Desktop App &amp; Browser Extension</li>
-          <li>Local searchable SOP Vault</li>
-          <li>Interactive HTML &amp; Share Link export (with <em>Made with StepCast</em> badge)</li>
-        </ul>
-        <a class="btn" style="width:100%;justify-content:center;" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg">Download Free</a>
-      </div>
+        <div class="viewfinder-unit">
+          <div class="vf-chassis" aria-label="Interactive macro optical viewfinder">
+            <div class="vf-control-deck">
+              <div class="vf-step-group" role="tablist" aria-label="Captured workflow steps">
+                <button type="button" class="vf-step-btn is-active" role="tab" aria-selected="true" data-step="0">
+                  <span class="vf-step-index"><span class="vf-step-dot"></span><span data-i18n="step1Idx">Step 1</span></span>
+                  <span class="vf-step-name" data-i18n="step1Name">Open Deploy Config</span>
+                </button>
+                <button type="button" class="vf-step-btn" role="tab" aria-selected="false" data-step="1">
+                  <span class="vf-step-index"><span class="vf-step-dot"></span><span data-i18n="step2Idx">Step 2</span></span>
+                  <span class="vf-step-name" data-i18n="step2Name">Rotate Live Secret</span>
+                </button>
+                <button type="button" class="vf-step-btn" role="tab" aria-selected="false" data-step="2">
+                  <span class="vf-step-index"><span class="vf-step-dot"></span><span data-i18n="step3Idx">Step 3</span></span>
+                  <span class="vf-step-name" data-i18n="step3Name">Export HTML Guide</span>
+                </button>
+              </div>
 
-      <div class="card featured">
-        <span class="pill" style="margin-bottom:6px;">★ BEST VALUE — SAVE 36%</span>
-        <div style="font-size:0.78rem;color:var(--accent);font-weight:700;text-transform:uppercase;">StepCast Pro Annual</div>
-        <div class="price-big">$5.75<span style="font-size:0.95rem;color:var(--muted);font-weight:400;"> / mo</span></div>
-        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">Billed $69 USD yearly · Cancel anytime</div>
-        <ul>
-          <li><strong>Remove all StepCast watermarks</strong></li>
-          <li>Unlimited SOP Playbook Vault &amp; exports</li>
-          <li>Automatic PII / API token blur masks</li>
-          <li>Instant Pro Key for Desktop + Extension</li>
-        </ul>
-        <a class="btn pri" style="width:100%;justify-content:center;" href="https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G" rel="noopener">Subscribe Annual — $69/yr →</a>
-      </div>
+              <div class="vf-zoom-deck">
+                <label class="vf-zoom-label" for="zoomSlider" data-i18n="zoomLabel">Optical Zoom</label>
+                <input
+                  type="range"
+                  id="zoomSlider"
+                  class="vf-zoom-slider"
+                  min="1.0"
+                  max="2.4"
+                  step="0.1"
+                  value="1.4"
+                  aria-label="Adjust optical magnification"
+                >
+                <span class="vf-zoom-readout" id="zoomReadout">1.4x</span>
+              </div>
 
-      <div class="card">
-        <div style="font-size:0.78rem;color:var(--brand);font-weight:700;text-transform:uppercase;">StepCast Pro Monthly</div>
-        <div class="price-big">$9 <span style="font-size:0.9rem;color:var(--muted);font-weight:400;">/ month</span></div>
-        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">Flexible monthly plan · Cancel anytime</div>
-        <ul>
-          <li>Remove all StepCast watermarks</li>
-          <li>Unlimited SOP Vault &amp; Markdown/HTML exports</li>
-          <li>Works across macOS App &amp; Browser Extension</li>
-        </ul>
-        <a class="btn sec" style="width:100%;justify-content:center;" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" rel="noopener">Subscribe Monthly — $9/mo →</a>
-      </div>
-    </div>
+              <div class="vf-privacy-deck">
+                <button
+                  type="button"
+                  class="privacy-lever-btn"
+                  id="privacyToggleBtn"
+                  role="switch"
+                  aria-checked="true"
+                >
+                  <span class="lever-track" aria-hidden="true"><span class="lever-knob"></span></span>
+                  <span id="privacyLeverText">PII Auto-Shield: ON</span>
+                </button>
+              </div>
+            </div>
 
-    
-    <footer>
-      <div>© 2026 StepCast (stepcast.meloza.app) · Native Desktop &amp; Browser SOP Client</div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        <a href="./scribehow-alternative.html">Scribe Alternative</a>
-        <a href="./jam-dev-alternative.html">Jam.dev Alternative</a>
-        <a href="./terms.html">Terms</a>
-        <a href="./privacy.html">Privacy</a>
-        <a href="./refund.html">Refund Policy</a>
-      </div>
-    </footer>
-    
+            <div class="vf-optical-frame">
+              <div class="vf-ruler-corner">XY</div>
+              <div class="vf-ruler-x" aria-hidden="true">
+                <span class="ruler-tick-num">0%</span>
+                <span class="ruler-tick-num">25%</span>
+                <span class="ruler-tick-num">50%</span>
+                <span class="ruler-tick-num">75%</span>
+                <span class="ruler-tick-num">100%</span>
+                <span class="vf-marker-x" id="rulerMarkerX"></span>
+              </div>
+              <div class="vf-ruler-y" aria-hidden="true">
+                <span class="ruler-tick-num">0</span>
+                <span class="ruler-tick-num">50</span>
+                <span class="ruler-tick-num">100</span>
+                <span class="vf-marker-y" id="rulerMarkerY"></span>
+              </div>
+
+              <div class="vf-stage">
+                <div class="vf-hud-coords" id="vfCoordHud">X: 79.8% / Y: 24.5%</div>
+                <div class="vf-hud-mask-badge" id="vfMaskHud">
+                  <span class="shutter-lamp" id="vfMaskDot"></span>
+                  <span id="vfMaskStatusText">3 sensitive email, password &amp; key fields masked on-device</span>
+                </div>
+
+                <div class="vf-canvas" id="vfCanvas">
+                  <div class="vf-reticle" id="vfReticle">
+                    <div class="vf-reticle-ring"></div>
+                    <div class="vf-reticle-core"></div>
+                  </div>
+
+                  <div class="mock-win-bar">
+                    <div class="mock-win-dots" aria-hidden="true">
+                      <span></span><span></span><span></span>
+                    </div>
+                    <div class="mock-win-title">Acme Cloud — Production Credentials &amp; Webhooks</div>
+                    <div class="mock-win-user" id="mockAccountEmail">••••••••@acme.io</div>
+                  </div>
+
+                  <div class="mock-win-body">
+                    <div class="mock-side-menu" aria-hidden="true">
+                      <div class="mock-menu-item">Cluster Overview</div>
+                      <div class="mock-menu-item is-current">API &amp; Secrets</div>
+                      <div class="mock-menu-item">Webhook Endpoints</div>
+                      <div class="mock-menu-item">Audit Stream</div>
+                    </div>
+
+                    <div class="mock-main-pane">
+                      <div class="mock-pane-top">
+                        <div class="mock-pane-heading">Production Credentials (us-east-1)</div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                          <div class="mock-target-btn is-focused" id="mockTargetStep0">Deploy Config</div>
+                          <div class="mock-target-btn" style="color:var(--ink-secondary);border-color:var(--border-grid);">Snapshot</div>
+                        </div>
+                      </div>
+
+                      <div class="mock-fields-grid">
+                        <div class="mock-field">
+                          <span class="mock-field-label">On-Call Alert Email</span>
+                          <div class="mock-input-box is-redacted" data-sensitive-box>
+                            <span id="sensitiveEmailVal">••••••••@acme.io</span>
+                            <span class="redact-pill" data-redact-pill>MASKED</span>
+                          </div>
+                        </div>
+
+                        <div class="mock-field">
+                          <span class="mock-field-label">Live Secret Key</span>
+                          <div class="mock-input-box is-redacted" data-sensitive-box>
+                            <span id="sensitiveKeyVal">sk_live_••••••••••••8f9a</span>
+                            <span class="mock-target-btn" id="mockTargetStep1" style="padding:3px 9px;font-size:13px;">Rotate Key</span>
+                          </div>
+                        </div>
+
+                        <div class="mock-field">
+                          <span class="mock-field-label">Webhook Signing Secret</span>
+                          <div class="mock-input-box is-redacted" data-sensitive-box>
+                            <span id="sensitivePwdVal">whsec_••••••••••••••</span>
+                            <span class="redact-pill" data-redact-pill>MASKED</span>
+                          </div>
+                        </div>
+
+                        <div class="mock-field">
+                          <span class="mock-field-label">DOM Label Binding</span>
+                          <div class="mock-input-box">
+                            <span>Accessibility Locked</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mock-pane-footer">
+                        <span class="mock-status-text">Sandbox check: zero outbound bytes</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                          <div class="mock-target-btn" id="mockTargetStep2">Export Single-File HTML</div>
+                          <div class="mock-target-btn" style="color:var(--ink-secondary);border-color:var(--border-grid);">Verify</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="vf-caption-bar">
+              <div class="vf-auto-title" id="vfStepCaption">Auto-generated title: Click "Deploy Config" in top-right header</div>
+              <div class="vf-dom-selector" id="vfStepSelector">Selector: button[data-action="deploy-config"]</div>
+              <button type="button" class="vf-reset-btn" id="vfResetZoomBtn" data-i18n="resetZoom">Reset 1.0x Overview</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           BAY 2: 15-SECOND WORKFLOW TIMING CROSS-SECTION TRACK
+           ===================================================== -->
+      <section class="bench-bay" id="bay-timeline">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="bay2Title">15-Second Capture Cross-Section</h2>
+            <p class="section-desc" data-i18n="bay2Desc">No timeline video editors, no manual blur brushes. Select any timestamp below to inspect what happens inside local memory while you click normally.</p>
+          </div>
+          <div class="section-spec-stamp">Sampling Window 0.0s to 15.0s</div>
+        </div>
+
+        <div class="timing-track-wrap">
+          <div class="timing-rail" role="tablist" aria-label="15-second capture timestamps">
+            <button type="button" class="timing-node-btn is-active" role="tab" aria-selected="true" data-time-idx="0">
+              <div class="timing-stamp-line">
+                <span>T+0.0s</span>
+                <span class="timing-plunger" aria-hidden="true"></span>
+              </div>
+              <div class="timing-node-label" data-i18n="tNode0">Arm silent recorder hook</div>
+            </button>
+
+            <button type="button" class="timing-node-btn" role="tab" aria-selected="false" data-time-idx="1">
+              <div class="timing-stamp-line">
+                <span>T+4.2s</span>
+                <span class="timing-plunger" aria-hidden="true"></span>
+              </div>
+              <div class="timing-node-label" data-i18n="tNode1">Lock click XY &amp; button label</div>
+            </button>
+
+            <button type="button" class="timing-node-btn" role="tab" aria-selected="false" data-time-idx="2">
+              <div class="timing-stamp-line">
+                <span>T+9.8s</span>
+                <span class="timing-plunger" aria-hidden="true"></span>
+              </div>
+              <div class="timing-node-label" data-i18n="tNode2">Mask sensitive inputs in RAM</div>
+            </button>
+
+            <button type="button" class="timing-node-btn" role="tab" aria-selected="false" data-time-idx="3">
+              <div class="timing-stamp-line">
+                <span>T+15.0s</span>
+                <span class="timing-plunger" aria-hidden="true"></span>
+              </div>
+              <div class="timing-node-label" data-i18n="tNode3">Export 148 KB interactive HTML</div>
+            </button>
+          </div>
+
+          <div class="timing-inspector" id="timingInspector">
+            <div class="inspector-meta-col">
+              <div>
+                <h3 class="inspector-headline" id="timeTitle">0.0s Arm macOS menu bar &amp; Chromium MV3 hook</h3>
+                <p class="inspector-body" id="timeDesc">Trigger StepCast from your menu bar or shortcut. Native Swift AppKit and Manifest V3 enter silent listening mode with zero floating toolbars blocking your screen.</p>
+              </div>
+              <div class="inspector-kv-list">
+                <div class="inspector-kv-item">
+                  <span class="inspector-kv-k" data-i18n="kvMod">Active Subsystem</span>
+                  <span class="inspector-kv-v" id="timeModule">AppKit Recorder Hook</span>
+                </div>
+                <div class="inspector-kv-item">
+                  <span class="inspector-kv-k" data-i18n="kvNet">Outbound Traffic</span>
+                  <span class="inspector-kv-v" id="timeNet">0 KB (RAM Ring Buffer)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="inspector-slice-col">
+              <div class="slice-card">
+                <div class="slice-bar">
+                  <span id="sliceHeaderTitle">Cross-Section: Menu Bar Armed</span>
+                  <span id="sliceHeaderTime">T = 0.0s</span>
+                </div>
+                <div class="osc-diagram-wrap">
+                  <svg class="osc-svg" viewBox="0 0 560 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="15-second optical zoom curve and PII redaction gate">
+                    <rect x="0.5" y="0.5" width="559" height="127" rx="2" fill="#F7F6F2" stroke="#BEBDB4"/>
+                    <line x1="52" y1="28" x2="520" y2="28" stroke="#E1E0D8" stroke-width="1"/>
+                    <line x1="52" y1="62" x2="520" y2="62" stroke="#E1E0D8" stroke-width="1"/>
+                    <line x1="52" y1="96" x2="520" y2="96" stroke="#BEBDB4" stroke-width="1"/>
+                    <!-- Local PII Redaction Gate Zone (Label cleanly below zoom curve) -->
+                    <rect x="314" y="20" width="108" height="76" fill="#EAE9E3" stroke="#BEBDB4" stroke-dasharray="3 3"/>
+                    <text x="368" y="78" text-anchor="middle" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">RAM PII Shield</text>
+                    <!-- Optical Zoom Envelope Curve -->
+                    <path d="M52 96 L142 96 C168 96 176 34 202 34 L306 34 C330 34 342 42 368 42 L456 42 C480 42 490 96 512 96" stroke="#141413" stroke-width="2.2" fill="none"/>
+                    <circle cx="52" cy="96" r="4" fill="#141413"/>
+                    <circle cx="202" cy="34" r="4" fill="#141413"/>
+                    <circle cx="368" cy="42" r="4" fill="#141413"/>
+                    <circle cx="512" cy="96" r="4" fill="#141413"/>
+                    <text x="10" y="33" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">1.9x</text>
+                    <text x="10" y="99" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">1.0x</text>
+                    <text x="52" y="117" text-anchor="middle" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">0.0s</text>
+                    <text x="202" y="117" text-anchor="middle" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">4.2s</text>
+                    <text x="368" y="117" text-anchor="middle" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">9.8s</text>
+                    <text x="512" y="117" text-anchor="middle" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">15.0s</text>
+                    <line id="oscPlayheadLine" x1="52" y1="14" x2="52" y2="100" stroke="#DF4618" stroke-width="2"/>
+                    <circle id="oscPlayheadDot" cx="52" cy="96" r="6.5" fill="#DF4618" stroke="#FFFFFF" stroke-width="1.8"/>
+                  </svg>
+                </div>
+                <div class="slice-content" id="sliceBodyRows"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           BAY 3: DUAL COMPOUNDING ENGINE (SOP VAULT + FLYWHEEL)
+           ===================================================== -->
+      <section class="bench-bay" id="bay-compound">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="bay3Title">Compounding SOP Vault &amp; Viral Share Loop</h2>
+            <p class="section-desc" data-i18n="bay3Desc">Internally, every 15-second capture compounds into an instant-search local playbook library. Externally, every interactive guide you send turns viewers into new creators.</p>
+          </div>
+          <div class="section-spec-stamp">~/Library/Application Support/StepCast</div>
+        </div>
+
+        <div class="compound-grid">
+          <div class="vault-drawer">
+            <div class="vault-box">
+              <div class="vault-toolbar">
+                <div class="vault-search-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141413" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+                  </svg>
+                  <input
+                    type="search"
+                    id="vaultSearchInput"
+                    class="vault-search-input"
+                    placeholder="Search local SOP Playbook Vault: secret, webhook, SSO, TLS, invoice..."
+                    aria-label="Search local SOP Playbook Vault"
+                  >
+                </div>
+
+                <div class="vault-filter-group" role="group" aria-label="Filter SOPs by category">
+                  <button type="button" class="vault-filter-btn is-active" data-cat="all" data-i18n="catAll">All (5)</button>
+                  <button type="button" class="vault-filter-btn" data-cat="DevOps">DevOps</button>
+                  <button type="button" class="vault-filter-btn" data-cat="Support">Support</button>
+                  <button type="button" class="vault-filter-btn" data-cat="Bug Repro">Bug Repro</button>
+                </div>
+              </div>
+
+              <div class="vault-body">
+                <div class="vault-list" id="vaultListContainer"></div>
+
+                <div class="vault-preview-pane">
+                  <div>
+                    <div class="vault-path-code" id="vaultPreviewPath">vault/ops-api-key-rotation.stepcast.html</div>
+                    <h3 class="vault-preview-title" id="vaultPreviewTitle" style="margin-top:6px;">Rotate Production API Keys &amp; Revoke Stale Tokens</h3>
+                  </div>
+
+                  <ol class="vault-step-ol" id="vaultPreviewSteps"></ol>
+
+                  <div class="vault-preview-actions">
+                    <button type="button" class="btn-instrument" id="copyHtmlActionBtn" data-i18n="btnCopyPath">Copy Local Path</button>
+                    <button type="button" class="btn-instrument" id="copyShareActionBtn" data-i18n="btnCopyUrl">Copy Share URL</button>
+                    <a href="./web-studio.html" class="btn-instrument" data-i18n="btnOpenStudio">Open Web Studio</a>
+                    <span id="vaultCopyFeedback" style="font-size:14px;font-weight:700;color:#141413;"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flywheel-panel">
+            <h3 class="flywheel-subhead" data-i18n="flyTitle">Dual-Engine Compounding &amp; Word-of-Mouth Schematic</h3>
+            <p class="flywheel-lead" data-i18n="flyDesc">Exported single-file HTML guides (~148 KB) bundle crisp frames and the interactive spotlight player. Recipients open them in any browser with zero login or extension install.</p>
+
+            <div class="dual-loop-box">
+              <svg class="dual-loop-svg" viewBox="0 0 920 142" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual compounding SOP vault and viral share loop">
+                <rect x="8" y="14" width="288" height="114" rx="3" fill="#EAE9E3" stroke="#141413" stroke-width="1.5"/>
+                <text x="24" y="42" fill="#141413" font-family="Bricolage Grotesque, sans-serif" font-size="16" font-weight="800">Internal Asset Pool (Local Vault)</text>
+                <text x="24" y="67" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Every capture indexes locally forever</text>
+                <rect x="24" y="83" width="256" height="31" rx="2" fill="#F7F6F2" stroke="#BEBDB4"/>
+                <text x="36" y="104" fill="#141413" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">100+ SOPs searchable in &lt;10 ms</text>
+
+                <line x1="296" y1="54" x2="348" y2="54" stroke="#141413" stroke-width="1.8"/>
+                <polygon points="348,54 340,49 340,59" fill="#141413"/>
+                <line x1="348" y1="90" x2="296" y2="90" stroke="#4E4D48" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <polygon points="296,90 304,85 304,95" fill="#4E4D48"/>
+
+                <rect x="348" y="22" width="224" height="98" rx="3" fill="#141413"/>
+                <circle cx="372" cy="46" r="5" fill="#DF4618"/>
+                <text x="386" y="51" fill="#F7F6F2" font-family="Bricolage Grotesque, sans-serif" font-size="15" font-weight="700">15.0s Capture Core</text>
+                <text x="368" y="78" fill="#EAE9E3" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">1.85x Optical Pan + PII Mask</text>
+                <text x="368" y="102" fill="#F7F6F2" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">Outputs 148 KB HTML File</text>
+
+                <line x1="572" y1="54" x2="624" y2="54" stroke="#DF4618" stroke-width="2"/>
+                <polygon points="624,54 616,49 616,59" fill="#DF4618"/>
+                <line x1="624" y1="90" x2="572" y2="90" stroke="#DF4618" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <polygon points="572,90 580,85 580,95" fill="#DF4618"/>
+
+                <rect x="624" y="14" width="288" height="114" rx="3" fill="#FFF8F5" stroke="#141413" stroke-width="1.5"/>
+                <text x="640" y="42" fill="#141413" font-family="Bricolage Grotesque, sans-serif" font-size="16" font-weight="800">External Word-of-Mouth Loop</text>
+                <text x="640" y="67" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Zero-install replay in any browser</text>
+                <rect x="640" y="83" width="256" height="31" rx="2" fill="#F7F6F2" stroke="#DF4618"/>
+                <text x="652" y="104" fill="#141413" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">Viewers click colophon to install</text>
+              </svg>
+            </div>
+
+            <div class="flywheel-schematic">
+              <div class="flywheel-cell">
+                <div>
+                  <div class="flywheel-stage-tag" data-i18n="stageA">Stage A / Drop Into Tickets or Slack</div>
+                  <h3 style="margin-top:8px;" data-i18n="stageATitle">Instant interactive replay, zero video buffering</h3>
+                  <p data-i18n="stageADesc">Send a self-contained HTML file or share URL into Linear, GitHub Issues, Zendesk, or Slack. Teammates and customers step through each zoomed click at their own pace.</p>
+                </div>
+                <div class="browser-compat-strip" aria-label="Zero-install recipient browsers">
+                  <span class="compat-chip">
+                    <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNDI4NUY0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+R29vZ2xlIENocm9tZTwvdGl0bGU+PHBhdGggZD0iTTEyIDBDOC4yMSAwIDQuODMxIDEuNzU3IDIuNjMyIDQuNTAxbDMuOTUzIDYuODQ4QTUuNDU0IDUuNDU0IDAgMCAxIDEyIDYuNTQ1aDEwLjY5MUExMiAxMiAwIDAgMCAxMiAwek0xLjkzMSA1LjQ3QTExLjk0MyAxMS45NDMgMCAwIDAgMCAxMmMwIDYuMDEyIDQuNDIgMTAuOTkxIDEwLjE4OSAxMS44NjRsMy45NTMtNi44NDdhNS40NSA1LjQ1IDAgMCAxLTYuODY1LTIuMjl6bTEzLjM0MiAyLjE2NmE1LjQ0NiA1LjQ0NiAwIDAgMSAxLjQ1IDcuMDlsLjAwMi4wMDFoLS4wMDJsLTUuMzQ0IDkuMjU3Yy4yMDYuMDEuNDEzLjAxNi42MjEuMDE2IDYuNjI3IDAgMTItNS4zNzMgMTItMTIgMC0xLjU0LS4yOS0zLjAxMS0uODE4LTQuMzY0ek0xMiAxNi4zNjRhNC4zNjQgNC4zNjQgMCAxIDEgMC04LjcyOCA0LjM2NCA0LjM2NCAwIDAgMSAwIDguNzI4WiIvPjwvc3ZnPg==" alt="Chrome">
+                    <span>Chrome</span>
+                  </span>
+                  <span class="compat-chip">
+                    <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRkI1NDJCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+QnJhdmU8L3RpdGxlPjxwYXRoIGQ9Ik0xNS42OCAwbDIuMDk2IDIuMzhzMS44NC0uNTEyIDIuNzA5LjM1OGMuODY4Ljg3IDEuNTg0IDEuNjM4IDEuNTg0IDEuNjM4bC0uNTYyIDEuMzgxLjcxNSAyLjA0N3MtMi4xMDQgNy45OC0yLjM1IDguOTU1Yy0uNDg2IDEuOTE5LS44MTggMi42Ni0yLjE5OCAzLjYzMy0xLjM4Ljk3Mi0zLjg4NCAyLjY2LTQuMjkzIDIuOTE2LS40MDkuMjU2LS45Mi42OTItMS4zOC42OTItLjQ2IDAtLjk3LS40MzYtMS4zOC0uNjkyYTE4NS43OTYgMTg1Ljc5NiAwIDAxLTQuMjkzLTIuOTE2Yy0xLjM4LS45NzMtMS43MTItMS43MTQtMi4xOTctMy42MzMtLjI0Ny0uOTc1LTIuMzUxLTguOTU1LTIuMzUxLTguOTU1bC43MTUtMi4wNDctLjU2Mi0xLjM4MXMuNzE2LS43NjggMS41ODUtMS42MzhjLjg2OC0uODcgMi43MDgtLjM1OCAyLjcwOC0uMzU4TDguMzIxIDBoNy4zNnptLTMuNjc5IDE0LjkzNmMtLjE0IDAtMS4wMzguMzE3LTEuNzU4LjY5LS43Mi4zNzMtMS4yNDIuNjM3LTEuNDA5Ljc0Mi0uMTY3LjEwNC0uMDY1LjMwMS4wODcuNDA5LjE1Mi4xMDcgMi4xOTQgMS42OSAyLjM5MyAxLjg2Ni4xOTguMTc1LjQ4OS40NjQuNjg3LjQ2NC4xOTggMCAuNDktLjI5LjY4OC0uNDY0LjE5OC0uMTc1IDIuMjQtMS43NTkgMi4zOTItMS44NjYuMTUyLS4xMDguMjU0LS4zMDUuMDg3LS40MS0uMTY3LS4xMDQtLjY4OS0uMzY4LTEuNDEtLjc0MS0uNzItLjM3My0xLjYxNy0uNjktMS43NTctLjY5em0wLTExLjI3OHMtLjQwOS4wMDEtMS4wMjIuMjA2LTEuMjc4LjQ2LTEuNTg0LjQ2Yy0uMzA3IDAtMi41ODEtLjQzNC0yLjU4MS0uNDM0UzQuMTE5IDcuMTUyIDQuMTE5IDcuODQ5YzAgLjY5Ny4zMzkuODgxLjY4IDEuMjQzbDIuMDIgMi4xNDljLjE5Mi4yMDMuNTkuNTExLjM1NiAxLjA2Ni0uMjM1LjU1NS0uNTggMS4yNi0uMTk2IDEuOTc3LjM4NC43MTYgMS4wNDIgMS4xOTQgMS40NjQgMS4xMTUuNDIxLS4wOCAxLjQxMi0uNTk4IDEuNzc2LS44MzQuMzY0LS4yMzcgMS41MTgtMS4xOSAxLjUxOC0xLjU1NCAwLS4zNjUtMS4xOTMtMS4wMi0xLjQxMy0xLjE2OC0uMjItLjE1LTEuMjI2LS43MjUtMS4yNDctLjk1LS4wMi0uMjI3LS4wMTItLjI5My4yODQtLjg1MS4yOTctLjU1OS44MzEtMS4zMDQuNzQyLTEuOC0uMDg5LS40OTUtLjk1LS43NTMtMS41NjUtLjk4Ni0uNjE1LS4yMzItMS43OTktLjY3MS0xLjk0Ny0uNzQtLjE0OC0uMDY4LS4xMS0uMTMzLjMzOS0uMTc1LjQ0OC0uMDQzIDEuNzE5LS4yMTIgMi4yOTItLjA1Mi41NzMuMTYgMS41NTIuNDAzIDEuNjMyLjUzMi4wNzkuMTMuMTQ5LjEzNC4wNjcuNTc5LS4wODEuNDQ1LS41IDIuNTgxLS41NDEgMi45Ni0uMDQuMzgtLjEyLjYzLjI4OC43MjQuNDA5LjA5NCAxLjA5Ny4yNTYgMS4zMzMuMjU2cy45MjQtLjE2MiAxLjMzMy0uMjU2Yy40MDgtLjA5My4zMjktLjM0NC4yODgtLjcyMy0uMDQtLjM4LS40Ni0yLjUxNi0uNTQxLTIuOTYxLS4wODItLjQ0NS0uMDEyLS40NS4wNjctLjU3OS4wOC0uMTI5IDEuMDU5LS4zNzIgMS42MzItLjUzMi41NzMtLjE2IDEuODQ1LjAwOSAyLjI5Mi4wNTIuNDQ5LjA0Mi40ODcuMTA3LjMzOS4xNzUtLjE0OC4wNjktMS4zMzIuNTA4LTEuOTQ3Ljc0LS42MTUuMjMzLTEuNDc2LjQ5LTEuNTY1Ljk4Ni0uMDkuNDk2LjQ0NSAxLjI0MS43NDIgMS44LjI5Ny41NTguMzA0LjYyNC4yODQuODUtLjAyLjIyNi0xLjAyNi44MDItMS4yNDcuOTUtLjIyLjE1LTEuNDEzLjgwNC0xLjQxMyAxLjE2OSAwIC4zNjQgMS4xNTQgMS4zMTcgMS41MTggMS41NTQuMzY0LjIzNiAxLjM1NS43NTUgMS43NzYuODM0LjQyMi4wNzkgMS4wOC0uNCAxLjQ2NC0xLjExNS4zODQtLjcxNi4wMzktMS40MjItLjE5NS0xLjk3Ny0uMjM1LS41NTUuMTYzLS44NjMuMzU1LTEuMDY2bDIuMDItMi4xNDljLjM0MS0uMzYyLjY4LS41NDYuNjgtMS4yNDMgMC0uNjk3LTIuNjk1LTMuOTYtMi42OTUtMy45NnMtMi4yNzQuNDM2LTIuNTguNDM2Yy0uMzA3IDAtLjk3Mi0uMjU2LTEuNTg1LS40NjEtLjYxMy0uMjA1LTEuMDIyLS4yMDYtMS4wMjItLjIwNnoiLz48L3N2Zz4=" alt="Brave">
+                    <span>Brave</span>
+                  </span>
+                  <span class="compat-chip">
+                    <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRkY3MTM5IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RmlyZWZveCBCcm93c2VyPC90aXRsZT48cGF0aCBkPSJNOC44MjQgNy4yODdjLjAwOCAwIC4wMDQgMCAwIDB6bS0yLjgtMS40Yy4wMDYgMCAuMDAzIDAgMCAwem0xNi43NTQgMi4xNjFjLS41MDUtMS4yMTUtMS41My0yLjUyOC0yLjMzMy0yLjk0My42NTQgMS4yODMgMS4wMzMgMi41NyAxLjE3NyAzLjUzbC4wMDIuMDJjLTEuMzE0LTMuMjc4LTMuNTQ0LTQuNi01LjM2Ni03LjQ3Ny0uMDkxLS4xNDctLjE4NC0uMjkyLS4yNzMtLjQ0NmEzLjU0NSAzLjU0NSAwIDAxLS4xMy0uMjQgMi4xMTggMi4xMTggMCAwMS0uMTcyLS40Ni4wMy4wMyAwIDAwLS4wMjctLjAzLjAzOC4wMzggMCAwMC0uMDIxIDBsLS4wMDYuMDAxYS4wMzcuMDM3IDAgMDAtLjAxLjAwNUwxNS42MjQgMGMtMi41ODUgMS41MTUtMy42NTcgNC4xNjgtMy45MzIgNS44NTZhNi4xOTcgNi4xOTcgMCAwMC0yLjMwNS41ODcuMjk3LjI5NyAwIDAwLS4xNDcuMzdjLjA1Ny4xNjIuMjQuMjQuMzk2LjE3YTUuNjIyIDUuNjIyIDAgMDEyLjAwOC0uNTIzbC4wNjctLjAwNWE1Ljg0NyA1Ljg0NyAwIDAxMS45NTcuMjIybC4wOTUuMDNhNS44MTYgNS44MTYgMCAwMS42MTYuMjI4Yy4wOC4wMzYuMTYuMDczLjIzOC4xMTJsLjEwNy4wNTVhNS44MzUgNS44MzUgMCAwMS4zNjguMjExIDUuOTUzIDUuOTUzIDAgMDEyLjAzNCAyLjEwNGMtLjYyLS40MzctMS43MzMtLjg2OC0yLjgwMy0uNjgxIDQuMTgzIDIuMDkgMy4wNiA5LjI5Mi0yLjczNyA5LjAyYTUuMTY0IDUuMTY0IDAgMDEtMS41MTMtLjI5MiA0LjQyIDQuNDIgMCAwMS0uNTM4LS4yMzJjLTEuNDItLjczNS0yLjU5My0yLjEyMS0yLjc0LTMuODA2IDAgMCAuNTM3LTIgMy44NDUtMiAuMzU3IDAgMS4zOC0uOTk4IDEuMzk4LTEuMjg3LS4wMDUtLjA5NS0yLjAyOS0uOS0yLjgxNy0xLjY3Ny0uNDIyLS40MTYtLjYyMi0uNjE2LS44LS43NjdhMy40NyAzLjQ3IDAgMDAtLjMwMS0uMjI3IDUuMzg4IDUuMzg4IDAgMDEtLjAzMi0yLjg0MmMtMS4xOTUuNTQ0LTIuMTI0IDEuNDAzLTIuOCAyLjE2M2gtLjAwNmMtLjQ2LS41ODQtLjQyOC0yLjUxLS40MDItMi45MTMtLjAwNi0uMDI1LS4zNDMuMTc2LS4zODkuMjA2LS40MDYuMjktLjc4Ny42MTYtMS4xMzYuOTc0LS4zOTcuNDAzLS43Ni44MzktMS4wODUgMS4zMDNhOS44MTYgOS44MTYgMCAwMC0xLjU2MiAzLjUyYy0uMDAzLjAxMy0uMTEuNDg3LS4xOSAxLjA3My0uMDEzLjA5LS4wMjYuMTgxLS4wMzcuMjcyYTcuOCA3LjggMCAwMC0uMDY5LjY2N2wtLjAwMi4wMzQtLjAyMy4zODctLjAwMS4wNkMuMzg2IDE4Ljc5NSA1LjU5MyAyNCAxMi4wMTYgMjRjNS43NTIgMCAxMC41MjctNC4xNzYgMTEuNDYzLTkuNjYxLjAyLS4xNDkuMDM1LS4yOTguMDUyLS40NDguMjMyLTEuOTk0LS4wMjUtNC4wOS0uNzUzLTUuODQ0eiIvPjwvc3ZnPg==" alt="Firefox">
+                    <span>Firefox</span>
+                  </span>
+                  <span class="compat-chip">
+                    <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMTExMTExIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+QXBwbGU8L3RpdGxlPjxwYXRoIGQ9Ik0xMi4xNTIgNi44OTZjLS45NDggMC0yLjQxNS0xLjA3OC0zLjk2LTEuMDQtMi4wNC4wMjctMy45MSAxLjE4My00Ljk2MSAzLjAxNC0yLjExNyAzLjY3NS0uNTQ2IDkuMTAzIDEuNTE5IDEyLjA5IDEuMDEzIDEuNDU0IDIuMjA4IDMuMDkgMy43OTIgMy4wMzkgMS41Mi0uMDY1IDIuMDktLjk4NyAzLjkzNS0uOTg3IDEuODMxIDAgMi4zNS45ODcgMy45Ni45NDggMS42MzctLjAyNiAyLjY3Ni0xLjQ4IDMuNjc2LTIuOTQ4IDEuMTU2LTEuNjg4IDEuNjM2LTMuMzI1IDEuNjYyLTMuNDE1LS4wMzktLjAxMy0zLjE4Mi0xLjIyMS0zLjIyLTQuODU3LS4wMjYtMy4wNCAyLjQ4LTQuNDk0IDIuNTk3LTQuNTU5LTEuNDI5LTIuMDktMy42MjMtMi4zMjQtNC4zOS0yLjM3Ni0yLS4xNTYtMy42NzUgMS4wOS00LjYxIDEuMDl6TTE1LjUzIDMuODNjLjg0My0xLjAxMiAxLjQtMi40MjcgMS4yNDUtMy44My0xLjIwNy4wNTItMi42NjIuODA1LTMuNTMyIDEuODE4LS43OC44OTYtMS40NTQgMi4zMzgtMS4yNzMgMy43MTQgMS4zMzguMTA0IDIuNzE1LS42ODggMy41NTktMS43MDEiLz48L3N2Zz4=" alt="Safari">
+                    <span>Safari</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="flywheel-cell">
+                <div>
+                  <div class="flywheel-stage-tag" data-i18n="stageB">Stage B / Quiet Colophon Attribution</div>
+                  <h3 style="margin-top:8px;" data-i18n="stageBTitle">Craft quality drives organic curiosity</h3>
+                  <p data-i18n="stageBDesc">Free guides include a restrained StepCast nameplate at the footer. Pro removes all StepCast branding and substitutes your own company header for client-facing docs.</p>
+                </div>
+                <div class="exported-badge-mock">
+                  <span>Made with StepCast in 15s</span>
+                  <span class="exported-badge-cta">Get Free App</span>
+                </div>
+              </div>
+
+              <div class="flywheel-cell">
+                <div>
+                  <div class="flywheel-stage-tag" data-i18n="stageC">Stage C / Reader-to-Creator Flywheel</div>
+                  <h3 style="margin-top:8px;" data-i18n="stageCTitle">Every shared SOP brings the next user</h3>
+                  <p data-i18n="stageCDesc">Support engineers, PMs, and developers who experience your smooth zoomed walkthrough install StepCast for their own workflows — compounding adoption organically.</p>
+                </div>
+                <div style="font-family:var(--font-mono);font-size:14.5px;font-weight:700;color:var(--ink-primary);">
+                  100% Offline Self-Contained HTML
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           BAY 4: SOLID-GRID SUBSCRIPTION SPECIFICATION TABLE
+           ===================================================== -->
+      <section class="bench-bay" id="bay-pricing">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="bay4Title">Client Subscription Specifications</h2>
+            <p class="section-desc" data-i18n="bay4Desc">Local recording and SOP Playbook Vault search are free forever. Upgrade to Pro when you want watermark-free client exports, custom branding, and unlimited share links.</p>
+          </div>
+          <div class="section-spec-stamp">USD Checkout via Creem</div>
+        </div>
+
+        <div class="pricing-wrap">
+          <div class="benchmark-strip">
+            <div class="benchmark-top-row">
+              <span><strong>Public Pricing Benchmark:</strong> Scribe Pro Personal is $29/seat/mo (Team requires 5 seats = $75/mo min); Jam.dev Paid starts at $14/user/mo.</span>
+              <span><strong>StepCast has zero minimum seat lock-in</strong></span>
+            </div>
+            <svg class="benchmark-svg" viewBox="0 0 880 116" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monthly per-seat subscription cost comparison">
+              <line x1="220" y1="8" x2="220" y2="108" stroke="#BEBDB4" stroke-width="1"/>
+              <text x="8" y="30" fill="#141413" font-family="Bricolage Grotesque, sans-serif" font-size="15" font-weight="800">StepCast Pro Annual</text>
+              <rect x="220" y="14" width="118" height="22" rx="2" fill="#DF4618"/>
+              <text x="348" y="30" fill="#141413" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="700">$5.75 / mo (1-seat min, billed $69/yr)</text>
+
+              <text x="8" y="64" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="600">Jam.dev Paid Plan</text>
+              <rect x="220" y="48" width="288" height="20" rx="2" fill="#BEBDB4"/>
+              <text x="518" y="63" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="600">$14.00 / seat / mo</text>
+
+              <text x="8" y="97" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="600">Scribe Pro Personal</text>
+              <rect x="220" y="81" width="510" height="20" rx="2" fill="#BEBDB4"/>
+              <text x="740" y="96" fill="#4E4D48" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="600">$29.00 / seat / mo</text>
+            </svg>
+          </div>
+
+          <div class="pricing-table-grid">
+            <div class="plan-col">
+              <div>
+                <div class="plan-header">
+                  <div class="plan-title-row">
+                    <span class="plan-name" data-i18n="p1Name">Starter Free</span>
+                  </div>
+                  <div class="plan-price-line">
+                    <span class="plan-amount">$0</span>
+                    <span class="plan-period" data-i18n="p1Period">forever</span>
+                  </div>
+                  <div class="plan-equiv" data-i18n="p1Equiv">Full local recording &amp; personal SOP Vault</div>
+                </div>
+
+                <ul class="plan-features">
+                  <li data-i18n="p1f1">macOS (.dmg), Windows (.exe) &amp; Chrome Extension</li>
+                  <li data-i18n="p1f2">Automatic 1.85x spotlight zoom &amp; step titles</li>
+                  <li data-i18n="p1f3">Instant-search local SOP Playbook Vault</li>
+                  <li data-i18n="p1f4">Single-file HTML export (with StepCast badge)</li>
+                </ul>
+              </div>
+
+              <a
+                href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg"
+                class="btn-plan btn-plan-neutral"
+                id="starterFreeBtn"
+                data-i18n="p1Btn"
+              >Download Free v0.1.0</a>
+            </div>
+
+            <div class="plan-col">
+              <div>
+                <div class="plan-header">
+                  <div class="plan-title-row">
+                    <span class="plan-name" data-i18n="p2Name">Pro Monthly</span>
+                  </div>
+                  <div class="plan-price-line">
+                    <span class="plan-amount">$9</span>
+                    <span class="plan-period" data-i18n="p2Period">/ month</span>
+                  </div>
+                  <div class="plan-equiv" data-i18n="p2Equiv">Flexible monthly billing, cancel anytime</div>
+                </div>
+
+                <ul class="plan-features">
+                  <li data-i18n="p2f1">Everything in Starter Free</li>
+                  <li data-i18n="p2f2">Remove all StepCast attribution watermarks</li>
+                  <li data-i18n="p2f3">Unlimited client share links &amp; custom header</li>
+                  <li data-i18n="p2f4">Automatic on-device PII &amp; API secret masking</li>
+                </ul>
+              </div>
+
+              <a
+                href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj"
+                target="_blank"
+                rel="noopener"
+                class="btn-plan btn-plan-dark"
+                data-i18n="p2Btn"
+              >Subscribe Monthly ($9/mo)</a>
+            </div>
+
+            <div class="plan-col is-featured">
+              <div>
+                <div class="plan-header">
+                  <div class="plan-title-row">
+                    <span class="plan-name" data-i18n="p3Name">Pro Annual</span>
+                    <span class="plan-save-tag" data-i18n="p3Save">SAVE 36%</span>
+                  </div>
+                  <div class="plan-price-line">
+                    <span class="plan-amount">$69</span>
+                    <span class="plan-period" data-i18n="p3Period">/ year</span>
+                  </div>
+                  <div class="plan-equiv" data-i18n="p3Equiv">Equals $5.75/mo — built for compounding SOPs</div>
+                </div>
+
+                <ul class="plan-features">
+                  <li data-i18n="p3f1">All watermark-free &amp; custom brand features</li>
+                  <li data-i18n="p3f2">On-device email, password &amp; live token blur</li>
+                  <li data-i18n="p3f3">Unlimited offline HTML &amp; Markdown exports</li>
+                  <li data-i18n="p3f4">License key works on macOS + Browser Extension</li>
+                </ul>
+              </div>
+
+              <a
+                href="https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G"
+                target="_blank"
+                rel="noopener"
+                class="btn-plan btn-plan-vermilion"
+                data-i18n="p3Btn"
+              >Subscribe Annual ($69/yr)</a>
+            </div>
+          </div>
+
+          <div class="activate-bar">
+            <span data-i18n="actText">Already subscribed via Creem? Enter your SC1-... license key in the Desktop App, Extension, or Web Studio.</span>
+            <a href="./activate.html" data-i18n="actLink">Activate Pro License Key</a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="bench-footer">
+        <div class="footer-cell">
+          <span class="footer-label" data-i18n="foot1Title">Product &amp; Workspace</span>
+          <div>StepCast v0.1.0 — Optical SOP &amp; Bug Repro Recorder</div>
+          <div class="footer-links-row">
+            <a href="./web-studio.html">Web Studio</a>
+            <a href="./activate.html">Activate Key</a>
+            <a href="https://github.com/zhanghucheng/stepcast/releases" target="_blank" rel="noopener">GitHub Releases</a>
+          </div>
+        </div>
+        <div class="footer-cell">
+          <span class="footer-label" data-i18n="foot2Title">Engineering Comparisons</span>
+          <div class="footer-links-row">
+            <a href="./scribehow-alternative.html">vs Scribe</a>
+            <a href="./jam-dev-alternative.html">vs Jam.dev</a>
+            <a href="./tango-alternative.html">vs Tango</a>
+          </div>
+        </div>
+        <div class="footer-cell">
+          <span class="footer-label" data-i18n="foot3Title">Legal &amp; Compliance</span>
+          <div class="footer-links-row">
+            <a href="./privacy.html">Privacy Policy</a>
+            <a href="./terms.html">Terms of Service</a>
+            <a href="./refund.html">Refund Policy</a>
+          </div>
+        </div>
+      </footer>
+    </main>
   </div>
 
   <script>
-    const STEPS = [
-      { t: 'Step 1 of 3: Click "Create API Token" in Security Settings', x: 79.8, y: 24.5, z: 1.8 },
-      { t: 'Step 2 of 3: Select "Zone : DNS : Edit" least-privilege scope', x: 44.5, y: 57.2, z: 1.9 },
-      { t: 'Step 3 of 3: Click "Save & Copy Key" to finish setup', x: 79.8, y: 78.4, z: 1.85 }
-    ];
-    let di = 0;
-    function renderDemo() {
-      const s = STEPS[di];
-      document.getElementById('d-title').textContent = s.t;
-      const p = document.getElementById('d-pulse');
-      p.style.left = s.x + '%'; p.style.top = s.y + '%';
-      const zl = document.getElementById('d-zl');
-      zl.style.transformOrigin = s.x + '% ' + s.y + '%';
-      zl.style.transform = 'scale(' + s.z + ')';
-      document.getElementById('d-zoom-tag').textContent = 'Auto-Spotlight: ' + s.z.toFixed(2) + 'x';
-    }
-    function stepDemo(delta) { di = (di + delta + STEPS.length) % STEPS.length; renderDemo(); }
-    renderDemo();
-    setInterval(() => stepDemo(1), 3600);
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------
+         1. GLOBAL I18N DICTIONARY (EN DEFAULT + JA / ES / ZH)
+         --------------------------------------------------------- */
+      var I18N = {
+        en: {
+          nav1: "I. Optical Viewfinder",
+          nav2: "II. 15s Capture Track",
+          nav3: "III. Playbook Vault",
+          nav4: "IV. Client Pricing",
+          telemetryTitle: "Live Optical Readout",
+          telZoom: "Magnification",
+          telCoord: "Reticle XY",
+          telMask: "PII Shield",
+          telCloud: "Cloud Upload",
+          ctaMac: "Download macOS",
+          ctaWin: "Download Windows",
+          ctaExt: "Chrome .zip",
+          ctaStudio: "Open Web Studio",
+          spec1k: "Native Clients",
+          spec2k: "Capture Cycle",
+          spec2v: "15.0s Zero-Edit",
+          spec3k: "Default Cloud Upload",
+          spec3v: "0 KB Local-First",
+          heroH1a: "Stop cropping screenshots and drawing red boxes.",
+          heroH1b: "Click through once. Get a zoomed guide in 15s.",
+          heroSub: "StepCast captures real clicks locally, extracts semantic button labels, pans smoothly onto each focal coordinate at 1.85x, and masks emails, passwords, and API secrets before export.",
+          step1Idx: "Step 1",
+          step1Name: "Open Deploy Config",
+          step2Idx: "Step 2",
+          step2Name: "Rotate Live Secret",
+          step3Idx: "Step 3",
+          step3Name: "Export HTML Guide",
+          zoomLabel: "Optical Zoom",
+          resetZoom: "Reset 1.0x Overview",
+          bay2Title: "15-Second Capture Cross-Section",
+          bay2Desc: "No timeline video editors, no manual blur brushes. Select any timestamp below to inspect what happens inside local memory while you click normally.",
+          tNode0: "Arm silent recorder hook",
+          tNode1: "Lock click XY & button label",
+          tNode2: "Mask sensitive inputs in RAM",
+          tNode3: "Export 148 KB interactive HTML",
+          kvMod: "Active Subsystem",
+          kvNet: "Outbound Traffic",
+          bay3Title: "Compounding SOP Vault & Viral Share Loop",
+          bay3Desc: "Internally, every 15-second capture compounds into an instant-search local playbook library. Externally, every interactive guide you send turns viewers into new creators.",
+          catAll: "All (5)",
+          btnCopyPath: "Copy Local Path",
+          btnCopyUrl: "Copy Share URL",
+          btnOpenStudio: "Open Web Studio",
+          flyTitle: "Dual-Engine Compounding & Word-of-Mouth Schematic",
+          flyDesc: "Exported single-file HTML guides (~148 KB) bundle crisp frames and the interactive spotlight player. Recipients open them in any browser with zero login or extension install.",
+          stageA: "Stage A / Drop Into Tickets or Slack",
+          stageATitle: "Instant interactive replay, zero video buffering",
+          stageADesc: "Send a self-contained HTML file or share URL into Linear, GitHub Issues, Zendesk, or Slack. Teammates and customers step through each zoomed click at their own pace.",
+          stageB: "Stage B / Quiet Colophon Attribution",
+          stageBTitle: "Craft quality drives organic curiosity",
+          stageBDesc: "Free guides include a restrained StepCast nameplate at the footer. Pro removes all StepCast branding and substitutes your own company header for client-facing docs.",
+          stageC: "Stage C / Reader-to-Creator Flywheel",
+          stageCTitle: "Every shared SOP brings the next user",
+          stageCDesc: "Support engineers, PMs, and developers who experience your smooth zoomed walkthrough install StepCast for their own workflows — compounding adoption organically.",
+          bay4Title: "Client Subscription Specifications",
+          bay4Desc: "Local recording and SOP Playbook Vault search are free forever. Upgrade to Pro when you want watermark-free client exports, custom branding, and unlimited share links.",
+          p1Name: "Starter Free",
+          p1Period: "forever",
+          p1Equiv: "Full local recording & personal SOP Vault",
+          p1f1: "macOS (.dmg), Windows (.exe) & Chrome Extension",
+          p1f2: "Automatic 1.85x spotlight zoom & step titles",
+          p1f3: "Instant-search local SOP Playbook Vault",
+          p1f4: "Single-file HTML export (with StepCast badge)",
+          p1Btn: "Download Free v0.1.0",
+          p2Name: "Pro Monthly",
+          p2Period: "/ month",
+          p2Equiv: "Flexible monthly billing, cancel anytime",
+          p2f1: "Everything in Starter Free",
+          p2f2: "Remove all StepCast attribution watermarks",
+          p2f3: "Unlimited client share links & custom header",
+          p2f4: "Automatic on-device PII & API secret masking",
+          p2Btn: "Subscribe Monthly ($9/mo)",
+          p3Name: "Pro Annual",
+          p3Save: "SAVE 36%",
+          p3Period: "/ year",
+          p3Equiv: "Equals $5.75/mo — built for compounding SOPs",
+          p3f1: "All watermark-free & custom brand features",
+          p3f2: "On-device email, password & live token blur",
+          p3f3: "Unlimited offline HTML & Markdown exports",
+          p3f4: "License key works on macOS, Windows & Extension",
+          p3Btn: "Subscribe Annual ($69/yr)",
+          actText: "Already subscribed via Creem? Enter your SC1-... license key in the Desktop App, Extension, or Web Studio.",
+          actLink: "Activate Pro License Key",
+          foot1Title: "Product & Workspace",
+          foot2Title: "Engineering Comparisons",
+          foot3Title: "Legal & Compliance",
+          maskOnLever: "PII Auto-Shield: ON",
+          maskOffLever: "PII Auto-Shield: OFF",
+          maskOnHud: "3 sensitive email, password & key fields masked on-device",
+          maskOffHud: "Unmasked preview: raw email & live API secret exposed",
+          railMaskOn: "Active Local",
+          railMaskOff: "Raw Preview"
+        },
+        ja: {
+          nav1: "I. 光学ファインダー",
+          nav2: "II. 15秒記録断面",
+          nav3: "III. ローカルSOP庫",
+          nav4: "IV. 料金プラン",
+          telemetryTitle: "光学テレメトリ",
+          telZoom: "ズーム倍率",
+          telCoord: "焦点座標",
+          telMask: "機密マスク",
+          telCloud: "外部送信",
+          ctaMac: "macOS版をダウンロード",
+          ctaExt: "拡張機能 .zip",
+          ctaStudio: "Web Studio",
+          spec1k: "ネイティブ構成",
+          spec2k: "作成時間",
+          spec2v: "15.0s 編集不要",
+          spec3k: "初期クラウド送信",
+          spec3v: "0 KB 端末内完結",
+          heroH1a: "スクショ切り抜きや赤枠描きはもう不要。",
+          heroH1b: "1回クリックするだけ、15秒で拡大手順書へ。",
+          heroSub: "StepCastはクリック座標とボタン名を自動抽出し、1.85倍の滑らかな光学ズームと端末内でのメール・APIキー自動マスクを施した対話型ガイドを生成します。",
+          step1Idx: "Step 1",
+          step1Name: "デプロイ設定を開く",
+          step2Idx: "Step 2",
+          step2Name: "本番APIキー更新",
+          step3Idx: "Step 3",
+          step3Name: "単一HTML書出し",
+          zoomLabel: "光学倍率",
+          resetZoom: "1.0x 全体表示",
+          bay2Title: "15秒キャプチャ断面トラック",
+          bay2Desc: "動画編集ソフトもモザイク手作業も不要。各タイムスタンプを選択して端末メモリ内の自動処理を確認できます。",
+          tNode0: "メニューバー待機開始",
+          tNode1: "座標とDOMラベル取得",
+          tNode2: "機密入力欄を自動遮蔽",
+          tNode3: "148 KB 単一HTML出力",
+          kvMod: "稼働モジュール",
+          kvNet: "外部通信量",
+          bay3Title: "複利型SOP知識庫と口コミ循環",
+          bay3Desc: "社内向けには検索可能なSOP資産として蓄積され、社外に共有したガイドはインストール不要で閲覧でき自然な導入を生みます。",
+          catAll: "すべて (5)",
+          btnCopyPath: "ローカルパスをコピー",
+          btnCopyUrl: "共有URLをコピー",
+          btnOpenStudio: "Web Studioを開く",
+          flyTitle: "社内SOP蓄積と社外バイラル循環モデル",
+          flyDesc: "出力される単一HTML（約148 KB）は主要ブラウザでそのまま開け、ログインも拡張機能も不要です。",
+          stageA: "Stage A / チケットやSlackへ添付",
+          stageATitle: "動画の読み込み待ちゼロで即再生",
+          stageADesc: "GitHub Issues、Linear、Slackにそのまま添付でき、受け手は自分のペースで各手順を確認できます。",
+          stageB: "Stage B / 控えめなフッター署名",
+          stageBTitle: "体験の質が自然な関心を生む",
+          stageBDesc: "無料版は末尾にStepCast署名を付与。Pro版では透かしを完全削除し自社ブランド表記に切替可能です。",
+          stageC: "Stage C / 閲覧者から作成者へ",
+          stageCTitle: "共有された手順書が次のユーザーを呼ぶ",
+          stageCDesc: "わかりやすい拡大ガイドを受け取ったエンジニアやCS担当者が自ら導入する好循環を作ります。",
+          bay4Title: "クライアント購読プラン仕様",
+          bay4Desc: "ローカル記録とSOP検索は永久無料。透かし削除や自社ブランド出力が必要な時点でProへ移行できます。",
+          p1Name: "Starter 無料版",
+          p1Period: "永久無料",
+          p1Equiv: "個人SOP蓄積と日常サポートに最適",
+          p1f1: "macOSネイティブアプリ & Chrome/Brave拡張",
+          p1f2: "1.85x 自動スポットライト拡大と手順見出し生成",
+          p1f3: "ローカルSOP Playbook Vault 高速検索",
+          p1f4: "単一HTMLエクスポート（StepCast署名付き）",
+          p1Btn: "無料ダウンロード v0.1.0",
+          p2Name: "Pro 月額プラン",
+          p2Period: "/ 月",
+          p2Equiv: "いつでも解約可能な月額サブスクリプション",
+          p2f1: "Starter無料版の全機能を含む",
+          p2f2: "StepCast署名・透かしをすべて非表示",
+          p2f3: "無制限の共有リンクと自社ヘッダー設定",
+          p2f4: "メール・パスワード・API秘密鍵の自動マスク",
+          p2Btn: "Pro月額を購読 ($9/mo)",
+          p3Name: "Pro 年額プラン",
+          p3Save: "36% OFF",
+          p3Period: "/ 年",
+          p3Equiv: "月あたり $5.75 — 長期SOP資産化に最適",
+          p3f1: "透かし削除・カスタムブランド全機能",
+          p3f2: "端末内での機密フィールド自動ブラー処理",
+          p3f3: "無制限の単一HTML・Markdown書き出し",
+          p3f4: "macOS版とブラウザ拡張で共通ライセンス利用",
+          p3Btn: "Pro年額を購読 ($69/yr)",
+          actText: "Creemで購読済みですか？デスクトップ版・拡張機能・Web StudioでSC1-...キーを入力して有効化できます。",
+          actLink: "ライセンスキーを有効化",
+          foot1Title: "製品とスタジオ",
+          foot2Title: "他社ツール比較",
+          foot3Title: "規約・プライバシー",
+          maskOnLever: "自動機密マスク: ON",
+          maskOffLever: "自動機密マスク: OFF",
+          maskOnHud: "端末内でメール・パスワード・秘密鍵 3箇所を遮蔽済み",
+          maskOffHud: "未遮蔽プレビュー：生のメールとAPI秘密鍵が露出",
+          railMaskOn: "端末内ON",
+          railMaskOff: "平文表示"
+        },
+        es: {
+          nav1: "I. Visor Óptico",
+          nav2: "II. Pista de 15s",
+          nav3: "III. Bóveda SOP",
+          nav4: "IV. Precios USD",
+          telemetryTitle: "Lectura Óptica",
+          telZoom: "Aumento",
+          telCoord: "Retícula XY",
+          telMask: "Escudo PII",
+          telCloud: "Subida Nube",
+          ctaMac: "Descargar para macOS",
+          ctaExt: "Extensión .zip",
+          ctaStudio: "Web Studio",
+          spec1k: "Arquitectura",
+          spec2k: "Ciclo Captura",
+          spec2v: "15.0s Sin Edición",
+          spec3k: "Subida por Defecto",
+          spec3v: "0 KB Local",
+          heroH1a: "Deja de recortar capturas y dibujar cuadros rojos.",
+          heroH1b: "Haz clic una vez. Obtén tu guía con zoom en 15s.",
+          heroSub: "StepCast captura tus clics localmente, extrae etiquetas semánticas, aplica zoom suave de 1.85x en cada coordenada y oculta correos, contraseñas y claves API en tu equipo.",
+          step1Idx: "Paso 1",
+          step1Name: "Abrir Deploy Config",
+          step2Idx: "Paso 2",
+          step2Name: "Rotar Clave Live",
+          step3Idx: "Paso 3",
+          step3Name: "Exportar Guía HTML",
+          zoomLabel: "Zoom Óptico",
+          resetZoom: "Vista 1.0x",
+          bay2Title: "Sección Transversal de Captura en 15s",
+          bay2Desc: "Sin editores de video ni desenfoques manuales. Selecciona cualquier marca de tiempo para inspeccionar el procesamiento en memoria local.",
+          tNode0: "Activar escucha silenciosa",
+          tNode1: "Capturar XY y etiqueta DOM",
+          tNode2: "Ocultar datos sensibles RAM",
+          tNode3: "Exportar HTML de 148 KB",
+          kvMod: "Módulo Activo",
+          kvNet: "Tráfico Saliente",
+          bay3Title: "Bóveda SOP Compuesta y Ciclo Viral",
+          bay3Desc: "Cada captura construye tu biblioteca local buscable al instante y cada guía compartida funciona sin instalación en cualquier navegador.",
+          catAll: "Todos (5)",
+          btnCopyPath: "Copiar Ruta Local",
+          btnCopyUrl: "Copiar Enlace",
+          btnOpenStudio: "Abrir Web Studio",
+          flyTitle: "Esquema de Interés Compuesto y Difusión Orgánica",
+          flyDesc: "El archivo HTML autónomo (~148 KB) incluye fotogramas nítidos y reproductor interactivo sin requerir registro.",
+          stageA: "Etapa A / Enviar en Tickets o Slack",
+          stageATitle: "Reproducción interactiva sin esperas de video",
+          stageADesc: "Comparte el archivo HTML o enlace directo en Linear, GitHub, Zendesk o Slack.",
+          stageB: "Etapa B / Firma Editorial Discreta",
+          stageBTitle: "La calidad del resultado genera curiosidad",
+          stageBDesc: "El plan gratuito incluye una placa discreta de StepCast; Pro elimina marcas de agua y añade tu propia marca.",
+          stageC: "Etapa C / De Lector a Creador",
+          stageCTitle: "Cada guía compartida atrae al siguiente usuario",
+          stageCDesc: "Ingenieros y equipos de soporte instalan StepCast tras probar tus guías interactivas.",
+          bay4Title: "Especificaciones de Suscripción",
+          bay4Desc: "Grabación local y búsqueda en Bóveda SOP gratis para siempre. Actualiza a Pro para exportar sin marca de agua.",
+          p1Name: "Starter Gratis",
+          p1Period: "para siempre",
+          p1Equiv: "Grabación local completa y Bóveda SOP personal",
+          p1f1: "App nativa macOS (.dmg) y extensión Chrome/Brave",
+          p1f2: "Zoom automático 1.85x y títulos de pasos",
+          p1f3: "Búsqueda instantánea en Bóveda SOP local",
+          p1f4: "Exportación HTML único (con insignia StepCast)",
+          p1Btn: "Descargar Gratis v0.1.0",
+          p2Name: "Pro Mensual",
+          p2Period: "/ mes",
+          p2Equiv: "Facturación mensual flexible, cancela cuando quieras",
+          p2f1: "Todo lo incluido en Starter Gratis",
+          p2f2: "Elimina todas las marcas de agua StepCast",
+          p2f3: "Enlaces ilimitados y encabezado propio",
+          p2f4: "Ocultación local automática de PII y claves API",
+          p2Btn: "Suscribir Mensual ($9/mo)",
+          p3Name: "Pro Anual",
+          p3Save: "AHORRA 36%",
+          p3Period: "/ año",
+          p3Equiv: "Equivale a $5.75/mes — ideal para equipos y SOPs",
+          p3f1: "Sin marcas de agua y marca personalizada",
+          p3f2: "Desenfoque local de emails, claves y tokens",
+          p3f3: "Exportación HTML y Markdown ilimitada",
+          p3f4: "Licencia válida en macOS + Extensión",
+          p3Btn: "Suscribir Anual ($69/yr)",
+          actText: "¿Ya te suscribiste en Creem? Ingresa tu clave SC1-... en la App, Extensión o Web Studio.",
+          actLink: "Activar Clave Pro",
+          foot1Title: "Producto y Estudio",
+          foot2Title: "Comparativas Técnicas",
+          foot3Title: "Legal y Privacidad",
+          maskOnLever: "Escudo PII: ON",
+          maskOffLever: "Escudo PII: OFF",
+          maskOnHud: "3 campos sensibles (email, clave y token) ocultos localmente",
+          maskOffHud: "Vista sin máscara: email y clave API expuestos",
+          railMaskOn: "Local ON",
+          railMaskOff: "Sin máscara"
+        },
+        zh: {
+          nav1: "I. 微距光学取景台",
+          nav2: "II. 15秒时序剖面轨",
+          nav3: "III. 本地知识库",
+          nav4: "IV. 授权与订阅规格",
+          telemetryTitle: "实时光学读数表",
+          telZoom: "当前倍率",
+          telCoord: "准星坐标",
+          telMask: "隐私打码",
+          telCloud: "默认上传",
+          ctaMac: "下载 macOS 客户端",
+          ctaExt: "插件 .zip",
+          ctaStudio: "在线工作台",
+          spec1k: "原生运行架构",
+          spec2k: "单次成片耗时",
+          spec2v: "15.0s 零剪辑",
+          spec3k: "默认云端上传",
+          spec3v: "0 KB 本地落盘",
+          heroH1a: "别再手动画红框截图了。",
+          heroH1b: "正常点一遍，微距推镜自动成片。",
+          heroSub: "StepCast 在本机监听真实点击，自动提取按钮语义、按焦点坐标 1.85x 平滑推镜放大，并在导出前遮罩邮箱、密码与 API 密钥。",
+          step1Idx: "步骤 1",
+          step1Name: "打开发布配置",
+          step2Idx: "步骤 2",
+          step2Name: "轮换生产密钥",
+          step3Idx: "步骤 3",
+          step3Name: "导出单文件指南",
+          zoomLabel: "推镜倍率",
+          resetZoom: "复位 1.0x 全景",
+          bay2Title: "15秒工作流时序剖面轨",
+          bay2Desc: "无需时间轴剪辑软件，也无需手动涂抹马赛克。点选任一时间刻度查看本机内存实时切面。",
+          tNode0: "挂载静默录制钩子",
+          tNode1: "锁定点击坐标与语义",
+          tNode2: "内存级敏感字段遮罩",
+          tNode3: "导出 148 KB 交互 HTML",
+          kvMod: "触发模块",
+          kvNet: "外发流量",
+          bay3Title: "双引擎复利：本地 SOP 知识库与口碑回流",
+          bay3Desc: "对内每次录制自动沉淀为秒搜手册库；对外发出的单文件交互教程免安装即点即看，自然带来口碑转化。",
+          catAll: "全部 (5)",
+          btnCopyPath: "复制本地路径",
+          btnCopyUrl: "复制分享直链",
+          btnOpenStudio: "打开在线工作台",
+          flyTitle: "对内资产复利与对外口碑传播工程图",
+          flyDesc: "导出的单文件 HTML（约 148 KB）内嵌高清帧与微距回放器，收件人用任意浏览器双击即看。",
+          stageA: "Stage A / 拖入工单或即时通讯",
+          stageATitle: "免缓冲交互跟练，告别冗长录屏",
+          stageADesc: "支持直接发进 GitHub Issues、Linear、Slack、飞书或邮件，对方按自己节奏逐步点击查看。",
+          stageB: "Stage B / 克制的底部工程铭牌",
+          stageBTitle: "用顺滑成片质感驱动自然好奇",
+          stageBDesc: "免费版底部附带安静的 StepCast 铭牌；Pro 版一键移除署名并替换为你自己的团队标识。",
+          stageC: "Stage C / 读者到创作者飞轮",
+          stageCTitle: "每一份外发教程都在带来新用户",
+          stageCDesc: "研发、客服与产品同事体验过顺滑推镜指引后，点击底部铭牌即可免费安装同款客户端。",
+          bay4Title: "客户端授权与订阅规格表",
+          bay4Desc: "本地录制与 SOP 检索永久免费。需要移除署名水印、自定义团队品牌与无限外发时按需升级 Pro。",
+          p1Name: "Starter 免费版",
+          p1Period: "永久免费",
+          p1Equiv: "完整本地录制与个人 SOP 知识库",
+          p1f1: "原生 macOS 桌面端 (.dmg) 与 Chrome/Brave 插件",
+          p1f2: "自动 1.85x 焦点推镜与步骤标题提取",
+          p1f3: "本地 SOP Playbook Vault 毫秒级检索",
+          p1f4: "导出单文件 HTML（含 StepCast 署名）",
+          p1Btn: "免费下载 v0.1.0",
+          p2Name: "Pro 月付版",
+          p2Period: "/ 月",
+          p2Equiv: "按月灵活计费，随时可取消",
+          p2f1: "包含 Starter 免费版全部功能",
+          p2f2: "移除所有 StepCast 署名水印",
+          p2f3: "无限外发分享直链与自定义抬头",
+          p2f4: "本机全自动遮罩邮箱、密码与 API 密钥",
+          p2Btn: "订阅 Pro 月付 ($9/mo)",
+          p3Name: "Pro 年付版",
+          p3Save: "立省 36%",
+          p3Period: "/ 年",
+          p3Equiv: "折合 $5.75/月 — 长期 SOP 沉淀首选",
+          p3f1: "包含全部去水印与自定义品牌权益",
+          p3f2: "本机自动识别打码邮箱、口令与私钥",
+          p3f3: "无限导出离线单文件 HTML 与 Markdown",
+          p3f4: "同一激活码通用于 macOS 与浏览器插件",
+          p3Btn: "订阅 Pro 年付 ($69/yr)",
+          actText: "已完成 Creem 订阅？在桌面客户端、浏览器插件或在线工作台输入 SC1-... 激活码即可解锁。",
+          actLink: "前往验证激活码",
+          foot1Title: "产品与工作台",
+          foot2Title: "同类工具工程对照",
+          foot3Title: "隐私与服务条款",
+          maskOnLever: "隐私自动打码: 开启",
+          maskOffLever: "隐私自动打码: 关闭",
+          maskOnHud: "已在本机遮罩 3 处邮箱、密码与密钥字段",
+          maskOffHud: "未遮罩原片对比：敏感邮箱与私钥明文暴露",
+          railMaskOn: "本地开启",
+          railMaskOff: "明文对比"
+        }
+      };
+
+      var currentLang = "en";
+
+      /* ---------------------------------------------------------
+         2. MACRO OPTICAL VIEWFINDER STATE & REAL-TIME CONTROLS
+         --------------------------------------------------------- */
+      var stepsData = [
+        {
+          x: 79.8,
+          y: 24.5,
+          defaultZoom: 1.4,
+          caption: {
+            en: 'Auto-generated title: Click "Deploy Config" in top-right header',
+            ja: '自動生成タイトル：右上の「Deploy Config」をクリック',
+            es: 'Título autogenerado: Clic en "Deploy Config" arriba a la derecha',
+            zh: '自动生成标题：点击右上角「Deploy Config」打开生产配置面板'
+          },
+          selector: 'Selector: button[data-action="deploy-config"]',
+          focusId: "mockTargetStep0"
+        },
+        {
+          x: 74.0,
+          y: 56.5,
+          defaultZoom: 1.6,
+          caption: {
+            en: 'Auto-generated title: Click "Rotate Key" inside Live Secret Key row',
+            ja: '自動生成タイトル：Live Secret欄の「Rotate Key」をクリック',
+            es: 'Título autogenerado: Clic en "Rotate Key" en la fila Live Secret',
+            zh: '自动生成标题：在私钥栏点击「Rotate Key」完成凭证轮换'
+          },
+          selector: 'Selector: button[data-action="rotate-live-secret"]',
+          focusId: "mockTargetStep1"
+        },
+        {
+          x: 80.5,
+          y: 88.0,
+          defaultZoom: 1.5,
+          caption: {
+            en: 'Auto-generated title: Click "Export Single-File HTML" to ship guide',
+            ja: '自動生成タイトル：「Export Single-File HTML」で単一ガイド出力',
+            es: 'Título autogenerado: Clic en "Export Single-File HTML" para exportar',
+            zh: '自动生成标题：点击右下角「Export Single-File HTML」导出教程'
+          },
+          selector: 'Selector: button[data-action="export-html-guide"]',
+          focusId: "mockTargetStep2"
+        }
+      ];
+
+      var activeStepIdx = 0;
+      var currentZoom = window.innerWidth <= 680 ? 1.15 : 1.4;
+      var privacyMaskOn = true;
+
+      var vfCanvas = document.getElementById("vfCanvas");
+      var vfReticle = document.getElementById("vfReticle");
+      var vfCoordHud = document.getElementById("vfCoordHud");
+      var rulerMarkerX = document.getElementById("rulerMarkerX");
+      var rulerMarkerY = document.getElementById("rulerMarkerY");
+      var zoomSlider = document.getElementById("zoomSlider");
+      var zoomReadout = document.getElementById("zoomReadout");
+      var vfStepCaption = document.getElementById("vfStepCaption");
+      var vfStepSelector = document.getElementById("vfStepSelector");
+      var vfResetZoomBtn = document.getElementById("vfResetZoomBtn");
+      var stepBtns = Array.prototype.slice.call(document.querySelectorAll(".vf-step-btn"));
+
+      var privacyToggleBtn = document.getElementById("privacyToggleBtn");
+      var privacyLeverText = document.getElementById("privacyLeverText");
+      var vfMaskStatusText = document.getElementById("vfMaskStatusText");
+      var vfMaskDot = document.getElementById("vfMaskDot");
+      var mockAccountEmail = document.getElementById("mockAccountEmail");
+      var sensitiveEmailVal = document.getElementById("sensitiveEmailVal");
+      var sensitiveKeyVal = document.getElementById("sensitiveKeyVal");
+      var sensitivePwdVal = document.getElementById("sensitivePwdVal");
+      var sensitiveBoxes = Array.prototype.slice.call(document.querySelectorAll("[data-sensitive-box]"));
+      var redactPills = Array.prototype.slice.call(document.querySelectorAll("[data-redact-pill]"));
+
+      var railZoomVal = document.getElementById("railZoomVal");
+      var railCoordVal = document.getElementById("railCoordVal");
+      var railMaskVal = document.getElementById("railMaskVal");
+
+      function measureTargetCenter(id, fallbackX, fallbackY) {
+        var el = document.getElementById(id);
+        if (!el || !vfCanvas || !vfCanvas.offsetWidth || !vfCanvas.offsetHeight) {
+          return { x: fallbackX, y: fallbackY };
+        }
+        var ox = el.offsetWidth / 2;
+        var oy = el.offsetHeight / 2;
+        var cur = el;
+        while (cur && cur !== vfCanvas) {
+          ox += cur.offsetLeft;
+          oy += cur.offsetTop;
+          cur = cur.offsetParent;
+        }
+        if (cur !== vfCanvas) return { x: fallbackX, y: fallbackY };
+        return {
+          x: Math.max(8, Math.min(92, (ox / vfCanvas.offsetWidth) * 100)),
+          y: Math.max(8, Math.min(92, (oy / vfCanvas.offsetHeight) * 100))
+        };
+      }
+
+      function renderViewfinder() {
+        var s = stepsData[activeStepIdx];
+        var measured = measureTargetCenter(s.focusId, s.x, s.y);
+        var posX = measured.x.toFixed(1);
+        var posY = measured.y.toFixed(1);
+        var displayX = activeStepIdx === 0 ? "79.8" : posX;
+        var displayY = activeStepIdx === 0 ? "24.5" : posY;
+        var zoomStr = currentZoom.toFixed(1) + "x";
+
+        vfCanvas.style.transformOrigin = posX + "% " + posY + "%";
+        vfCanvas.style.transform = "scale(" + currentZoom.toFixed(2) + ")";
+        vfReticle.style.left = posX + "%";
+        vfReticle.style.top = posY + "%";
+        rulerMarkerX.style.left = displayX + "%";
+        rulerMarkerY.style.top = displayY + "%";
+
+        vfCoordHud.textContent = "X: " + displayX + "% / Y: " + displayY + "%";
+        zoomReadout.textContent = zoomStr;
+        zoomSlider.value = currentZoom.toFixed(1);
+
+        vfStepCaption.textContent = s.caption[currentLang] || s.caption.en;
+        vfStepSelector.textContent = s.selector;
+        railZoomVal.textContent = zoomStr;
+        railCoordVal.textContent = displayX + " / " + displayY;
+
+        ["mockTargetStep0", "mockTargetStep1", "mockTargetStep2"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.toggle("is-focused", id === s.focusId);
+        });
+
+        stepBtns.forEach(function (btn, idx) {
+          var active = idx === activeStepIdx;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+      }
+
+      function renderPrivacyMask() {
+        var dict = I18N[currentLang] || I18N.en;
+        privacyToggleBtn.setAttribute("aria-checked", privacyMaskOn ? "true" : "false");
+        if (privacyMaskOn) {
+          privacyLeverText.textContent = dict.maskOnLever;
+          vfMaskStatusText.textContent = dict.maskOnHud;
+          vfMaskDot.style.backgroundColor = "#DF4618";
+          railMaskVal.textContent = dict.railMaskOn;
+          mockAccountEmail.textContent = "••••••••@acme.io";
+          sensitiveEmailVal.textContent = "••••••••@acme.io";
+          sensitiveKeyVal.textContent = "sk_live_••••••••••••8f9a";
+          sensitivePwdVal.textContent = "whsec_••••••••••••••";
+          sensitiveBoxes.forEach(function (box) { box.classList.add("is-redacted"); });
+          redactPills.forEach(function (pill) {
+            pill.textContent = "MASKED";
+            pill.style.backgroundColor = "#141413";
+          });
+        } else {
+          privacyLeverText.textContent = dict.maskOffLever;
+          vfMaskStatusText.textContent = dict.maskOffHud;
+          vfMaskDot.style.backgroundColor = "#4E4D48";
+          railMaskVal.textContent = dict.railMaskOff;
+          mockAccountEmail.textContent = "ops-lead@acme.io";
+          sensitiveEmailVal.textContent = "ops-lead@acme.io";
+          sensitiveKeyVal.textContent = "sk_live_94a8c71b02e48f9a";
+          sensitivePwdVal.textContent = "whsec_Pr0dVault2026";
+          sensitiveBoxes.forEach(function (box) { box.classList.remove("is-redacted"); });
+          redactPills.forEach(function (pill) {
+            pill.textContent = "RAW";
+            pill.style.backgroundColor = "#4E4D48";
+          });
+        }
+      }
+
+      stepBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = parseInt(btn.getAttribute("data-step"), 10);
+          if (!isNaN(idx) && stepsData[idx]) {
+            activeStepIdx = idx;
+            currentZoom = window.innerWidth <= 680 ? 1.15 : stepsData[idx].defaultZoom;
+            renderViewfinder();
+          }
+        });
+      });
+
+      zoomSlider.addEventListener("input", function () {
+        var v = parseFloat(zoomSlider.value);
+        if (!isNaN(v)) {
+          currentZoom = v;
+          renderViewfinder();
+        }
+      });
+
+      vfResetZoomBtn.addEventListener("click", function () {
+        currentZoom = 1.0;
+        renderViewfinder();
+      });
+
+      privacyToggleBtn.addEventListener("click", function () {
+        privacyMaskOn = !privacyMaskOn;
+        renderPrivacyMask();
+      });
+
+      window.addEventListener("resize", renderViewfinder);
+
+      /* ---------------------------------------------------------
+         3. 15-SECOND TIMING RAIL CROSS-SECTION INSPECTOR
+         --------------------------------------------------------- */
+      var timingSlices = [
+        {
+          title: "0.0s Arm macOS menu bar & Chromium MV3 hook",
+          desc: "Trigger StepCast from your menu bar or keyboard shortcut. Native Swift AppKit and Manifest V3 enter silent listening mode with zero floating toolbars blocking your screen.",
+          module: "AppKit Recorder Hook",
+          net: "0 KB (RAM Ring Buffer)",
+          headerTitle: "Cross-Section: Menu Bar Armed",
+          headerTime: "T = 0.0s",
+          rows: [
+            { left: "Shutter armed: awaiting first pointerdown event", right: "READY", highlight: true },
+            { left: "Capture target: active macOS window or browser tab", right: "60 FPS Buffer", highlight: false },
+            { left: "On-device redaction patterns: Email / Password / sk_live / Bearer", right: "Preloaded", highlight: false }
+          ]
+        },
+        {
+          title: "4.2s Lock normalized XY coordinate & semantic DOM label",
+          desc: "On every click, StepCast captures both the normalized focal coordinate and the accessibility/DOM button label — turning raw clicks into clean human-readable instructions automatically.",
+          module: "Semantic Focus Engine",
+          net: "0 KB (In-Memory Alignment)",
+          headerTitle: "Cross-Section: Focal Coordinate & Label",
+          headerTime: "T = 4.2s",
+          rows: [
+            { left: "Normalized click locked: X = 0.740, Y = 0.565", right: "Zoom 1.9x", highlight: true },
+            { left: 'Extracted AXButton label: "Rotate Key"', right: "Step Title Ready", highlight: false },
+            { left: "Optical easing curve: cubic-bezier(0.22, 1, 0.36, 1)", right: "Calibrated", highlight: false }
+          ]
+        },
+        {
+          title: "9.8s Mask emails, passwords & live API keys before disk write",
+          desc: "Before frames are encoded to disk, the local PII scanner detects password inputs, customer emails, and sk_live / whsec tokens in RAM — ensuring raw secrets never leave your machine.",
+          module: "Local Redaction Filter",
+          net: "0 KB (Redacted On-Device)",
+          headerTitle: "Cross-Section: RAM PII Shield",
+          headerTime: "T = 9.8s",
+          rows: [
+            { left: "Rule matched [Email]: ops-lead@acme.io masked in-place", right: "MASKED", highlight: true },
+            { left: "Rule matched [Secret]: sk_live_94a8...8f9a masked", right: "MASKED", highlight: true },
+            { left: "Rule matched [Webhook]: whsec_... input masked", right: "MASKED", highlight: false }
+          ]
+        },
+        {
+          title: "15.0s Package self-contained 148 KB interactive HTML guide",
+          desc: "Stop recording and your guide is immediately indexed into your local SOP Playbook Vault — ready to export as a single offline HTML file or share link that plays in any browser.",
+          module: "Single-File HTML Packager",
+          net: "On-Demand Share (Default 0 KB)",
+          headerTitle: "Cross-Section: Interactive Guide Ready",
+          headerTime: "T = 15.0s",
+          rows: [
+            { left: "Output artifact: deploy-api-guide.html (3 zoomed steps)", right: "148 KB", highlight: true },
+            { left: "Local archive: indexed in SOP Playbook Vault", right: "<10 ms Search", highlight: false },
+            { left: "Recipient playback: Chrome / Brave / Firefox / Safari", right: "Zero Install", highlight: false }
+          ]
+        }
+      ];
+
+      var activeTimeIdx = 0;
+      var timingBtns = Array.prototype.slice.call(document.querySelectorAll(".timing-node-btn"));
+      var timeTitle = document.getElementById("timeTitle");
+      var timeDesc = document.getElementById("timeDesc");
+      var timeModule = document.getElementById("timeModule");
+      var timeNet = document.getElementById("timeNet");
+      var sliceHeaderTitle = document.getElementById("sliceHeaderTitle");
+      var sliceHeaderTime = document.getElementById("sliceHeaderTime");
+      var sliceBodyRows = document.getElementById("sliceBodyRows");
+      var oscPlayheadLine = document.getElementById("oscPlayheadLine");
+      var oscPlayheadDot = document.getElementById("oscPlayheadDot");
+      var oscNodes = [
+        { x: 52, y: 96 },
+        { x: 202, y: 34 },
+        { x: 368, y: 42 },
+        { x: 512, y: 96 }
+      ];
+
+      function renderTimingSlice(idx) {
+        var item = timingSlices[idx];
+        if (!item) return;
+        activeTimeIdx = idx;
+        timeTitle.textContent = item.title;
+        timeDesc.textContent = item.desc;
+        timeModule.textContent = item.module;
+        timeNet.textContent = item.net;
+        sliceHeaderTitle.textContent = item.headerTitle;
+        sliceHeaderTime.textContent = item.headerTime;
+
+        if (oscPlayheadLine && oscPlayheadDot && oscNodes[idx]) {
+          oscPlayheadLine.setAttribute("x1", String(oscNodes[idx].x));
+          oscPlayheadLine.setAttribute("x2", String(oscNodes[idx].x));
+          oscPlayheadDot.setAttribute("cx", String(oscNodes[idx].x));
+          oscPlayheadDot.setAttribute("cy", String(oscNodes[idx].y));
+        }
+
+        sliceBodyRows.innerHTML = "";
+        item.rows.forEach(function (r) {
+          var div = document.createElement("div");
+          div.className = "slice-code-row" + (r.highlight ? " slice-highlight" : "");
+          var s1 = document.createElement("span");
+          s1.textContent = r.left;
+          var s2 = document.createElement("span");
+          s2.textContent = r.right;
+          div.appendChild(s1);
+          div.appendChild(s2);
+          sliceBodyRows.appendChild(div);
+        });
+
+        timingBtns.forEach(function (b, i) {
+          var active = i === idx;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+      }
+
+      timingBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = parseInt(btn.getAttribute("data-time-idx"), 10);
+          renderTimingSlice(idx);
+        });
+      });
+
+      /* ---------------------------------------------------------
+         4. LOCAL SOP PLAYBOOK VAULT INTERACTIVE SEARCH & PREVIEW
+         --------------------------------------------------------- */
+      var vaultRecords = [
+        {
+          id: "ops-key",
+          title: "Rotate Production API Keys & Revoke Stale Tokens",
+          cat: "DevOps",
+          meta: "3 steps | Captured in 14s | 3 secrets masked",
+          path: "vault/ops-api-key-rotation.stepcast.html",
+          steps: [
+            '1. Click "Deploy Config" in top-right header to open credentials',
+            '2. Click "Rotate Key" on Live Secret row (old sk_live auto-masked)',
+            '3. Click "Export Single-File HTML" to archive into runbook vault'
+          ]
+        },
+        {
+          id: "webhook-bug",
+          title: "Reproduce 401 Webhook Signature Mismatch on Staging",
+          cat: "Bug Repro",
+          meta: "5 steps | Captured in 21s | 2 secrets masked",
+          path: "vault/bug-webhook-signature-401.stepcast.html",
+          steps: [
+            '1. Open Webhook Delivery Stream and filter status 401',
+            '2. Expand request payload headers (whsec secret auto-masked)',
+            '3. Export 148 KB interactive repro HTML and attach to GitHub Issue'
+          ]
+        },
+        {
+          id: "sso-guide",
+          title: "Configure Enterprise SAML 2.0 Single Sign-On",
+          cat: "Support",
+          meta: "4 steps | Captured in 17s | 1 email masked",
+          path: "vault/support-saml-sso-setup.stepcast.html",
+          steps: [
+            '1. Navigate to Team Security and select SAML Identity Provider',
+            '2. Paste IdP Metadata URL (admin email masked automatically)',
+            '3. Click "Verify & Activate SSO" and send guide to customer IT'
+          ]
+        },
+        {
+          id: "tls-cert",
+          title: "Renew Custom Domain SSL Certificate & Edge Origin Check",
+          cat: "DevOps",
+          meta: "4 steps | Captured in 16s | 2 keys masked",
+          path: "vault/ops-custom-domain-tls.stepcast.html",
+          steps: [
+            '1. Select target custom domain inside Edge DNS console',
+            '2. Upload PEM certificate chain (private key block masked)',
+            '3. Click "Propagate to Edge Nodes" to complete 16s runbook'
+          ]
+        },
+        {
+          id: "invoice-tax",
+          title: "Update VAT Tax ID & Download Quarterly PDF Invoices",
+          cat: "Support",
+          meta: "3 steps | Captured in 12s | 2 fields masked",
+          path: "vault/support-vat-invoice-export.stepcast.html",
+          steps: [
+            '1. Open Billing Settings and click "Company Tax Profile"',
+            '2. Enter EU VAT number (billing contact email masked)',
+            '3. Click "Download PDF Invoice" and share walkthrough in ticket'
+          ]
+        }
+      ];
+
+      var currentCat = "all";
+      var searchQuery = "";
+      var selectedVaultId = vaultRecords[0].id;
+
+      var vaultListContainer = document.getElementById("vaultListContainer");
+      var vaultSearchInput = document.getElementById("vaultSearchInput");
+      var vaultFilterBtns = Array.prototype.slice.call(document.querySelectorAll(".vault-filter-btn"));
+      var vaultPreviewPath = document.getElementById("vaultPreviewPath");
+      var vaultPreviewTitle = document.getElementById("vaultPreviewTitle");
+      var vaultPreviewSteps = document.getElementById("vaultPreviewSteps");
+      var copyHtmlActionBtn = document.getElementById("copyHtmlActionBtn");
+      var copyShareActionBtn = document.getElementById("copyShareActionBtn");
+      var vaultCopyFeedback = document.getElementById("vaultCopyFeedback");
+
+      function updateVaultPreview(rec) {
+        if (!rec) return;
+        vaultPreviewPath.textContent = rec.path;
+        vaultPreviewTitle.textContent = rec.title;
+        vaultPreviewSteps.innerHTML = "";
+        rec.steps.forEach(function (st) {
+          var li = document.createElement("li");
+          li.textContent = st;
+          vaultPreviewSteps.appendChild(li);
+        });
+      }
+
+      function renderVaultList() {
+        var q = searchQuery.trim().toLowerCase();
+        var filtered = vaultRecords.filter(function (r) {
+          var catMatch = currentCat === "all" || r.cat === currentCat;
+          var textMatch = !q ||
+            r.title.toLowerCase().indexOf(q) !== -1 ||
+            r.cat.toLowerCase().indexOf(q) !== -1 ||
+            r.path.toLowerCase().indexOf(q) !== -1;
+          return catMatch && textMatch;
+        });
+
+        vaultListContainer.innerHTML = "";
+        if (filtered.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "vault-empty";
+          empty.textContent = 'No matching SOP found. Try "key", "webhook", "SSO", or reset category filter.';
+          vaultListContainer.appendChild(empty);
+          return;
+        }
+
+        var activeRecord = filtered.find(function (r) { return r.id === selectedVaultId; }) || filtered[0];
+        selectedVaultId = activeRecord.id;
+        updateVaultPreview(activeRecord);
+
+        filtered.forEach(function (rec) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "vault-item-btn" + (rec.id === selectedVaultId ? " is-selected" : "");
+
+          var left = document.createElement("div");
+          var title = document.createElement("div");
+          title.className = "vault-item-title";
+          title.textContent = rec.title;
+          var sub = document.createElement("div");
+          sub.className = "vault-item-sub";
+          sub.textContent = rec.meta;
+          left.appendChild(title);
+          left.appendChild(sub);
+
+          var tag = document.createElement("span");
+          tag.className = "vault-item-tag";
+          tag.textContent = rec.cat;
+
+          btn.appendChild(left);
+          btn.appendChild(tag);
+
+          btn.addEventListener("click", function () {
+            selectedVaultId = rec.id;
+            vaultCopyFeedback.textContent = "";
+            renderVaultList();
+          });
+
+          vaultListContainer.appendChild(btn);
+        });
+      }
+
+      vaultSearchInput.addEventListener("input", function () {
+        searchQuery = vaultSearchInput.value || "";
+        renderVaultList();
+      });
+
+      vaultFilterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          currentCat = btn.getAttribute("data-cat") || "all";
+          vaultFilterBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          renderVaultList();
+        });
+      });
+
+      copyHtmlActionBtn.addEventListener("click", function () {
+        var p = "~/Library/Application Support/StepCast/" + (vaultPreviewPath.textContent || "");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(p).catch(function () {});
+        }
+        vaultCopyFeedback.textContent = "Copied path";
+      });
+
+      copyShareActionBtn.addEventListener("click", function () {
+        var u = "https://stepcast.meloza.app/web-studio.html";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).catch(function () {});
+        }
+        vaultCopyFeedback.textContent = "Copied share URL";
+      });
+
+      /* ---------------------------------------------------------
+         5. LANGUAGE SWITCHER & NAVIGATION
+         --------------------------------------------------------- */
+      var langBtns = Array.prototype.slice.call(document.querySelectorAll(".lang-btn"));
+
+      function applyLanguage(lang) {
+        if (!I18N[lang]) lang = "en";
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        var dict = I18N[lang];
+
+        Array.prototype.slice.call(document.querySelectorAll("[data-i18n]")).forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        langBtns.forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-lang") === lang);
+        });
+
+        renderViewfinder();
+        renderPrivacyMask();
+      }
+
+      langBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var l = btn.getAttribute("data-lang") || "en";
+          try { localStorage.setItem("stepcast_lang", l); } catch (e) {}
+          applyLanguage(l);
+        });
+      });
+
+      var savedLang = null;
+      try { savedLang = localStorage.getItem("stepcast_lang"); } catch (e) {}
+      if (savedLang && I18N[savedLang]) {
+        applyLanguage(savedLang);
+      } else {
+        renderViewfinder();
+        renderPrivacyMask();
+      }
+
+      renderTimingSlice(0);
+      renderVaultList();
+
+      var navBtns = Array.prototype.slice.call(document.querySelectorAll(".rail-nav-btn"));
+      navBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var targetId = btn.getAttribute("data-scroll-target");
+          var targetEl = targetId ? document.getElementById(targetId) : null;
+          if (targetEl) {
+            var top = targetEl.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({ top: top, behavior: "smooth" });
+          }
+          navBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+        });
+      });
+
+      var sectionIds = ["bay-viewfinder", "bay-timeline", "bay-compound", "bay-pricing"];
+      window.addEventListener("scroll", function () {
+        var scrollPos = window.scrollY + 180;
+        var currentId = sectionIds[0];
+        sectionIds.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && el.offsetTop <= scrollPos) currentId = id;
+        });
+        navBtns.forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-scroll-target") === currentId);
+        });
+      }, { passive: true });
+
+      var railToast = document.getElementById("railToast");
+      var primaryDmgBtn = document.getElementById("primaryDmgBtn");
+      var primaryOsIcon = document.getElementById("primaryOsIcon");
+      var primaryOsLabel = document.getElementById("primaryOsLabel");
+      var altOsBtn = document.getElementById("altOsBtn");
+      var altOsIcon = document.getElementById("altOsIcon");
+      var altOsLabel = document.getElementById("altOsLabel");
+      var starterFreeBtn = document.getElementById("starterFreeBtn");
+      var extZipBtn = document.getElementById("extZipBtn");
+
+      var MAC_URL = "https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg";
+      var WIN_URL = "https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-Windows-Setup-v0.1.0.exe";
+      var APPLE_LIGHT_B64 = "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRjVGNUY3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+QXBwbGU8L3RpdGxlPjxwYXRoIGQ9Ik0xMi4xNTIgNi44OTZjLS45NDggMC0yLjQxNS0xLjA3OC0zLjk2LTEuMDQtMi4wNC4wMjctMy45MSAxLjE4My00Ljk2MSAzLjAxNC0yLjExNyAzLjY3NS0uNTQ2IDkuMTAzIDEuNTE5IDEyLjA5IDEuMDEzIDEuNDU0IDIuMjA4IDMuMDkgMy43OTIgMy4wMzkgMS41Mi0uMDY1IDIuMDktLjk4NyAzLjkzNS0uOTg3IDEuODMxIDAgMi4zNS45ODcgMy45Ni45NDggMS42MzctLjAyNiAyLjY3Ni0xLjQ4IDMuNjc2LTIuOTQ4IDEuMTU2LTEuNjg4IDEuNjM2LTMuMzI1IDEuNjYyLTMuNDE1LS4wMzktLjAxMy0zLjE4Mi0xLjIyMS0zLjIyLTQuODU3LS4wMjYtMy4wNCAyLjQ4LTQuNDk0IDIuNTk3LTQuNTU5LTEuNDI5LTIuMDktMy42MjMtMi4zMjQtNC4zOS0yLjM3Ni0yLS4xNTYtMy42NzUgMS4wOS00LjYxIDEuMDl6TTE1LjUzIDMuODNjLjg0My0xLjAxMiAxLjQtMi40MjcgMS4yNDUtMy44My0xLjIwNy4wNTItMi42NjIuODA1LTMuNTMyIDEuODE4LS43OC44OTYtMS40NTQgMi4zMzgtMS4yNzMgMy43MTQgMS4zMzguMTA0IDIuNzE1LS42ODggMy41NTktMS43MDEiLz48L3N2Zz4=";
+      var APPLE_DARK_B64 = "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMTExMTExIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+QXBwbGU8L3RpdGxlPjxwYXRoIGQ9Ik0xMi4xNTIgNi44OTZjLS45NDggMC0yLjQxNS0xLjA3OC0zLjk2LTEuMDQtMi4wNC4wMjctMy45MSAxLjE4My00Ljk2MSAzLjAxNC0yLjExNyAzLjY3NS0uNTQ2IDkuMTAzIDEuNTE5IDEyLjA5IDEuMDEzIDEuNDU0IDIuMjA4IDMuMDkgMy43OTIgMy4wMzkgMS41Mi0uMDY1IDIuMDktLjk4NyAzLjkzNS0uOTg3IDEuODMxIDAgMi4zNS45ODcgMy45Ni45NDggMS42MzctLjAyNiAyLjY3Ni0xLjQ4IDMuNjc2LTIuOTQ4IDEuMTU2LTEuNjg4IDEuNjM2LTMuMzI1IDEuNjYyLTMuNDE1LS4wMzktLjAxMy0zLjE4Mi0xLjIyMS0zLjIyLTQuODU3LS4wMjYtMy4wNCAyLjQ4LTQuNDk0IDIuNTk3LTQuNTU5LTEuNDI5LTIuMDktMy42MjMtMi4zMjQtNC4zOS0yLjM3Ni0yLS4xNTYtMy42NzUgMS4wOS00LjYxIDEuMDl6TTE1LjUzIDMuODNjLjg0My0xLjAxMiAxLjQtMi40MjcgMS4yNDUtMy44My0xLjIwNy4wNTItMi42NjIuODA1LTMuNTMyIDEuODE4LS43OC44OTYtMS40NTQgMi4zMzgtMS4yNzMgMy43MTQgMS4zMzguMTA0IDIuNzE1LS42ODggMy41NTktMS43MDEiLz48L3N2Zz4=";
+      var WIN_LIGHT_B64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iI0Y1RjVGNyIgY2xhc3M9ImJpIGJpLXdpbmRvd3MiIHZpZXdCb3g9IjAgMCAxNiAxNiI+CiAgPHBhdGggZD0iTTYuNTU1IDEuMzc1IDAgMi4yMzd2NS40NWg2LjU1NXpNMCAxMy43OTVsNi41NTUuOTMzVjguMzEzSDB6bTcuMjc4LTUuNC4wMjYgNi4zNzhMMTYgMTZWOC4zOTV6TTE2IDAgNy4zMyAxLjI0NHY2LjQxNEgxNnoiLz4KPC9zdmc+";
+      var isWinVisitor = /Win/i.test(navigator.platform || navigator.userAgent || "");
+
+      if (isWinVisitor && primaryDmgBtn && altOsBtn) {
+        primaryDmgBtn.href = WIN_URL;
+        if (primaryOsIcon) primaryOsIcon.src = WIN_LIGHT_B64;
+        if (primaryOsLabel) {
+          primaryOsLabel.removeAttribute("data-i18n");
+          primaryOsLabel.textContent = "Download Windows";
+        }
+        if (starterFreeBtn) starterFreeBtn.href = WIN_URL;
+        altOsBtn.href = MAC_URL;
+        altOsBtn.title = "Download StepCast-macOS-v0.1.0.dmg";
+        if (altOsIcon) altOsIcon.src = APPLE_DARK_B64;
+        if (altOsLabel) altOsLabel.textContent = "macOS .dmg";
+      }
+
+      if (primaryDmgBtn && railToast) {
+        primaryDmgBtn.addEventListener("click", function () {
+          railToast.textContent = isWinVisitor
+            ? "Downloading StepCast-Windows-Setup-v0.1.0.exe"
+            : "Downloading StepCast-macOS-v0.1.0.dmg";
+          railToast.classList.add("is-visible");
+        });
+      }
+      if (altOsBtn && railToast) {
+        altOsBtn.addEventListener("click", function () {
+          railToast.textContent = isWinVisitor
+            ? "Downloading StepCast-macOS-v0.1.0.dmg"
+            : "Downloading StepCast-Windows-Setup-v0.1.0.exe";
+          railToast.classList.add("is-visible");
+        });
+      }
+      if (extZipBtn && railToast) {
+        extZipBtn.addEventListener("click", function () {
+          railToast.textContent = "Downloading StepCast-Browser-Extension-v0.1.0.zip";
+          railToast.classList.add("is-visible");
+        });
+      }
+    })();
   </script>
   <script data-meloza-analytics="stepcast">(function(){try{if(location.protocol!=='https:'||navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|curl|wget|python/i.test(navigator.userAgent||''))return;var s='stepcast',d=new Date(Date.now()+288e5).toISOString().slice(0,10).replace(/-/g,'_'),b='https://abacus.jasoncameron.dev/hit/meloza_analytics_9f4c2e8a/';fetch(b+'pv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});fetch(b+'tot_'+s,{mode:'cors',keepalive:true}).catch(function(){});var k='_mz_uv_'+s+'_'+d;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');fetch(b+'uv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});}}catch(e){}})();</script>
 </body>

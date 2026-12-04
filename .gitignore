@@ -1,4 +1,12 @@
 release_artifacts/
+clients/windows-app/bin/
+clients/windows-app/obj/
+clients/windows-app/publish/
+design-demos/
+refs/
+polish-final/
+docs/polish/
+docs/polish-log.md
 __pycache__/
 *.pyc
 .DS_Store

@@ -29,18 +29,19 @@ const StorageAdapter = {
 };
 
 function makeSampleSvgDataUrl(stepNum, label, cx, cy) {
+  const safeLabel = String(label).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
-    <rect width="960" height="600" fill="#0f172a"/>
-    <rect x="40" y="36" width="880" height="528" rx="14" fill="#1e293b" stroke="#334155"/>
-    <rect x="40" y="36" width="210" height="528" rx="14" fill="#131c2e"/>
-    <text x="68" y="84" fill="#38bdf8" font-family="sans-serif" font-weight="bold" font-size="20">Dashboard</text>
-    <rect x="64" y="120" width="160" height="34" rx="8" fill="${stepNum === 1 ? '#2563eb' : '#1e293b'}"/>
-    <text x="80" y="142" fill="#f1f5f9" font-family="sans-serif" font-size="14">Balance &amp; Payouts</text>
-    <rect x="290" y="90" width="580" height="140" rx="12" fill="#0f172a" stroke="#334155"/>
-    <text x="320" y="135" fill="#94a3b8" font-family="sans-serif" font-size="14">Step ${stepNum} Preview Surface</text>
-    <text x="320" y="175" fill="#f8fafc" font-family="sans-serif" font-weight="bold" font-size="24">${label}</text>
-    <rect x="${Math.round(cx * 960) - 90}" y="${Math.round(cy * 600) - 24}" width="180" height="48" rx="10" fill="#10b981"/>
-    <text x="${Math.round(cx * 960)}" y="${Math.round(cy * 600) + 6}" text-anchor="middle" fill="#042419" font-family="sans-serif" font-weight="bold" font-size="15">Action Target</text>
+    <rect width="960" height="600" fill="#EAE9E3"/>
+    <rect x="40" y="36" width="880" height="528" rx="6" fill="#F7F6F2" stroke="#141413" stroke-width="2"/>
+    <rect x="40" y="36" width="210" height="528" rx="6" fill="#E1E0D8" stroke="#141413" stroke-width="2"/>
+    <text x="68" y="84" fill="#141413" font-family="sans-serif" font-weight="bold" font-size="20">Meloza Console</text>
+    <rect x="64" y="120" width="160" height="36" rx="4" fill="${stepNum === 1 ? '#141413' : '#EAE9E3'}"/>
+    <text x="80" y="143" fill="${stepNum === 1 ? '#F7F6F2' : '#141413'}" font-family="sans-serif" font-weight="bold" font-size="14">Balance &amp; Payouts</text>
+    <rect x="290" y="90" width="580" height="148" rx="4" fill="#EAE9E3" stroke="#BEBDB4" stroke-width="1.5"/>
+    <text x="320" y="135" fill="#4E4D48" font-family="sans-serif" font-weight="bold" font-size="15">Step ${stepNum} Optical Capture Surface</text>
+    <text x="320" y="178" fill="#141413" font-family="sans-serif" font-weight="bold" font-size="24">${safeLabel}</text>
+    <rect x="${Math.round(cx * 960) - 94}" y="${Math.round(cy * 600) - 24}" width="188" height="48" rx="4" fill="#DF4618" stroke="#141413" stroke-width="2"/>
+    <text x="${Math.round(cx * 960)}" y="${Math.round(cy * 600) + 6}" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="bold" font-size="16">Action Target</text>
   </svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
@@ -347,8 +348,42 @@ document.getElementById("btn-activate").addEventListener("click", async () => {
   proLicense = { active: true, plan: check.plan, activatedAt: check.activatedAt };
   await StorageAdapter.save({ stepcast_pro_license: proLicense });
   updateLicenseUi();
-  msg.style.color = "#34d399";
-  msg.textContent = `✓ StepCast Pro (${check.plan}) unlocked! Watermarks removed.`;
+  msg.style.color = "#141413";
+  msg.textContent = `StepCast Pro (${check.plan}) unlocked. Watermarks removed.`;
 });
+
+window.stepcastCreateNewGuide = async function (title) {
+  const g = {
+    id: "sc_win_" + Date.now().toString(36),
+    title: title || "Captured Desktop Workflow (" + new Date().toLocaleTimeString() + ")",
+    startedAt: new Date().toISOString(),
+    steps: [],
+  };
+  vault.unshift(g);
+  currentGuide = g;
+  activeStepIdx = 0;
+  await StorageAdapter.save({ stepcast_vault: vault });
+  renderSidebar(document.getElementById("inp-search").value);
+};
+
+window.stepcastAddCapturedStep = async function (dataUrl, cx, cy, label) {
+  if (!currentGuide || currentGuide.id.startsWith("sc_sample_")) {
+    await window.stepcastCreateNewGuide("Desktop SOP Guide (" + new Date().toLocaleDateString() + ")");
+  }
+  const idx = currentGuide.steps.length + 1;
+  currentGuide.steps.push({
+    index: idx,
+    actionTitle: label || `Step ${idx}: Click at (${Math.round(cx * 100)}%, ${Math.round(cy * 100)}%)`,
+    clickXRatio: Math.max(0.05, Math.min(0.95, Number(cx) || 0.5)),
+    clickYRatio: Math.max(0.05, Math.min(0.95, Number(cy) || 0.5)),
+    zoom: 1.85,
+    blurRects: [],
+    screenshot: dataUrl,
+  });
+  activeStepIdx = currentGuide.steps.length - 1;
+  await StorageAdapter.save({ stepcast_vault: vault });
+  renderSidebar(document.getElementById("inp-search").value);
+  renderStage();
+};
 
 init();

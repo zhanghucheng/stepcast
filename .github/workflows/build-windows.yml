@@ -1,0 +1,59 @@
+name: Build & Publish Windows Client
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "clients/windows-app/**"
+      - "clients/browser-extension/**"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish StepCast Windows x64 Desktop Client
+        shell: pwsh
+        run: |
+          dotnet publish clients/windows-app/StepCast.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -o clients/windows-app/publish/win-x64
+          if (!(Test-Path "clients/windows-app/publish/win-x64/StepCast.exe")) {
+            throw "StepCast.exe was not produced!"
+          }
+
+      - name: Package Portable ZIP & Inno Setup Installer (.exe)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release_artifacts | Out-Null
+          Compress-Archive `
+            -Path "clients/windows-app/publish/win-x64/*" `
+            -DestinationPath "release_artifacts/StepCast-Windows-Portable-v0.1.0.zip" `
+            -Force
+          iscc "clients/windows-app/installer.iss"
+          Get-ChildItem release_artifacts/StepCast-Windows-* | Select-Object Name, Length
+
+      - name: Upload Windows Binaries to GitHub Release v0.1.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v0.1.0 `
+            "release_artifacts/StepCast-Windows-Setup-v0.1.0.exe" `
+            "release_artifacts/StepCast-Windows-Portable-v0.1.0.zip" `
+            --clobber
