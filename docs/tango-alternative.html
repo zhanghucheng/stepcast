@@ -3,91 +3,143 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Best Local-First Tango.us Alternative (2026) — StepCast</title>
-  <meta name="description" content="Looking for a faster, privacy-first Tango.us alternative without $20/seat/month per-seat pricing? Compare Tango.us vs StepCast Desktop &amp; Browser Extension." />
+  <title>Best Local-First Tango.us Alternative (macOS, Windows, Chrome, Firefox) — StepCast</title>
+  <meta name="description" content="Replace Tango.us's 15-workflow free cap and $20/seat paywalls with StepCast v0.2.0: unlimited local SOP Vault, native macOS & Windows desktop capture, and 1-click Poster PNG / PDF export." />
   <link rel="canonical" href="https://stepcast.meloza.app/tango-alternative.html" />
   <style>
 :root {
-  --bg: #070b14; --card: #101726; --card2: #162033; --border: #243451;
-  --text: #f1f5f9; --muted: #94a3b8; --brand: #38bdf8; --accent: #34d399;
+  --bg: #EAE9E3; --panel: #F7F6F2; --recess: #E1E0D8; --border: #BEBDB4;
+  --ink: #141413; --muted: #4E4D48; --accent: #C9360C; --accent-h: #AE2D08; --ok: #1E7A45;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-a { color: var(--brand); text-decoration: none; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 72px; }
-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; margin-bottom: 34px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 14px; }
-.logo { font-weight: 800; font-size: 1.3rem; color: var(--text); letter-spacing: -0.02em; }
-.logo span { color: var(--brand); }
-nav { display: flex; gap: 18px; font-size: 0.92rem; align-items: center; flex-wrap: wrap; }
+body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 72px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; background: var(--panel); border: 1px solid var(--ink); margin-bottom: 28px; }
+.logo { font-weight: 800; font-size: 1.22rem; color: var(--ink); letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+nav { display: flex; gap: 15px; flex-wrap: wrap; align-items: center; font-size: 0.9rem; font-weight: 600; }
 nav a { color: var(--muted); }
-nav a:hover { color: var(--text); }
-.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: rgba(56,189,248,0.13); color: var(--brand); border: 1px solid rgba(56,189,248,0.35); margin-bottom: 14px; }
-.hero { text-align: center; max-width: 840px; margin: 0 auto 32px; }
-h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 14px; }
-.sub { color: var(--muted); font-size: 1.08rem; max-width: 700px; margin: 0 auto 24px; }
-.dl-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 11px; font-weight: 700; font-size: 0.96rem; border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer; }
-.btn.pri { background: var(--accent); color: #042419; border: none; }
-.btn.sec { border-color: rgba(56,189,248,0.45); color: var(--brand); }
-.demo-shell {
-  background: linear-gradient(155deg, #121d33, #0c1322); border: 1px solid var(--border);
-  border-radius: 18px; padding: 22px; max-width: 900px; margin: 0 auto 56px;
-  box-shadow: 0 28px 70px rgba(0,0,0,0.55);
-}
-.demo-vp { width: 100%; aspect-ratio: 16/9.5; background: #060912; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; position: relative; margin: 14px 0; }
-.demo-zl { width: 100%; height: 100%; position: relative; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.pulse { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--brand); background: rgba(56,189,248,0.25); transform: translate(-50%, -50%); box-shadow: 0 0 0 10px rgba(56,189,248,0.14); }
-.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 52px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
-.card.featured { border: 2px solid var(--accent); background: linear-gradient(160deg, #11243b, #0e2424); }
-.card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-.card p, .card li { color: var(--muted); font-size: 0.93rem; }
-.card ul { padding-left: 18px; margin: 12px 0 18px; display: flex; flex-direction: column; gap: 6px; }
-.price-big { font-size: 2.1rem; font-weight: 800; margin: 8px 0; }
-footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 0.85rem; }
+nav a:hover { color: var(--ink); text-decoration: none; }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; background: var(--panel); border: 1px solid var(--ink); margin-bottom: 12px; }
+.hero { background: var(--panel); border: 1px solid var(--ink); padding: 32px 28px; margin-bottom: 24px; }
+h1 { font-size: clamp(1.8rem, 3.6vw, 2.65rem); line-height: 1.14; letter-spacing: -0.025em; margin-bottom: 12px; }
+.sub { color: var(--muted); font-size: 1.05rem; max-width: 820px; margin-bottom: 20px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 11px 18px; font-weight: 700; font-size: 0.92rem; border: 1px solid var(--ink); background: var(--panel); color: var(--ink); border-radius: 3px; cursor: pointer; }
+.btn:hover { background: var(--recess); text-decoration: none; }
+.btn.pri { background: var(--accent); color: #fff; border-color: var(--ink); }
+.btn.pri:hover { background: var(--accent-h); }
+.btn.dark { background: var(--ink); color: var(--panel); }
+.section { background: var(--panel); border: 1px solid var(--border); padding: 26px; margin-bottom: 22px; }
+.section h2 { font-size: 1.35rem; margin-bottom: 14px; letter-spacing: -0.015em; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; background: var(--recess); }
+.win { color: var(--ok); font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
+.tier { background: var(--bg); border: 1px solid var(--ink); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.tier.pro { background: #fff; border: 2px solid var(--accent); }
+.price { font-size: 2rem; font-weight: 800; margin: 8px 0; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-item h3 { font-size: 1rem; margin-bottom: 5px; }
+.faq-item p { color: var(--muted); font-size: 0.93rem; }
+.video-frame { width: 100%; border: 1px solid var(--ink); border-radius: 3px; background: #141413; display: block; margin-top: 12px; }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; color: var(--muted); }
 </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "StepCast", "softwareVersion": "0.2.0", "operatingSystem": "macOS 13+, Windows 10/11, Chrome, Edge, Brave, Firefox", "applicationCategory": "DeveloperApplication", "url": "https://stepcast.meloza.app/tango-alternative.html", "downloadUrl": "https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-macOS-v0.2.0.dmg", "offers": [{"@type": "Offer", "name": "StepCast Free Starter", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "StepCast Pro Monthly", "price": "9.00", "priceCurrency": "USD", "url": "https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj"}, {"@type": "Offer", "name": "StepCast Pro Annual", "price": "69.00", "priceCurrency": "USD", "url": "https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there a limit on how many SOPs I can store in StepCast Free?", "acceptedAnswer": {"@type": "Answer", "text": "Zero limits. Your SOP Playbook Vault is stored locally on your machine with instant search, `#tag` filtering, and JSON backup/restore."}}, {"@type": "Question", "name": "Can I export high-resolution step posters for Slack or docs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 v0.2.0 includes 1-click 1280px Canvas Poster PNG export featuring numbered callouts and a 2.0x Optical Loupe inset on every click."}}]}</script>
 </head>
 <body>
   <div class="wrap">
-    
     <header>
-      <a class="logo" href="./index.html">⚡ Step<span>Cast</span></a>
+      <a class="logo" href="./index.html"><span class="dot"></span>StepCast <span style="font-weight:500;font-size:0.82rem;color:var(--muted);">v0.2.0</span></a>
       <nav>
-        <a href="./index.html#demo">Live Interactive Demo</a>
-        <a href="./web-studio.html">Web Studio</a>
+        <a href="./web-studio.html">Live Web Studio</a>
         <a href="./scribehow-alternative.html">vs Scribe</a>
+        <a href="./screen-studio-alternative.html">vs Screen Studio</a>
         <a href="./jam-dev-alternative.html">vs Jam.dev</a>
-        <a href="./index.html#pricing">Pricing ($9/mo)</a>
-        <a class="btn pri" style="padding:8px 14px;font-size:0.85rem;" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg">Download App</a>
+        <a href="./index.html#bay-pricing">Pricing ($9/mo)</a>
+        <a class="btn pri" style="padding:7px 13px;font-size:0.84rem;" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-macOS-v0.2.0.dmg">Download v0.2.0</a>
       </nav>
     </header>
-    
-    <div class="card" style="max-width:860px;margin:0 auto;">
-      <span class="pill">Tango.us vs StepCast Comparison</span>
-      <h1 style="font-size:2rem;margin-bottom:12px;">The Faster, Local-First Tango.us Alternative</h1>
-      <p style="margin-bottom:18px;">Replace rigid cloud-only walkthrough extensions with StepCast's fast local Playbook Vault and smooth spotlight zoom player.</p>
-      <ul>
-        <li><strong>Pricing</strong>: Tango.us charges $20/seat/month — StepCast starts at <strong>$0 Free</strong> and <strong>$9/mo ($5.75/mo annual)</strong> flat with no 5-seat minimum traps.</li>
-        <li><strong>On-Device Privacy</strong>: StepCast masks sensitive inputs and stores your SOP Vault locally first, instead of uploading raw unredacted screens to third-party servers.</li>
-        <li><strong>Native Desktop + Browser Extension</strong>: Includes both a native macOS `.dmg` Studio app and Chromium extension.</li>
-      </ul>
-      <div class="dl-row" style="justify-content:flex-start;margin-top:22px;">
-        <a class="btn pri" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg">⬇ Download StepCast for macOS</a>
-        <a class="btn sec" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-Browser-Extension-v0.1.0.zip">🧩 Install Browser Extension</a>
+
+    <section class="hero">
+      <span class="pill">StepCast v0.2.0 vs Tango.us · Engineering Comparison</span>
+      <h1>The Faster, Zero-Paywall Tango.us Alternative With Native Desktop Capture.</h1>
+      <p class="sub">Tango caps free workspaces and paywalls desktop app capture behind $20+/user/month plans. StepCast gives you unlimited local Playbook Vault storage, tag filtering, and native desktop + browser capture starting at $0.</p>
+      <div class="btn-row">
+        <a class="btn pri" href="./web-studio.html">⚡ Try Live Web Studio Free (0 Install) →</a>
+        <a class="btn dark" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-macOS-v0.2.0.dmg"> macOS Universal (.dmg)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Windows-Setup-v0.2.0.exe">⊞ Windows (.exe)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Browser-Extension-v0.2.0.zip">🧩 Chrome / Edge (.zip)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Firefox-Extension-v0.2.0.zip">🦊 Firefox (.zip)</a>
       </div>
-    </div>
-    
+      <p style="margin-top:12px;font-size:0.83rem;color:var(--muted);">Free forever local Playbook Vault · On-device PII redaction · Pro removes colophon watermark ($9/mo or $69/yr — Save 36%).</p>
+    </section>
+
+    <section class="section">
+      <h2>Side-by-Side: StepCast v0.2.0 vs Tango.us</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Capability</th><th>Tango.us</th><th>StepCast v0.2.0</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Pricing &amp; Seat Traps</strong></td><td>$20 / Pro user / month (desktop capture paywalled)</td><td class="win">$0 Free Forever · $9/mo or $69/yr flat (no 5-seat minimum)</td></tr>
+            <tr><td><strong>Privacy &amp; Data Residency</strong></td><td>Uploads captures to vendor cloud workspace first</td><td class="win">100% Local-First Vault + On-Device PII Redaction before export</td></tr>
+            <tr><td><strong>Native OS &amp; Browser Coverage</strong></td><td>Restricted by plan or single OS</td><td class="win">macOS Universal (.dmg) + Windows (.exe) + Chrome/Edge + Firefox</td></tr>
+            <tr><td><strong>Auto-Zoom Spotlight</strong></td><td>Static boxes or heavy video renders</td><td class="win">Instant 1.85x interactive zoom + 2.0x Optical Loupe inset</td></tr>
+            <tr><td><strong>Portable Export Formats</strong></td><td>Often paywalled or cloud-link only</td><td class="win">Single-File HTML + 1280px Poster PNG + Vector PDF + Markdown</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>30-Second Real Studio Walkthrough &amp; 2.0× Loupe Poster Output</h2>
+      <p style="color:var(--muted);font-size:0.94rem;">Watch StepCast Studio turn captured clicks into zoomed interactive guides and high-resolution 1280px step posters in seconds:</p>
+      <video class="video-frame" controls playsinline preload="metadata" poster="./demo-poster-v0.2.0.png">
+        <source src="./stepcast-demo-16x9.mp4" type="video/mp4" />
+      </video>
+    </section>
+
+    <section class="section" id="pricing">
+      <h2>Transparent Indie &amp; Team Pricing (Zero Seat Traps)</h2>
+      <div class="grid2">
+        <div class="tier">
+          <div>
+            <span class="pill">Starter Edition</span>
+            <div class="price">$0 <span style="font-size:0.9rem;font-weight:500;color:var(--muted);">forever</span></div>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">Full macOS, Windows, Chrome &amp; Firefox capture + unlimited local SOP Vault + HTML/Poster/PDF export with subtle StepCast colophon.</p>
+          </div>
+          <a class="btn dark" style="justify-content:center;" href="./web-studio.html">Open Free Studio Now →</a>
+        </div>
+        <div class="tier pro">
+          <div>
+            <span class="pill" style="border-color:var(--accent);color:var(--accent);">★ Pro Watermark-Free · Save 36% Annual</span>
+            <div class="price">$9<span style="font-size:0.95rem;font-weight:500;color:var(--muted);">/mo · or $69/yr ($5.75/mo)</span></div>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">100% clean white-label HTML, Poster PNG &amp; PDF exports + unlimited client share links + multi-device offline `SC1-...` key activation.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn pri" style="flex:1;justify-content:center;" href="https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G" rel="noopener">Get Pro Annual — $69/yr →</a>
+            <a class="btn" style="justify-content:center;" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" rel="noopener">$9/mo Monthly</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>Is there a limit on how many SOPs I can store in StepCast Free?</h3><p>Zero limits. Your SOP Playbook Vault is stored locally on your machine with instant search, `#tag` filtering, and JSON backup/restore.</p></div><div class="faq-item"><h3>Can I export high-resolution step posters for Slack or docs?</h3><p>Yes — v0.2.0 includes 1-click 1280px Canvas Poster PNG export featuring numbered callouts and a 2.0x Optical Loupe inset on every click.</p></div>
+    </section>
+
     <footer>
       <div>© 2026 StepCast (stepcast.meloza.app) · Native Desktop &amp; Browser SOP Client</div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        <a href="./scribehow-alternative.html">Scribe Alternative</a>
-        <a href="./jam-dev-alternative.html">Jam.dev Alternative</a>
-        <a href="./terms.html">Terms</a>
-        <a href="./privacy.html">Privacy</a>
-        <a href="./refund.html">Refund Policy</a>
-      </div>
+      <div>More comparisons: <a href="./scribehow-alternative.html">vs Scribe</a> · <a href="./jam-dev-alternative.html">vs Jam.dev</a> · <a href="./screen-studio-alternative.html">vs Screen</a> · <a href="./loom-alternative-sop-guide.html">vs Loom</a> · <a href="./guidde-iorad-alternative.html">vs Guidde</a> · <a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a></div>
     </footer>
-    
   </div>
   <script data-meloza-analytics="stepcast">(function(){try{if(location.protocol!=='https:'||navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|curl|wget|python/i.test(navigator.userAgent||''))return;var s='stepcast',d=new Date(Date.now()+288e5).toISOString().slice(0,10).replace(/-/g,'_'),b='https://abacus.jasoncameron.dev/hit/meloza_analytics_9f4c2e8a/';fetch(b+'pv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});fetch(b+'tot_'+s,{mode:'cors',keepalive:true}).catch(function(){});var k='_mz_uv_'+s+'_'+d;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');fetch(b+'uv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});}}catch(e){}})();</script>
 </body>

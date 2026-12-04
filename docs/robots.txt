@@ -1,4 +1,14 @@
 User-agent: *
-Disallow: /activate.html
 Allow: /
+Disallow: /activate.html
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
 Sitemap: https://stepcast.meloza.app/sitemap.xml

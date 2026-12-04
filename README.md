@@ -5,6 +5,8 @@ Stop manually cropping screenshots, drawing red arrows, and blurring customer em
 - **Website & Live Interactive Demo**: [https://stepcast.meloza.app](https://stepcast.meloza.app)
 - **Zero-Install Web Studio**: [https://stepcast.meloza.app/web-studio.html](https://stepcast.meloza.app/web-studio.html)
 
+![StepCast v0.2.0 Live Walkthrough](docs/demo-v0.2.0.gif)
+
 ## Download v0.2.0 (All Platforms)
 - **macOS Universal Desktop Studio (`.dmg`, Apple Silicon + Intel, macOS 13.0+)**: [StepCast-macOS-v0.2.0.dmg](https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-macOS-v0.2.0.dmg)
 - **Windows x64 Installer (`.exe`, Windows 10/11)**: [StepCast-Windows-Setup-v0.2.0.exe](https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Windows-Setup-v0.2.0.exe)
@@ -23,3 +25,17 @@ Stop manually cropping screenshots, drawing red arrows, and blurring customer em
 ![StepCast Studio v0.2.0](docs/demo-studio-v0.2.0.png)
 
 ![StepCast Exported High-Res Poster PNG](docs/demo-poster-v0.2.0.png)
+
+## Zero-Dependency Vault Audit CLI
+Inspect any local `vault.json` backup (guide counts, `#tag` taxonomy, and on-device PII redaction coverage):
+```bash
+node examples/inspect_stepcast_vault.mjs --demo
+```
+
+## Engineering Comparisons
+- [StepCast vs Scribe (Scribehow)](https://stepcast.meloza.app/scribehow-alternative.html)
+- [StepCast vs Screen Studio](https://stepcast.meloza.app/screen-studio-alternative.html)
+- [StepCast vs Jam.dev](https://stepcast.meloza.app/jam-dev-alternative.html)
+- [StepCast vs Tango.us](https://stepcast.meloza.app/tango-alternative.html)
+- [StepCast vs Loom](https://stepcast.meloza.app/loom-alternative-sop-guide.html)
+- [StepCast vs Guidde / iorad](https://stepcast.meloza.app/guidde-iorad-alternative.html)
