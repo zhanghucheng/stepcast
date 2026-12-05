@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 APP_NAME="StepCast"
-VERSION="0.2.0"
+VERSION="0.3.0"
 BUILD_DIR="$ROOT_DIR/release_artifacts"
 APP_BUNDLE="$BUILD_DIR/${APP_NAME}.app"
 DMG_OUT="$BUILD_DIR/StepCast-macOS-v${VERSION}.dmg"
@@ -112,9 +112,9 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>0.2.0</string>
+  <string>0.3.0</string>
   <key>CFBundleVersion</key>
-  <string>2</string>
+  <string>3</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.productivity</string>
   <key>LSMinimumSystemVersion</key>
@@ -185,8 +185,32 @@ StepCast Desktop Studio for macOS (v0.2.0 Universal)
    (Optional: enable Accessibility for automatic capture on every mouse click.)
 TXT
 
-hdiutil create -volname "StepCast v0.2.0" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_OUT" >/dev/null
+hdiutil create -volname "StepCast v${VERSION}" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_OUT" >/dev/null
 rm -rf "$DMG_STAGE" "$TMP_BUILD"
+
+# 6b. Generate Homebrew Cask formula with exact SHA-256
+DMG_SHA256="$(shasum -a 256 "$DMG_OUT" | awk '{print $1}')"
+mkdir -p "$ROOT_DIR/Casks"
+cat > "$ROOT_DIR/Casks/stepcast.rb" << CASK
+cask "stepcast" do
+  version "${VERSION}"
+  sha256 "${DMG_SHA256}"
+
+  url "https://github.com/zhanghucheng/stepcast/releases/download/v#{version}/StepCast-macOS-v#{version}.dmg"
+  name "StepCast"
+  desc "1-click auto-zoom interactive SOP & bug-repro recorder (100% local-first)"
+  homepage "https://stepcast.meloza.app/"
+
+  depends_on macos: ">= :ventura"
+
+  app "StepCast.app"
+
+  zap trash: [
+    "~/Library/Application Support/StepCast",
+    "~/Library/Preferences/app.meloza.stepcast.plist",
+  ]
+end
+CASK
 
 # 7. Rebuild Chrome/Edge extension zip and Firefox AMO-compatible extension zip
 (cd "$ROOT_DIR/clients/browser-extension" && zip -qr "$EXT_ZIP" . -x "*.DS_Store")

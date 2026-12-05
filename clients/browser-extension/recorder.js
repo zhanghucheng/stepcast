@@ -1,9 +1,19 @@
 /**
- * StepCast In-Page Smart Recorder & Automatic PII Redaction Detector
+ * StepCast In-Page Smart Recorder, PII Redaction Detector & Dev Bug-Repro Listener (v0.3.0)
  */
 (() => {
   if (window.__STEPCAST_RECORDER_ACTIVE__) return;
   window.__STEPCAST_RECORDER_ACTIVE__ = true;
+
+  const latestDiag = { consoleLogs: [], failedRequests: [] };
+  window.addEventListener("message", (ev) => {
+    if (ev.source !== window || !ev.data?.__stepcast_diag__) return;
+    if (Array.isArray(ev.data.consoleLogs)) latestDiag.consoleLogs = ev.data.consoleLogs;
+    if (Array.isArray(ev.data.failedRequests)) latestDiag.failedRequests = ev.data.failedRequests;
+    updateHudLabel();
+  });
+
+  let capturedSteps = 0;
 
   const hud = document.createElement("div");
   hud.id = "__stepcast_hud__";
@@ -15,23 +25,31 @@
     "display:flex",
     "align-items:center",
     "gap:10px",
-    "padding:10px 14px",
-    "border-radius:999px",
-    "background:rgba(13,18,28,0.92)",
-    "backdrop-filter:blur(10px)",
-    "border:1px solid rgba(56,189,248,0.45)",
-    "color:#f1f5f9",
+    "padding:9px 14px",
+    "border-radius:4px",
+    "background:#141413",
+    "border:1.5px solid #DF4618",
+    "color:#F7F6F2",
     "font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif",
-    "box-shadow:0 12px 30px rgba(0,0,0,0.45)",
+    "box-shadow:0 12px 30px rgba(0,0,0,0.4)",
     "user-select:none",
   ].join(";");
 
   hud.innerHTML = `
-    <span style="width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 8px #ef4444"></span>
+    <span style="width:9px;height:9px;border-radius:50%;background:#DF4618;display:inline-block;"></span>
     <span id="__sc_count__">StepCast · 0 steps</span>
-    <button id="__sc_done__" style="background:#34d399;color:#042419;border:none;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;cursor:pointer">Finish & Edit →</button>
+    <button id="__sc_done__" style="background:#DF4618;color:#FFF;border:none;border-radius:3px;padding:6px 12px;font-weight:700;font-size:12px;cursor:pointer">Finish &amp; Edit →</button>
   `;
   document.documentElement.appendChild(hud);
+
+  function updateHudLabel() {
+    const cEl = document.getElementById("__sc_count__");
+    if (!cEl) return;
+    const errCount = latestDiag.consoleLogs.length + latestDiag.failedRequests.length;
+    cEl.textContent =
+      `StepCast · ${capturedSteps} step${capturedSteps === 1 ? "" : "s"}` +
+      (errCount > 0 ? ` · ${errCount} dev event${errCount === 1 ? "" : "s"}` : "");
+  }
 
   const SENSITIVE_RX = /\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|sk-[A-Za-z0-9_-]{14,}|ghp_[A-Za-z0-9]{16,}|creem_[A-Za-z0-9_]{10,}|\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4})\b/;
 
@@ -87,6 +105,12 @@
     const clickYRatio = Math.min(0.98, Math.max(0.02, ev.clientY / vh));
     const actionTitle = describeTarget(ev.target);
     const blurRects = collectSensitiveBlurRects();
+    const diagnostics = {
+      url: location.origin + location.pathname,
+      viewport: `${vw}x${vh}`,
+      consoleLogs: latestDiag.consoleLogs.slice(-6),
+      failedRequests: latestDiag.failedRequests.slice(-6),
+    };
 
     // Hide HUD briefly so screenshot stays 100% clean
     hud.style.opacity = "0";
@@ -100,12 +124,13 @@
         clickXRatio,
         clickYRatio,
         blurRects,
+        diagnostics,
       },
       (resp) => {
         hud.style.opacity = "1";
         if (resp?.ok) {
-          const cEl = document.getElementById("__sc_count__");
-          if (cEl) cEl.textContent = `StepCast · ${resp.count} step${resp.count === 1 ? "" : "s"}`;
+          capturedSteps = resp.count;
+          updateHudLabel();
         }
       }
     );
@@ -119,6 +144,12 @@
     document.removeEventListener("click", onDocClick, true);
     hud.remove();
     window.__STEPCAST_RECORDER_ACTIVE__ = false;
-    chrome.runtime.sendMessage({ type: "STEPCAST_FINISH" });
+    chrome.runtime.sendMessage({
+      type: "STEPCAST_FINISH",
+      diagnosticsSummary: {
+        consoleLogs: latestDiag.consoleLogs.slice(-10),
+        failedRequests: latestDiag.failedRequests.slice(-10),
+      },
+    });
   });
 })();

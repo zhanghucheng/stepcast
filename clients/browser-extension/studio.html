@@ -537,15 +537,50 @@
     flex-wrap: wrap;
     margin-bottom: 14px;
   }
-  .lic-box {
-    margin-top: 14px;
-    padding: 12px;
-    border-radius: 3px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    font-size: 13px;
-    line-height: 1.5;
-  }
+    .lic-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .diag-box {
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 3px;
+      background: #1C1C1A;
+      color: #EAE9E3;
+      border: 1px solid var(--ink);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .diag-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 800;
+      color: #F7F6F2;
+    }
+    .diag-list {
+      max-height: 130px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .diag-item {
+      padding: 4px 6px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.06);
+      border-left: 2.5px solid var(--brand);
+      word-break: break-word;
+    }
+    .diag-item.net { border-left-color: #F59E0B; }
   .hidden { display: none !important; }
 
   @media (max-width: 960px) {
@@ -564,9 +599,10 @@
     <div class="actions">
       <button id="btn-demo">Sample SOP</button>
       <button id="btn-share-link">Share Link</button>
-      <button id="btn-export-md">Markdown</button>
-      <button id="btn-export-png">Export Poster PNG</button>
-      <button id="btn-export-pdf">Export PDF</button>
+      <button id="btn-export-md">Issue MD</button>
+      <button id="btn-export-png">Poster PNG</button>
+      <button id="btn-export-webm">Auto-Zoom WebM</button>
+      <button id="btn-export-pdf">PDF</button>
       <button class="primary" id="btn-export-html">Export HTML</button>
     </div>
   </header>
@@ -668,6 +704,20 @@
         <button id="btn-move-left" class="sm">← Move Up</button>
         <button id="btn-move-right" class="sm">Move Down →</button>
         <button id="btn-del-step" class="sm danger">Delete Step</button>
+      </div>
+
+      <div class="diag-box">
+        <div class="diag-head">
+          <span>Dev Bug-Repro Diagnostics</span>
+          <span id="diag-badge" style="font-size:11px;color:#DF4618;">0 events</span>
+        </div>
+        <div class="diag-list" id="diag-list">
+          <div style="color:#9E9D95;">Record via Chrome/Firefox extension in Dev Mode to capture Console errors &amp; failed API calls automatically.</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button id="btn-add-diag" class="sm" style="flex:1;justify-content:center;background:#2C2C29;color:#F7F6F2;border-color:#52514B;">+ Log Note</button>
+          <button id="btn-clear-diag" class="sm" style="background:#2C2C29;color:#BEBDB4;border-color:#52514B;">Clear</button>
+        </div>
       </div>
 
       <div class="lic-box">

@@ -242,6 +242,45 @@ function makeSampleSvgDataUrl(stepNum, label, cx, cy) {
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
+function createDevBugReproSample() {
+  return {
+    id: "sc_sample_bug_" + Date.now().toString(36),
+    title: "Bug Repro: 500 Checkout Webhook Timeout",
+    tags: ["bug-repro", "dev", "checkout"],
+    startedAt: new Date().toISOString(),
+    diagnostics: {
+      consoleLogs: [
+        { level: "error", message: "TypeError: Cannot read properties of undefined (reading 'checkout_url') @ /assets/checkout.js:142", at: "09:14:21" },
+        { level: "warn", message: "Retry budget exhausted for /api/v1/checkout/confirm (3/3)", at: "09:14:23" },
+      ],
+      failedRequests: [
+        { method: "POST", url: "/api/v1/checkout/confirm?session=[REDACTED]", status: 500, durationMs: 4120, at: "09:14:21" },
+        { method: "GET", url: "/api/v1/billing/status", status: 503, durationMs: 912, at: "09:14:23" },
+      ],
+    },
+    steps: [
+      {
+        index: 1,
+        actionTitle: 'Click "Upgrade to Pro ($9/mo)" on billing card',
+        clickXRatio: 0.64,
+        clickYRatio: 0.56,
+        zoom: 1.85,
+        blurRects: [],
+        screenshot: makeSampleSvgDataUrl(1, "Trigger Pro Checkout", 0.64, 0.56),
+      },
+      {
+        index: 2,
+        actionTitle: 'Submit checkout form -> observe HTTP 500 & console stack',
+        clickXRatio: 0.72,
+        clickYRatio: 0.68,
+        zoom: 1.95,
+        blurRects: [{ x: 0.30, y: 0.28, w: 0.36, h: 0.08 }],
+        screenshot: makeSampleSvgDataUrl(2, "POST /api/v1/checkout/confirm -> 500", 0.72, 0.68),
+      },
+    ],
+  };
+}
+
 function createSampleGuide() {
   return {
     id: "sc_sample_" + Date.now().toString(36),
@@ -309,7 +348,7 @@ async function init() {
   proLicense = data.stepcast_pro_license || null;
 
   if (vault.length === 0) {
-    vault.push(createSampleGuide());
+    vault.push(createSampleGuide(), createDevBugReproSample());
     await persistVault();
   }
 
@@ -521,6 +560,46 @@ function renderStage() {
       renderStage();
     });
   });
+  renderDiagnosticsPanel();
+}
+
+function getGuideDiagnostics(guide) {
+  const logs = [...(guide?.diagnostics?.consoleLogs || [])];
+  const reqs = [...(guide?.diagnostics?.failedRequests || [])];
+  (guide?.steps || []).forEach((s) => {
+    (s.diagnostics?.consoleLogs || []).forEach((l) => {
+      if (!logs.some((x) => x.message === l.message && x.at === l.at)) logs.push(l);
+    });
+    (s.diagnostics?.failedRequests || []).forEach((r) => {
+      if (!reqs.some((x) => x.url === r.url && x.status === r.status && x.at === r.at)) reqs.push(r);
+    });
+  });
+  return { consoleLogs: logs.slice(-12), failedRequests: reqs.slice(-12) };
+}
+
+function renderDiagnosticsPanel() {
+  const list = document.getElementById("diag-list");
+  const badge = document.getElementById("diag-badge");
+  if (!list || !badge || !currentGuide) return;
+  const { consoleLogs, failedRequests } = getGuideDiagnostics(currentGuide);
+  const total = consoleLogs.length + failedRequests.length;
+  badge.textContent = `${total} event${total === 1 ? "" : "s"}`;
+  if (total === 0) {
+    list.innerHTML = `<div style="color:#9E9D95;">No console errors or failed API requests attached yet.</div>`;
+    return;
+  }
+  const rows = [];
+  failedRequests.forEach((r) => {
+    rows.push(
+      `<div class="diag-item net"><strong>HTTP ${escapeHtml(r.status || "ERR")}</strong> ${escapeHtml(r.method)} ${escapeHtml(r.url)} (${escapeHtml(r.durationMs || 0)}ms)</div>`
+    );
+  });
+  consoleLogs.forEach((l) => {
+    rows.push(
+      `<div class="diag-item"><strong>${escapeHtml((l.level || "error").toUpperCase())}</strong> ${escapeHtml(l.message)}</div>`
+    );
+  });
+  list.innerHTML = rows.join("");
 }
 
 function stopPlayback() {
@@ -784,10 +863,156 @@ function buildPrintablePdfHtml(guide, isPro) {
   </body></html>`;
 }
 
+/* ---------- Smooth Auto-Zoom WebM Video Exporter (v0.3.0) ---------- */
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+async function renderAutoZoomWebMBlob(guide, isPro) {
+  if (typeof MediaRecorder === "undefined") {
+    throw new Error("MediaRecorder is not supported in this browser.");
+  }
+  const W = 1280;
+  const H = 800;
+  const HEADER_H = 68;
+  const VIEW_H = H - HEADER_H;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  const steps = guide.steps || [];
+  const loaded = [];
+  for (const s of steps) {
+    loaded.push({ step: s, img: await loadImageEl(s.screenshot) });
+  }
+
+  const mimeCandidates = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+  const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  const stream = canvas.captureStream(30);
+  const recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3200000 }) : new MediaRecorder(stream);
+  const chunks = [];
+  recorder.ondataavailable = (ev) => {
+    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+  };
+  const stopped = new Promise((resolve) => {
+    recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType || "video/webm" }));
+  });
+
+  recorder.start(120);
+
+  const FPS = 30;
+  const STEP_FRAMES = 54; // ~1.8s per step
+  const waitFrame = () => new Promise((r) => setTimeout(r, Math.round(1000 / FPS)));
+
+  for (let idx = 0; idx < loaded.length; idx++) {
+    const { step, img } = loaded[idx];
+    const cx = Math.max(0.05, Math.min(0.95, Number(step.clickXRatio) || 0.5));
+    const cy = Math.max(0.05, Math.min(0.95, Number(step.clickYRatio) || 0.5));
+    const targetZoom = Math.max(1.15, Math.min(2.3, Number(step.zoom) || 1.85));
+
+    for (let f = 0; f < STEP_FRAMES; f++) {
+      const p = f / (STEP_FRAMES - 1);
+      // 0..0.18 full view -> 0.18..0.55 smooth zoom-in -> 0.55..1.0 hold focus
+      let z = 1;
+      if (p > 0.18 && p < 0.55) {
+        z = 1 + (targetZoom - 1) * easeInOutCubic((p - 0.18) / 0.37);
+      } else if (p >= 0.55) {
+        z = targetZoom;
+      }
+
+      ctx.fillStyle = "#1C1C1A";
+      ctx.fillRect(0, 0, W, H);
+
+      // Draw zoomed viewport
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, HEADER_H, W, VIEW_H);
+      ctx.clip();
+
+      const focusPxX = cx * W;
+      const focusPxY = HEADER_H + cy * VIEW_H;
+      ctx.translate(focusPxX, focusPxY);
+      ctx.scale(z, z);
+      ctx.translate(-focusPxX, -focusPxY);
+
+      if (img && img.width && img.height) {
+        const scale = Math.min(W / img.width, VIEW_H / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, (W - dw) / 2, HEADER_H + (VIEW_H - dh) / 2, dw, dh);
+      }
+
+      // Redaction masks
+      for (const r of step.blurRects || []) {
+        ctx.fillStyle = "rgba(20,20,19,0.9)";
+        ctx.fillRect(r.x * W, HEADER_H + r.y * VIEW_H, r.w * W, r.h * VIEW_H);
+        ctx.strokeStyle = "#DF4618";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(r.x * W, HEADER_H + r.y * VIEW_H, r.w * W, r.h * VIEW_H);
+      }
+
+      // Animated pulse reticle at click coordinate
+      const pulse = 20 + Math.sin(p * Math.PI * 4) * 5;
+      ctx.beginPath();
+      ctx.arc(focusPxX, focusPxY, pulse, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(223,70,24,0.24)";
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#DF4618";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(focusPxX, focusPxY, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#DF4618";
+      ctx.fill();
+      ctx.restore();
+
+      // Top Braun caption bar
+      ctx.fillStyle = "#141413";
+      ctx.fillRect(0, 0, W, HEADER_H);
+      ctx.fillStyle = "#DF4618";
+      ctx.fillRect(0, 0, 8, HEADER_H);
+
+      ctx.fillStyle = "#DF4618";
+      ctx.font = "800 15px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillText(`STEP ${String(idx + 1).padStart(2, "0")}/${String(loaded.length).padStart(2, "0")}  ·  ZOOM ${z.toFixed(2)}x`, 26, 26);
+
+      ctx.fillStyle = "#F7F6F2";
+      ctx.font = "700 21px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText((step.actionTitle || `Step ${idx + 1}`).slice(0, 74), 26, 54);
+
+      if (!isPro) {
+        ctx.fillStyle = "rgba(20,20,19,0.82)";
+        ctx.fillRect(W - 310, H - 36, 294, 26);
+        ctx.fillStyle = "#EAE9E3";
+        ctx.font = "700 12.5px ui-monospace, monospace";
+        ctx.fillText("StepCast · stepcast.meloza.app", W - 298, H - 19);
+      }
+
+      await waitFrame();
+    }
+  }
+
+  recorder.stop();
+  stream.getTracks().forEach((t) => t.stop());
+  return stopped;
+}
+
 /* ---------- Standalone Interactive HTML Export ---------- */
 function buildStandaloneViralHtml(guide, isPro) {
   const payload = JSON.stringify(guide).replace(/</g, "\\u003c");
   const safeTitle = escapeHtml(guide.title || "Interactive Workflow Guide");
+  const diag = getGuideDiagnostics(guide);
+  const diagTotal = diag.consoleLogs.length + diag.failedRequests.length;
+  const diagHtml = diagTotal === 0
+    ? ""
+    : `<details style="margin-top:14px;background:#1C1C1A;color:#EAE9E3;border:1px solid #141413;border-radius:3px;padding:10px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;">
+        <summary style="cursor:pointer;font-weight:700;color:#DF4618;">Dev Bug-Repro Diagnostics (${diag.failedRequests.length} failed APIs · ${diag.consoleLogs.length} console events)</summary>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+          ${diag.failedRequests.map((r) => `<div><strong>HTTP ${escapeHtml(r.status)}</strong> ${escapeHtml(r.method)} ${escapeHtml(r.url)} (${escapeHtml(r.durationMs || 0)}ms)</div>`).join("")}
+          ${diag.consoleLogs.map((l) => `<div><strong>${escapeHtml((l.level || "ERROR").toUpperCase())}</strong> ${escapeHtml(l.message)}</div>`).join("")}
+        </div>
+      </details>`;
   const viralFooter = isPro
     ? ""
     : `<div style="margin-top:18px;padding:12px 16px;border-radius:3px;background:#E1E0D8;border:1px solid #141413;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -819,6 +1044,7 @@ function buildStandaloneViralHtml(guide, isPro) {
     <span id="pg" style="font-size:13px;color:#52514B;font-weight:700"></span>
     <button class="btn pri" onclick="go(1)">Next Step →</button>
   </div>
+  ${diagHtml}
   ${viralFooter}
 </div></div>
 <script>
@@ -1307,13 +1533,101 @@ document.getElementById("btn-export-html").addEventListener("click", async () =>
   showToast(`Downloaded ${filename}`);
 });
 
-/* Copy Markdown */
+/* Export Auto-Zoom WebM Video (v0.3.0) */
+document.getElementById("btn-export-webm")?.addEventListener("click", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("Add at least 1 step before exporting WebM video.");
+    return;
+  }
+  const btn = e.currentTarget;
+  const oldLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Rendering WebM...";
+  setStatus("Rendering smooth auto-zoom WebM video locally...");
+  try {
+    const blob = await renderAutoZoomWebMBlob(currentGuide, Boolean(proLicense?.active));
+    const slug =
+      (currentGuide.title || "stepcast-demo")
+        .toLowerCase()
+        .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+        .replace(/^-|-$/g, "") || "stepcast-demo";
+    const filename = `${slug}.webm`;
+
+    if (NativeBridge.isNative()) {
+      const b64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.readAsDataURL(blob);
+      });
+      const res = await NativeBridge.invoke("export.saveBinary", {
+        filename,
+        base64: b64,
+        title: "Export Auto-Zoom StepCast WebM Video",
+      });
+      if (res?.ok && res.path) {
+        setStatus(`Exported Auto-Zoom WebM → ${res.path}`);
+        showToast("Auto-zoom WebM video saved!", "Open File", () => {
+          NativeBridge.invoke("openFile", { path: res.path });
+        });
+      }
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Downloaded ${filename} (${Math.round(blob.size / 1024)} KB)`);
+    }
+  } catch (err) {
+    showToast("WebM export failed: " + (err?.message || String(err)));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+  }
+});
+
+/* Dev Diagnostics Quick Add / Clear */
+document.getElementById("btn-add-diag")?.addEventListener("click", async () => {
+  if (!currentGuide) return;
+  const note = prompt("Enter console error or failed API note (e.g. POST /api/pay -> 500):", "POST /api/v1/checkout -> 500 Internal Server Error");
+  if (!note || !note.trim()) return;
+  if (!currentGuide.diagnostics) currentGuide.diagnostics = { consoleLogs: [], failedRequests: [] };
+  currentGuide.diagnostics.consoleLogs.push({
+    level: "error",
+    message: note.trim(),
+    at: new Date().toISOString().slice(11, 19),
+  });
+  await persistVault();
+  renderDiagnosticsPanel();
+  showToast("Added diagnostic note to bug repro");
+});
+
+document.getElementById("btn-clear-diag")?.addEventListener("click", async () => {
+  if (!currentGuide) return;
+  currentGuide.diagnostics = { consoleLogs: [], failedRequests: [] };
+  (currentGuide.steps || []).forEach((s) => {
+    if (s.diagnostics) {
+      s.diagnostics.consoleLogs = [];
+      s.diagnostics.failedRequests = [];
+    }
+  });
+  await persistVault();
+  renderDiagnosticsPanel();
+  showToast("Cleared diagnostics");
+});
+
+/* Copy Markdown (GitHub Issue / Linear Ready with Dev Diagnostics) */
 document.getElementById("btn-export-md").addEventListener("click", async (e) => {
   if (!currentGuide || !currentGuide.steps.length) {
     showToast("No steps to export yet.");
     return;
   }
   const lines = [`# ${currentGuide.title}`, ""];
+  if ((currentGuide.tags || []).length) {
+    lines.push(`**Tags**: ${currentGuide.tags.map((t) => "`#" + t + "`").join(" ")}`, "");
+  }
+  lines.push("## Reproduction Steps", "");
   currentGuide.steps.forEach((s, idx) => {
     lines.push(`### Step ${idx + 1}: ${s.actionTitle}`);
     lines.push(
@@ -1321,17 +1635,33 @@ document.getElementById("btn-export-md").addEventListener("click", async (e) => 
       ""
     );
   });
+  const diag = getGuideDiagnostics(currentGuide);
+  if (diag.failedRequests.length || diag.consoleLogs.length) {
+    lines.push("## Dev Diagnostics (Auto-Captured)", "");
+    if (diag.failedRequests.length) {
+      lines.push("| Status | Method | Endpoint | Duration |", "| :---: | :---: | :--- | :---: |");
+      diag.failedRequests.forEach((r) => {
+        lines.push(`| **${r.status || "ERR"}** | \`${r.method}\` | \`${r.url}\` | ${r.durationMs || 0}ms |`);
+      });
+      lines.push("");
+    }
+    if (diag.consoleLogs.length) {
+      lines.push("```text");
+      diag.consoleLogs.forEach((l) => lines.push(`[${l.at || "--:--:--"}] ${(l.level || "ERROR").toUpperCase()}: ${l.message}`));
+      lines.push("```", "");
+    }
+  }
   if (!proLicense?.active) {
     lines.push(
       "---",
-      "*Captured with [StepCast](https://stepcast.meloza.app) — 1-Click Interactive SOP & Bug-Repro Recorder.*"
+      "*Captured with [StepCast](https://stepcast.meloza.app) — 1-Click Auto-Zoom SOP & Bug-Repro Recorder.*"
     );
   }
   const ok = await copyTextReliable(lines.join("\n"));
   if (ok) {
-    e.target.textContent = "✓ Markdown Copied";
-    setTimeout(() => (e.target.textContent = "Copy Markdown"), 1500);
-    showToast("Markdown copied to clipboard");
+    e.target.textContent = "✓ Issue MD Copied";
+    setTimeout(() => (e.target.textContent = "Issue MD"), 1500);
+    showToast("GitHub Issue Markdown copied to clipboard");
   } else {
     showToast("Clipboard write failed");
   }
