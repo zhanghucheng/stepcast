@@ -3,7 +3,7 @@
  */
 
 const PRO_COMMITMENT_SHA256 = "c91a885d39aee5d3a16a055cf792c47639141b0ae328f0a5bec628142d23f0b0";
-const LICENSE_API_BASE = "https://license.stepcast.meloza.app";
+const LICENSE_API_BASE = "https://license.meloza.app";
 const REVALIDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 

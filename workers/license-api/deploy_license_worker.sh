@@ -10,13 +10,14 @@ if [ ! -f "$CREEM_KEY_FILE" ]; then
 fi
 
 cd "$DIR"
-echo "1. Uploading encrypted CREEM_API_KEY secret to Cloudflare Worker..."
-cat "$CREEM_KEY_FILE" | npx --yes wrangler secret put CREEM_API_KEY
-
-echo "2. Deploying stepcast-license-api to https://license.stepcast.meloza.app ..."
+echo "1. Deploying stepcast-license-api to https://license.meloza.app ..."
 npx --yes wrangler deploy
 
-echo "3. Verifying live health endpoint..."
-curl -fsSL "https://license.stepcast.meloza.app/health"
+echo "2. Uploading encrypted CREEM_API_KEY secret to Cloudflare Worker..."
+cat "$CREEM_KEY_FILE" | npx --yes wrangler secret put CREEM_API_KEY
+
+echo "3. Waiting 5s for custom domain TLS and verifying live health endpoint..."
+sleep 5
+curl -fsSL "https://license.meloza.app/health"
 echo ""
 echo "Done! Creem native per-customer license verification is live."

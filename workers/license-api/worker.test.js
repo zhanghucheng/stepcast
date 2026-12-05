@@ -24,7 +24,7 @@ describe("StepCast License Worker", () => {
   });
 
   test("health endpoint returns 200 with CORS headers", async () => {
-    const req = new Request("https://license.stepcast.meloza.app/health", {
+    const req = new Request("https://license.meloza.app/health", {
       headers: { Origin: "https://stepcast.meloza.app" },
     });
     const res = await worker.fetch(req, { CREEM_API_KEY: "dummy" });
@@ -35,7 +35,7 @@ describe("StepCast License Worker", () => {
   });
 
   test("rejects short invalid keys before hitting Creem upstream", async () => {
-    const req = new Request("https://license.stepcast.meloza.app/api/v1/license/activate", {
+    const req = new Request("https://license.meloza.app/api/v1/license/activate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key: "bad", instanceName: "MacBook" }),
