@@ -3,6 +3,9 @@
  */
 
 const PRO_COMMITMENT_SHA256 = "c91a885d39aee5d3a16a055cf792c47639141b0ae328f0a5bec628142d23f0b0";
+const LICENSE_API_BASE = "https://license.stepcast.meloza.app";
+const REVALIDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /* ---------- Native Bridge Detection ---------- */
 const NativeBridge = (() => {
@@ -321,11 +324,89 @@ function createSampleGuide() {
 
 async function verifyProLicenseKey(rawKey) {
   const trimmed = (rawKey || "").trim();
+  if (!trimmed || trimmed.length < 8) {
+    return { valid: false, error: "Please enter a valid license key from your Creem receipt email." };
+  }
+
+  // Track B: Legacy offline SC1 key compatibility
   const m = /^SC1-(MONTHLY|ANNUAL)-([A-Za-z0-9_-]{16,})$/.exec(trimmed);
-  if (!m) return { valid: false };
-  const digest = await sha256Hex("stepcast-v1:" + m[2]);
-  if (digest !== PRO_COMMITMENT_SHA256) return { valid: false };
-  return { valid: true, plan: m[1], activatedAt: new Date().toISOString() };
+  if (m) {
+    const digest = await sha256Hex("stepcast-v1:" + m[2]);
+    if (digest !== PRO_COMMITMENT_SHA256) {
+      return { valid: false, error: "Invalid SC1 activation key." };
+    }
+    return { valid: true, mode: "offline", plan: m[1], activatedAt: new Date().toISOString() };
+  }
+
+  // Track A: Creem native per-customer license key via zero-cost Cloudflare Worker
+  const instanceName = NativeBridge.isNative()
+    ? `StepCast ${NativeBridge.platform()}`
+    : typeof chrome !== "undefined" && chrome.storage?.local
+      ? "StepCast Browser Extension"
+      : "StepCast Web Studio";
+
+  try {
+    const res = await fetch(`${LICENSE_API_BASE}/api/v1/license/activate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: trimmed, instanceName }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.valid) {
+      const now = new Date().toISOString();
+      return {
+        valid: true,
+        mode: "creem",
+        key: trimmed,
+        instanceId: data.instanceId || "",
+        plan: data.plan || "PRO",
+        expiresAt: data.expiresAt || null,
+        activatedAt: now,
+        lastValidatedAt: now,
+      };
+    }
+    return { valid: false, error: data.error || "Invalid or inactive Creem license key." };
+  } catch (_) {
+    return {
+      valid: false,
+      error: "Unable to reach license server. Check your internet connection and retry.",
+    };
+  }
+}
+
+async function revalidateCreemLicenseIfDue() {
+  if (!proLicense?.active || proLicense.mode !== "creem" || !proLicense.key || !proLicense.instanceId) {
+    return;
+  }
+  const lastCheck = Date.parse(proLicense.lastValidatedAt || proLicense.activatedAt || 0) || 0;
+  const elapsed = Date.now() - lastCheck;
+  if (elapsed < REVALIDATE_INTERVAL_MS) return;
+
+  try {
+    const res = await fetch(`${LICENSE_API_BASE}/api/v1/license/validate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: proLicense.key, instanceId: proLicense.instanceId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.valid) {
+      proLicense.lastValidatedAt = new Date().toISOString();
+      proLicense.plan = data.plan || proLicense.plan;
+      proLicense.expiresAt = data.expiresAt || proLicense.expiresAt;
+      await StorageAdapter.save({ stepcast_pro_license: proLicense });
+      updateLicenseUi();
+    } else if (data.revoked) {
+      proLicense.active = false;
+      await StorageAdapter.save({ stepcast_pro_license: proLicense });
+      updateLicenseUi();
+      showToast("Your StepCast Pro subscription is no longer active. Renew to restore watermark-free exports.");
+    }
+  } catch (_) {
+    // Offline grace window: keep Pro active up to 7 days when user is offline
+    if (elapsed > OFFLINE_GRACE_MS) {
+      showToast("Reconnect to the internet to refresh your StepCast Pro license.");
+    }
+  }
 }
 
 /* ---------- State ---------- */
@@ -368,6 +449,7 @@ async function init() {
   }
 
   updateLicenseUi();
+  revalidateCreemLicenseIfDue();
   renderSidebar();
   renderStage();
 }
@@ -1695,22 +1777,42 @@ document.getElementById("btn-share-link").addEventListener("click", async (e) =>
   }
 });
 
-/* Pro License Activation */
-document.getElementById("btn-activate").addEventListener("click", async () => {
+/* Pro License Activation (Creem Per-Customer License + Legacy SC1 Compatibility) */
+document.getElementById("btn-activate").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
   const val = document.getElementById("inp-lic").value;
   const msg = document.getElementById("lic-msg");
-  const check = await verifyProLicenseKey(val);
-  if (!check.valid) {
-    msg.style.color = "#B91C1C";
-    msg.textContent = "Invalid activation key. Subscribe on Creem to receive your SC1-... key.";
-    return;
+  const oldTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Verifying...";
+  msg.style.color = "var(--muted)";
+  msg.textContent = "Checking license key...";
+  try {
+    const check = await verifyProLicenseKey(val);
+    if (!check.valid) {
+      msg.style.color = "#B91C1C";
+      msg.textContent = check.error || "Invalid activation key. Subscribe on Creem to receive your license key.";
+      return;
+    }
+    proLicense = {
+      active: true,
+      mode: check.mode || "offline",
+      key: check.key || undefined,
+      instanceId: check.instanceId || undefined,
+      plan: check.plan,
+      expiresAt: check.expiresAt || null,
+      activatedAt: check.activatedAt,
+      lastValidatedAt: check.lastValidatedAt || check.activatedAt,
+    };
+    await StorageAdapter.save({ stepcast_pro_license: proLicense });
+    updateLicenseUi();
+    msg.style.color = "#1E7A45";
+    msg.textContent = `StepCast Pro (${check.plan}) unlocked. Watermarks removed.`;
+    showToast(`StepCast Pro (${check.plan}) activated!`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldTxt;
   }
-  proLicense = { active: true, plan: check.plan, activatedAt: check.activatedAt };
-  await StorageAdapter.save({ stepcast_pro_license: proLicense });
-  updateLicenseUi();
-  msg.style.color = "#1E7A45";
-  msg.textContent = `StepCast Pro (${check.plan}) unlocked. Watermarks removed.`;
-  showToast(`StepCast Pro (${check.plan}) activated!`);
 });
 
 document.getElementById("lnk-subscribe")?.addEventListener("click", (e) => {

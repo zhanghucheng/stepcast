@@ -5,111 +5,400 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <title>Activate StepCast Pro Subscription</title>
+  <title>Activate StepCast Pro License — StepCast</title>
   <style>
-:root {
-  --bg: #070b14; --card: #101726; --card2: #162033; --border: #243451;
-  --text: #f1f5f9; --muted: #94a3b8; --brand: #38bdf8; --accent: #34d399;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-a { color: var(--brand); text-decoration: none; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 72px; }
-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; margin-bottom: 34px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 14px; }
-.logo { font-weight: 800; font-size: 1.3rem; color: var(--text); letter-spacing: -0.02em; }
-.logo span { color: var(--brand); }
-nav { display: flex; gap: 18px; font-size: 0.92rem; align-items: center; flex-wrap: wrap; }
-nav a { color: var(--muted); }
-nav a:hover { color: var(--text); }
-.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: rgba(56,189,248,0.13); color: var(--brand); border: 1px solid rgba(56,189,248,0.35); margin-bottom: 14px; }
-.hero { text-align: center; max-width: 840px; margin: 0 auto 32px; }
-h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 14px; }
-.sub { color: var(--muted); font-size: 1.08rem; max-width: 700px; margin: 0 auto 24px; }
-.dl-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 11px; font-weight: 700; font-size: 0.96rem; border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer; }
-.btn.pri { background: var(--accent); color: #042419; border: none; }
-.btn.sec { border-color: rgba(56,189,248,0.45); color: var(--brand); }
-.demo-shell {
-  background: linear-gradient(155deg, #121d33, #0c1322); border: 1px solid var(--border);
-  border-radius: 18px; padding: 22px; max-width: 900px; margin: 0 auto 56px;
-  box-shadow: 0 28px 70px rgba(0,0,0,0.55);
-}
-.demo-vp { width: 100%; aspect-ratio: 16/9.5; background: #060912; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; position: relative; margin: 14px 0; }
-.demo-zl { width: 100%; height: 100%; position: relative; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.pulse { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--brand); background: rgba(56,189,248,0.25); transform: translate(-50%, -50%); box-shadow: 0 0 0 10px rgba(56,189,248,0.14); }
-.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 52px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
-.card.featured { border: 2px solid var(--accent); background: linear-gradient(160deg, #11243b, #0e2424); }
-.card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-.card p, .card li { color: var(--muted); font-size: 0.93rem; }
-.card ul { padding-left: 18px; margin: 12px 0 18px; display: flex; flex-direction: column; gap: 6px; }
-.price-big { font-size: 2.1rem; font-weight: 800; margin: 8px 0; }
-footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 0.85rem; }
-</style>
+    :root {
+      --bg: #EAE9E3;
+      --panel: #F7F6F2;
+      --panel2: #E1E0D8;
+      --border: #BEBDB4;
+      --ink: #141413;
+      --muted: #52514B;
+      --brand: #DF4618;
+      --ok: #1E7A45;
+      --err: #B91C1C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--ink);
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: inline-block;
+    }
+    nav {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 3px;
+      border: 1px solid var(--ink);
+      background: var(--panel);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--panel2); }
+    .btn.pri {
+      background: var(--ink);
+      color: var(--panel);
+      box-shadow: inset 4px 0 0 var(--brand);
+    }
+    .btn.pri:hover { background: #262623; }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      margin: 36px auto;
+      padding: 0 18px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      padding: 26px;
+      box-shadow: inset 5px 0 0 var(--brand);
+    }
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 26px;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .desc {
+      color: var(--muted);
+      font-size: 14.5px;
+      margin-bottom: 18px;
+    }
+    .key-box {
+      display: none;
+      margin: 16px 0;
+      padding: 15px 16px;
+      border-radius: 3px;
+      background: #141413;
+      color: #F7F6F2;
+      border: 1px solid var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .manual-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .manual-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border-radius: 3px;
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .status-msg.ok { color: var(--ok); }
+    .status-msg.err { color: var(--err); }
+    .steps {
+      margin-top: 22px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .steps ol { padding-left: 20px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+    .steps strong { color: var(--ink); }
+    footer {
+      padding: 18px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+  </style>
 </head>
 <body>
-  <div class="wrap">
-    
-    <header>
-      <a class="logo" href="./index.html">⚡ Step<span>Cast</span></a>
-      <nav>
-        <a href="./index.html#demo">Live Interactive Demo</a>
-        <a href="./web-studio.html">Web Studio</a>
-        <a href="./scribehow-alternative.html">vs Scribe</a>
-        <a href="./jam-dev-alternative.html">vs Jam.dev</a>
-        <a href="./index.html#pricing">Pricing ($9/mo)</a>
-        <a class="btn pri" style="padding:8px 14px;font-size:0.85rem;" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.1.0/StepCast-macOS-v0.1.0.dmg">Download App</a>
-      </nav>
-    </header>
-    
-    <div class="card featured" style="max-width:680px;margin:0 auto;">
-      <span class="pill">StepCast Pro License Activation</span>
-      <h1 style="font-size:1.75rem;margin-bottom:10px;">Your StepCast Pro Key</h1>
-      <p id="act-desc">Verifying your subscription redirect...</p>
-      <div id="key-box" style="display:none;margin:18px 0;padding:16px;border-radius:10px;background:#070b14;border:1px solid var(--accent);font-family:monospace;font-size:1.05rem;word-break:break-all;color:var(--accent);"></div>
-      <button id="btn-copy-key" class="btn pri" style="display:none;">Copy Activation Key</button>
-      <p style="margin-top:16px;font-size:0.86rem;">Paste this key into <strong>StepCast Desktop Studio</strong> or the <strong>StepCast Browser Extension</strong> (right panel → <em>Activate Key</em>) to unlock watermark-free exports across all your devices.</p>
-    </div>
-    
-    <footer>
-      <div>© 2026 StepCast (stepcast.meloza.app) · Native Desktop &amp; Browser SOP Client</div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        <a href="./scribehow-alternative.html">Scribe Alternative</a>
-        <a href="./jam-dev-alternative.html">Jam.dev Alternative</a>
-        <a href="./terms.html">Terms</a>
-        <a href="./privacy.html">Privacy</a>
-        <a href="./refund.html">Refund Policy</a>
+  <header>
+    <a class="logo" href="./index.html"><span class="logo-dot"></span>StepCast</a>
+    <nav>
+      <a href="./index.html">Home</a>
+      <a href="./web-studio.html">Web Studio</a>
+      <a href="./index.html#bay-pricing">Pricing</a>
+      <a class="btn pri" style="padding:7px 12px;font-size:12.5px;" href="https://github.com/zhanghucheng/stepcast/releases/tag/v0.3.0">Download v0.3.0</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="panel">
+      <div class="kicker">StepCast Pro License Activation</div>
+      <h1>Activate Your Pro Subscription</h1>
+      <p class="desc" id="act-desc">Verifying checkout status...</p>
+
+      <div id="key-box" class="key-box"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="btn-copy-key" class="btn pri" style="display:none;">Copy License Key</button>
+        <a id="btn-open-studio" class="btn" href="./web-studio.html" style="display:none;">Open Web Studio (Pro Unlocked) →</a>
       </div>
-    </footer>
-    
-  </div>
+
+      <div class="manual-box">
+        <div style="font-weight:700;font-size:14px;">Already have your Creem License Key?</div>
+        <p style="font-size:13px;color:var(--muted);margin-top:3px;">
+          Paste the unique key from your Creem receipt email (or your <code>SC1-...</code> key) below to activate Web Studio right away.
+        </p>
+        <div class="manual-row">
+          <input type="text" id="inp-manual-key" placeholder="Enter Creem License Key or SC1-..." />
+          <button id="btn-manual-verify" class="btn pri">Verify &amp; Activate</button>
+        </div>
+        <div id="manual-status" class="status-msg"></div>
+      </div>
+
+      <div class="steps">
+        <strong>How to activate on all your devices:</strong>
+        <ol>
+          <li>Check your Creem receipt email (or the key box above) for your unique StepCast Pro license key.</li>
+          <li>Open <strong>StepCast Desktop Studio</strong> (macOS / Windows), <strong>Browser Extension</strong>, or <strong>Web Studio</strong>.</li>
+          <li>Paste your key into the right sidebar → <strong>Activate Key</strong> to remove all watermarks across up to 5 devices.</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div>© 2026 StepCast (stepcast.meloza.app) · Local-First SOP &amp; Bug-Repro Client</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <a href="./terms.html">Terms</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="./refund.html">Refund Policy</a>
+    </div>
+  </footer>
+
   <script>
     (async () => {
-      const EXPECTED = "c91a885d39aee5d3a16a055cf792c47639141b0ae328f0a5bec628142d23f0b0";
-      const params = new URLSearchParams(location.search);
-      const t = params.get('t') || '';
-      const plan = (params.get('plan') || 'monthly').toUpperCase() === 'ANNUAL' ? 'ANNUAL' : 'MONTHLY';
-      window.history.replaceState(null, '', window.location.pathname);
+      const LICENSE_API_BASE = "https://license.stepcast.meloza.app";
+      const LEGACY_COMMITMENT = "c91a885d39aee5d3a16a055cf792c47639141b0ae328f0a5bec628142d23f0b0";
 
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('stepcast-v1:' + t));
-      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-      const desc = document.getElementById('act-desc');
-      if (hex !== EXPECTED) {
-        desc.textContent = 'To receive an activation key, complete your subscription checkout on our Pricing section first.';
-        return;
+      const desc = document.getElementById("act-desc");
+      const keyBox = document.getElementById("key-box");
+      const copyBtn = document.getElementById("btn-copy-key");
+      const openStudioBtn = document.getElementById("btn-open-studio");
+
+      async function sha256Hex(str) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
       }
-      const fullKey = `SC1-${plan}-${t}`;
-      localStorage.setItem('stepcast_pro_license', JSON.stringify({ active: true, plan, activatedAt: new Date().toISOString() }));
-      desc.textContent = `Subscription verified (${plan}). Copy your multi-device activation key below:`;
-      const kb = document.getElementById('key-box');
-      const btn = document.getElementById('btn-copy-key');
-      kb.style.display = 'block';
-      kb.textContent = fullKey;
-      btn.style.display = 'inline-flex';
-      btn.onclick = async () => {
-        await navigator.clipboard.writeText(fullKey);
-        btn.textContent = '✓ Copied to Clipboard!';
-      };
+
+      function showIssuedKey(key, planLabel) {
+        keyBox.style.display = "block";
+        keyBox.textContent = key;
+        copyBtn.style.display = "inline-flex";
+        openStudioBtn.style.display = "inline-flex";
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(key);
+            copyBtn.textContent = "✓ Copied to Clipboard";
+            setTimeout(() => (copyBtn.textContent = "Copy License Key"), 1800);
+          } catch (_) {}
+        };
+        desc.textContent = `Subscription verified (${planLabel}). Copy your activation key below or launch Web Studio directly:`;
+      }
+
+      const params = new URLSearchParams(location.search);
+      const checkoutId = params.get("checkout_id") || "";
+      const signature = params.get("signature") || "";
+      const legacyToken = params.get("t") || "";
+      const planParam = (params.get("plan") || "monthly").toUpperCase() === "ANNUAL" ? "ANNUAL" : "MONTHLY";
+
+      // Clean sensitive redirect params from address bar immediately
+      if (location.search) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+
+      // Track A: Creem native checkout redirect with cryptographic signature
+      if (checkoutId && signature) {
+        try {
+          const r = await fetch(`${LICENSE_API_BASE}/api/v1/checkout/verify?${params.toString()}`);
+          const data = await r.json();
+          if (r.ok && data.valid) {
+            if (data.licenseKey) {
+              localStorage.setItem(
+                "stepcast_pro_license",
+                JSON.stringify({
+                  active: true,
+                  mode: "creem",
+                  key: data.licenseKey,
+                  plan: data.plan || planParam,
+                  activatedAt: new Date().toISOString(),
+                  lastValidatedAt: new Date().toISOString(),
+                })
+              );
+              showIssuedKey(data.licenseKey, data.plan || planParam);
+              return;
+            }
+            desc.textContent =
+              "Payment verified! Creem has sent your unique per-customer license key to your checkout email. Paste it below (or in the Desktop App / Extension) to activate.";
+            return;
+          }
+        } catch (_) {
+          // Fall through to legacy token or email instruction if worker isn't bound yet
+        }
+      }
+
+      // Track B: Legacy deterministic token redirect (zero-downtime backward compatibility)
+      if (legacyToken) {
+        const hex = await sha256Hex("stepcast-v1:" + legacyToken);
+        if (hex === LEGACY_COMMITMENT) {
+          const fullKey = `SC1-${planParam}-${legacyToken}`;
+          localStorage.setItem(
+            "stepcast_pro_license",
+            JSON.stringify({
+              active: true,
+              mode: "offline",
+              plan: planParam,
+              activatedAt: new Date().toISOString(),
+            })
+          );
+          showIssuedKey(fullKey, planParam);
+          return;
+        }
+      }
+
+      desc.textContent =
+        "Complete your subscription checkout on the Pricing page to receive your unique license key by email, or paste an existing key below to activate Web Studio.";
+
+      // Manual activation box (supports both Creem native per-customer keys and legacy SC1 keys)
+      document.getElementById("btn-manual-verify").addEventListener("click", async () => {
+        const raw = (document.getElementById("inp-manual-key").value || "").trim();
+        const st = document.getElementById("manual-status");
+        st.className = "status-msg";
+        if (!raw) {
+          st.classList.add("err");
+          st.textContent = "Please paste a license key first.";
+          return;
+        }
+        // Check legacy SC1 format first
+        const m = /^SC1-(MONTHLY|ANNUAL)-([A-Za-z0-9_-]{16,})$/.exec(raw);
+        if (m) {
+          const digest = await sha256Hex("stepcast-v1:" + m[2]);
+          if (digest === LEGACY_COMMITMENT) {
+            localStorage.setItem(
+              "stepcast_pro_license",
+              JSON.stringify({ active: true, mode: "offline", plan: m[1], activatedAt: new Date().toISOString() })
+            );
+            st.classList.add("ok");
+            st.textContent = `StepCast Pro (${m[1]}) activated for Web Studio!`;
+            openStudioBtn.style.display = "inline-flex";
+            return;
+          }
+          st.classList.add("err");
+          st.textContent = "Invalid SC1 activation key.";
+          return;
+        }
+
+        // Otherwise verify Creem per-customer key via license worker
+        st.textContent = "Verifying with Creem license server...";
+        try {
+          const res = await fetch(`${LICENSE_API_BASE}/api/v1/license/activate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key: raw, instanceName: "StepCast Web Studio" }),
+          });
+          const data = await res.json();
+          if (res.ok && data.valid) {
+            localStorage.setItem(
+              "stepcast_pro_license",
+              JSON.stringify({
+                active: true,
+                mode: "creem",
+                key: raw,
+                instanceId: data.instanceId || "",
+                plan: data.plan || "PRO",
+                expiresAt: data.expiresAt || null,
+                activatedAt: new Date().toISOString(),
+                lastValidatedAt: new Date().toISOString(),
+              })
+            );
+            st.classList.add("ok");
+            st.textContent = `StepCast Pro (${data.plan || "PRO"}) activated!`;
+            openStudioBtn.style.display = "inline-flex";
+          } else {
+            st.classList.add("err");
+            st.textContent = data.error || "Invalid or inactive license key.";
+          }
+        } catch (_) {
+          st.classList.add("err");
+          st.textContent = "License server unreachable. Please retry in a moment or check your internet connection.";
+        }
+      });
     })();
   </script>
   <script data-meloza-analytics="stepcast">(function(){try{if(location.protocol!=='https:'||navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|curl|wget|python/i.test(navigator.userAgent||''))return;var s='stepcast',d=new Date(Date.now()+288e5).toISOString().slice(0,10).replace(/-/g,'_'),b='https://abacus.jasoncameron.dev/hit/meloza_analytics_9f4c2e8a/';fetch(b+'pv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});fetch(b+'tot_'+s,{mode:'cors',keepalive:true}).catch(function(){});var k='_mz_uv_'+s+'_'+d;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');fetch(b+'uv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});}}catch(e){}})();</script>

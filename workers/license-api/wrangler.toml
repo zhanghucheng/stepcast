@@ -1,0 +1,7 @@
+name = "stepcast-license-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+routes = [
+  { pattern = "license.stepcast.meloza.app", custom_domain = true }
+]
