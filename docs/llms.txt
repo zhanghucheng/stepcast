@@ -1,14 +1,15 @@
 # StepCast (https://stepcast.meloza.app)
 
-> StepCast v0.2.0 is a local-first auto-zoom interactive SOP, bug-repro, and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe), Chrome/Edge/Brave, and Firefox.
+> StepCast v0.3.0 is a local-first auto-zoom interactive SOP, Dev Bug Repro, Auto-Zoom Video (.webm), and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe & Portable .zip), Chrome/Edge/Brave, and Firefox.
 
 ## Downloads & Live Web Studio
 - **Homepage**: https://stepcast.meloza.app/
 - **Zero-Install Web Studio**: https://stepcast.meloza.app/web-studio.html
-- **macOS Universal App (.dmg)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-macOS-v0.2.0.dmg
-- **Windows Setup (.exe)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Windows-Setup-v0.2.0.exe
-- **Chromium Extension (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Browser-Extension-v0.2.0.zip
-- **Firefox Extension (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Firefox-Extension-v0.2.0.zip
+- **macOS Universal App (.dmg)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-macOS-v0.3.0.dmg
+- **Windows Setup (.exe)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Setup-v0.3.0.exe
+- **Windows Portable (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Portable-v0.3.0.zip
+- **Chromium Extension (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Browser-Extension-v0.3.0.zip
+- **Firefox Extension (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Firefox-Extension-v0.3.0.zip
 
 ## Pro Subscription Plans (Creem Merchant of Record)
 - **StepCast Pro Monthly ($9/mo)**: https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj
@@ -21,9 +22,11 @@
 - [Screen Studio Alternative for Interactive Auto-Zoom Guides (Mac + Windows) — StepCast](https://stepcast.meloza.app/screen-studio-alternative.html): Looking for a cross-platform Screen Studio alternative for tutorials, docs, and onboarding? StepCast turns 15s of clicking into 1.85x auto-zoomed interactive guides, Poster PNGs & PDFs on Mac, Windows, Chrome & Firefox.
 - [Silent Loom Alternative for Instant Step-by-Step SOPs (No Voiceover Needed) — StepCast](https://stepcast.meloza.app/loom-alternative-sop-guide.html): Replace rambling Loom screen recordings with 15-second silent click-throughs. StepCast auto-generates skimmable, 1.85x zoomed interactive SOPs, Poster PNGs & PDFs.
 - [Local-First Guidde & iorad Alternative ($0 Free / $9 Pro) — StepCast](https://stepcast.meloza.app/guidde-iorad-alternative.html): Compare Guidde & iorad vs StepCast: build interactive zoomed onboarding guides, printable PDF manuals, and 2.0x Loupe Poster PNGs locally on Mac, Windows, Chrome & Firefox.
+- [Local-First Supademo & Arcade Interactive Demo Alternative (2026) — StepCast v0.3.0](https://stepcast.meloza.app/supademo-arcade-alternative.html): Compare Supademo & Arcade vs StepCast v0.3.0: build clickable 1.85x auto-zoom demos, export local Auto-Zoom WebM videos & 1280px Poster PNGs with zero cloud lock-in — $0 Free or $9/mo flat.
+- [Local-First Bird Eats Bug & Marker.io Alternative for Dev Bug Repros — StepCast v0.3.0](https://stepcast.meloza.app/birdeatsbug-marker-io-alternative.html): Replace $39–$99/mo cloud bug reporters with StepCast v0.3.0 Dev Bug Repro Mode: capture click steps, 2.0x Optical Loupe posters, and redacted local HTML repros with 0 KB uploaded.
 
 ## Sister Meloza Tools
-- [PatentGrow](https://patentgrow.meloza.app): Local-First R&D Invention Disclosure, Prior-Art Search & 7-Chapter DOCX Workbench ($0 Free / $19 Pro).
+- [PatentGrow](https://patentgrow.meloza.app): Local-First Air-Gapped AI Patent Drafting & Draw.io SVG Drawing Copilot (Ollama / macOS & Windows).
 - [MarginKit](https://marginkit.meloza.app): SaaS Payment Fee & LLM API Profit Margin Calculators.
 - [MCPKit](https://mcpkit.meloza.app): Visual MCP Server Config & AI Coding Rules Builder.
 - [LocalLedger](https://ledger.meloza.app): Zero-Upload Offline Bank Statement PDF to CSV, Excel & QBO ($24 once).

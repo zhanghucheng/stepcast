@@ -11,10 +11,11 @@ ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
 SITE_URL = "https://stepcast.meloza.app"
 
-MAC_DMG = "https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-macOS-v0.2.0.dmg"
-WIN_EXE = "https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Windows-Setup-v0.2.0.exe"
-CHROME_ZIP = "https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Browser-Extension-v0.2.0.zip"
-FIREFOX_ZIP = "https://github.com/zhanghucheng/stepcast/releases/download/v0.2.0/StepCast-Firefox-Extension-v0.2.0.zip"
+MAC_DMG = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-macOS-v0.3.0.dmg"
+WIN_EXE = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Setup-v0.3.0.exe"
+WIN_PORTABLE = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Portable-v0.3.0.zip"
+CHROME_ZIP = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Browser-Extension-v0.3.0.zip"
+FIREFOX_ZIP = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Firefox-Extension-v0.3.0.zip"
 CREEM_MONTHLY = "https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj"
 CREEM_ANNUAL = "https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G"
 
@@ -148,8 +149,34 @@ PAGES = [
         "desc": "Compare Guidde & iorad vs StepCast: build interactive zoomed onboarding guides, printable PDF manuals, and 2.0x Loupe Poster PNGs locally on Mac, Windows, Chrome & Firefox.",
         "pain": "Tools like iorad and Guidde lock downloadable PDFs, HTML embeds, and privacy controls behind expensive per-creator or enterprise tiers. StepCast gives indie SaaS founders, agencies, and ops teams full local ownership for $0 Free or $9/mo flat.",
         "faqs": [
-            ("Can I embed or self-host StepCast walkthroughs in my own docs?", "Yes. Every StepCast guide exports to a zero-dependency standalone `.html` player, Markdown, vector PDF, or 1280px Poster PNG that you can host anywhere forever."),
+            ("Can I embed or self-host StepCast walkthroughs in my own docs?", "Yes. Every StepCast guide exports to a zero-dependency standalone `.html` player, Auto-Zoom Video (.webm), Markdown, vector PDF, or 1280px Poster PNG that you can host anywhere forever."),
             ("How does StepCast Pro licensing work across devices?", "Subscribe via Creem ($9/mo or $69/yr — save 36%) and activate your `SC1-...` key offline inside macOS App, Windows App, Browser Extension, and Web Studio simultaneously."),
+        ],
+    },
+    {
+        "slug": "supademo-arcade-alternative",
+        "comp": "Supademo / Arcade",
+        "comp_price": "$36–$60 / creator / month (cloud embed & watermark removal paywalled)",
+        "title": "Local-First Supademo & Arcade Interactive Demo Alternative (2026) — StepCast v0.3.0",
+        "h1": "Interactive Product Demos & Auto-Zoom Videos Without $48/Month Per-Seat SaaS Fees.",
+        "desc": "Compare Supademo & Arcade vs StepCast v0.3.0: build clickable 1.85x auto-zoom demos, export local Auto-Zoom WebM videos & 1280px Poster PNGs with zero cloud lock-in — $0 Free or $9/mo flat.",
+        "pain": "Supademo and Arcade charge $32–$60/seat/month and host your product walkthroughs on proprietary cloud URLs that break if you cancel. StepCast v0.3.0 exports self-hosted single-file HTML demos and auto-zoom videos you own forever.",
+        "faqs": [
+            ("Can I embed StepCast demos on my own landing page without monthly hosting lock-in?", "Yes. StepCast exports a self-contained `.html` interactive demo and an Auto-Zoom `.webm` video file you can host directly on GitHub Pages, Vercel, Cloudflare, or your docs site — even if you cancel Pro."),
+            ("Does StepCast v0.3.0 support both Mac and Windows?", "Yes — v0.3.0 ships native macOS (.dmg), Windows Setup (.exe), Windows Portable (.zip), Chrome/Edge, and Firefox extensions plus a zero-install Web Studio."),
+        ],
+    },
+    {
+        "slug": "birdeatsbug-marker-io-alternative",
+        "comp": "Bird Eats Bug / Marker.io",
+        "comp_price": "$39–$99 / month cloud bug-reporting subscriptions",
+        "title": "Local-First Bird Eats Bug & Marker.io Alternative for Dev Bug Repros — StepCast v0.3.0",
+        "h1": "Ship Click-by-Click Visual Bug Repros Straight to GitHub, Linear & Jira — Locally.",
+        "desc": "Replace $39–$99/mo cloud bug reporters with StepCast v0.3.0 Dev Bug Repro Mode: capture click steps, 2.0x Optical Loupe posters, and redacted local HTML repros with 0 KB uploaded.",
+        "pain": "QA engineers and developers hate uploading staging tokens, internal URLs, and customer PII to third-party cloud bug trackers just to share a 5-click repro. StepCast v0.3.0 redacts PII on-device and exports portable repro bundles ready to drop into any issue tracker.",
+        "faqs": [
+            ("What makes StepCast v0.3.0 great for engineering bug repros?", "Dev Bug Repro Mode captures exact numbered click targets with 2.0x Optical Loupe insets, supports one-click on-device PII blur before export, and outputs Markdown + Poster PNG + Auto-Zoom Video + standalone HTML you can attach directly to GitHub Issues or Linear."),
+            ("Does StepCast require my teammates to sign up to view a bug report?", "Never. Recipients open the standalone HTML, PNG Poster, PDF, or Auto-Zoom video directly with zero login."),
         ],
     },
 ]
@@ -161,7 +188,7 @@ def render_page(p: dict) -> str:
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "StepCast",
-        "softwareVersion": "0.2.0",
+        "softwareVersion": "0.3.0",
         "operatingSystem": "macOS 13+, Windows 10/11, Chrome, Edge, Brave, Firefox",
         "applicationCategory": "DeveloperApplication",
         "url": canonical,
@@ -201,44 +228,45 @@ def render_page(p: dict) -> str:
 <body>
   <div class="wrap">
     <header>
-      <a class="logo" href="./index.html"><span class="dot"></span>StepCast <span style="font-weight:500;font-size:0.82rem;color:var(--muted);">v0.2.0</span></a>
+      <a class="logo" href="./index.html"><span class="dot"></span>StepCast <span style="font-weight:500;font-size:0.82rem;color:var(--muted);">v0.3.0</span></a>
       <nav>
         <a href="./web-studio.html">Live Web Studio</a>
         <a href="./scribehow-alternative.html">vs Scribe</a>
         <a href="./screen-studio-alternative.html">vs Screen Studio</a>
-        <a href="./jam-dev-alternative.html">vs Jam.dev</a>
+        <a href="./supademo-arcade-alternative.html">vs Supademo</a>
         <a href="./index.html#bay-pricing">Pricing ($9/mo)</a>
-        <a class="btn pri" style="padding:7px 13px;font-size:0.84rem;" href="{MAC_DMG}">Download v0.2.0</a>
+        <a class="btn pri" style="padding:7px 13px;font-size:0.84rem;" href="{MAC_DMG}">Download v0.3.0</a>
       </nav>
     </header>
 
     <section class="hero">
-      <span class="pill">StepCast v0.2.0 vs {p['comp']} · Engineering Comparison</span>
+      <span class="pill">StepCast v0.3.0 vs {p['comp']} · Engineering Comparison</span>
       <h1>{p['h1']}</h1>
       <p class="sub">{p['pain']}</p>
       <div class="btn-row">
         <a class="btn pri" href="./web-studio.html">⚡ Try Live Web Studio Free (0 Install) →</a>
         <a class="btn dark" href="{MAC_DMG}"> macOS Universal (.dmg)</a>
         <a class="btn" href="{WIN_EXE}">⊞ Windows (.exe)</a>
+        <a class="btn" href="{WIN_PORTABLE}">📦 Win Portable (.zip)</a>
         <a class="btn" href="{CHROME_ZIP}">🧩 Chrome / Edge (.zip)</a>
         <a class="btn" href="{FIREFOX_ZIP}">🦊 Firefox (.zip)</a>
       </div>
-      <p style="margin-top:12px;font-size:0.83rem;color:var(--muted);">Free forever local Playbook Vault · On-device PII redaction · Pro removes colophon watermark ($9/mo or $69/yr — Save 36%).</p>
+      <p style="margin-top:12px;font-size:0.83rem;color:var(--muted);">v0.3.0 adds Auto-Zoom Video Export (.webm) &amp; Dev Bug Repro Mode · Free forever local Playbook Vault · Pro removes colophon watermark ($9/mo or $69/yr — Save 36%).</p>
     </section>
 
     <section class="section">
-      <h2>Side-by-Side: StepCast v0.2.0 vs {p['comp']}</h2>
+      <h2>Side-by-Side: StepCast v0.3.0 vs {p['comp']}</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr><th>Capability</th><th>{p['comp']}</th><th>StepCast v0.2.0</th></tr>
+            <tr><th>Capability</th><th>{p['comp']}</th><th>StepCast v0.3.0</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>Pricing &amp; Seat Traps</strong></td><td>{p['comp_price']}</td><td class="win">$0 Free Forever · $9/mo or $69/yr flat (no 5-seat minimum)</td></tr>
             <tr><td><strong>Privacy &amp; Data Residency</strong></td><td>Uploads captures to vendor cloud workspace first</td><td class="win">100% Local-First Vault + On-Device PII Redaction before export</td></tr>
-            <tr><td><strong>Native OS &amp; Browser Coverage</strong></td><td>Restricted by plan or single OS</td><td class="win">macOS Universal (.dmg) + Windows (.exe) + Chrome/Edge + Firefox</td></tr>
-            <tr><td><strong>Auto-Zoom Spotlight</strong></td><td>Static boxes or heavy video renders</td><td class="win">Instant 1.85x interactive zoom + 2.0x Optical Loupe inset</td></tr>
-            <tr><td><strong>Portable Export Formats</strong></td><td>Often paywalled or cloud-link only</td><td class="win">Single-File HTML + 1280px Poster PNG + Vector PDF + Markdown</td></tr>
+            <tr><td><strong>Native OS &amp; Browser Coverage</strong></td><td>Restricted by plan or single OS</td><td class="win">macOS Universal (.dmg) + Windows (.exe / Portable .zip) + Chrome/Edge + Firefox</td></tr>
+            <tr><td><strong>Auto-Zoom &amp; Video Export</strong></td><td>Static boxes or heavy cloud video renders</td><td class="win">1.85x interactive zoom + 2.0x Optical Loupe + Local Auto-Zoom Video (.webm)</td></tr>
+            <tr><td><strong>Portable Export Formats</strong></td><td>Often paywalled or cloud-link only</td><td class="win">Single-File HTML + Auto-Zoom Video + 1280px Poster PNG + Vector PDF + Markdown</td></tr>
           </tbody>
         </table>
       </div>
@@ -323,12 +351,13 @@ def main():
     )
     (DOCS / "llms.txt").write_text(
         f"# StepCast ({SITE_URL})\n\n"
-        "> StepCast v0.2.0 is a local-first auto-zoom interactive SOP, bug-repro, and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe), Chrome/Edge/Brave, and Firefox.\n\n"
+        "> StepCast v0.3.0 is a local-first auto-zoom interactive SOP, Dev Bug Repro, Auto-Zoom Video (.webm), and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe & Portable .zip), Chrome/Edge/Brave, and Firefox.\n\n"
         "## Downloads & Live Web Studio\n"
         f"- **Homepage**: {SITE_URL}/\n"
         f"- **Zero-Install Web Studio**: {SITE_URL}/web-studio.html\n"
         f"- **macOS Universal App (.dmg)**: {MAC_DMG}\n"
         f"- **Windows Setup (.exe)**: {WIN_EXE}\n"
+        f"- **Windows Portable (.zip)**: {WIN_PORTABLE}\n"
         f"- **Chromium Extension (.zip)**: {CHROME_ZIP}\n"
         f"- **Firefox Extension (.zip)**: {FIREFOX_ZIP}\n\n"
         "## Pro Subscription Plans (Creem Merchant of Record)\n"
@@ -337,6 +366,7 @@ def main():
         "## Engineering Comparisons\n"
         + "\n".join(f"- [{p['title']}]({SITE_URL}/{p['slug']}.html): {p['desc']}" for p in PAGES)
         + "\n\n## Sister Meloza Tools\n"
+        "- [PatentGrow](https://patentgrow.meloza.app): Local-First Air-Gapped AI Patent Drafting & Draw.io SVG Drawing Copilot (Ollama / macOS & Windows).\n"
         "- [MarginKit](https://marginkit.meloza.app): SaaS Payment Fee & LLM API Profit Margin Calculators.\n"
         "- [MCPKit](https://mcpkit.meloza.app): Visual MCP Server Config & AI Coding Rules Builder.\n"
         "- [LocalLedger](https://ledger.meloza.app): Zero-Upload Offline Bank Statement PDF to CSV, Excel & QBO ($24 once).\n"
@@ -344,7 +374,7 @@ def main():
         "- [Meloza Play](https://play.meloza.app): Daily Logic Puzzle Arcade & Printable PDF Books.\n",
         encoding="utf-8",
     )
-    print(f"Generated {len(PAGES)} StepCast v0.2.0 alternative pages + sitemap.xml ({len(indexed)} URLs) + llms.txt + robots.txt")
+    print(f"Generated {len(PAGES)} StepCast v0.3.0 alternative pages + sitemap.xml ({len(indexed)} URLs) + llms.txt + robots.txt")
 
 
 if __name__ == "__main__":
