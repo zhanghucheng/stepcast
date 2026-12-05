@@ -23,6 +23,7 @@
 - [Local-First Guidde & iorad Alternative ($0 Free / $9 Pro) — StepCast](https://stepcast.meloza.app/guidde-iorad-alternative.html): Compare Guidde & iorad vs StepCast: build interactive zoomed onboarding guides, printable PDF manuals, and 2.0x Loupe Poster PNGs locally on Mac, Windows, Chrome & Firefox.
 
 ## Sister Meloza Tools
+- [PatentGrow](https://patentgrow.meloza.app): Local-First R&D Invention Disclosure, Prior-Art Search & 7-Chapter DOCX Workbench ($0 Free / $19 Pro).
 - [MarginKit](https://marginkit.meloza.app): SaaS Payment Fee & LLM API Profit Margin Calculators.
 - [MCPKit](https://mcpkit.meloza.app): Visual MCP Server Config & AI Coding Rules Builder.
 - [LocalLedger](https://ledger.meloza.app): Zero-Upload Offline Bank Statement PDF to CSV, Excel & QBO ($24 once).
