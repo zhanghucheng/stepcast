@@ -26,3 +26,10 @@ Stop manually cropping screenshots, rewriting client onboarding docs, pasting co
 ![StepCast v0.4.0 Studio with Template Variables & Brand Kit](docs/demo-variables-brand-v0.4.0.png)
 
 ![StepCast v0.3.0 Dev Bug-Repro Studio](docs/demo-dev-bugrepro-v0.3.0.png)
+
+## Comparisons & SOP Playbook Guides
+- [White-Label Client Onboarding SOP Generator with `{{Variable}}` Templates](https://stepcast.meloza.app/white-label-client-onboarding-sop-templates.html)
+- [Snagit & CleanShot X Alternative for Multi-Step Loupe Posters & Auto-Zoom SOPs](https://stepcast.meloza.app/snagit-cleanshot-alternative-step-guides.html)
+- [Local-First Scribe (Scribehow) Alternative ($0 Free / $9 Pro)](https://stepcast.meloza.app/scribehow-alternative.html)
+- [Local-First Jam.dev, Bird Eats Bug & Marker.io Alternative for Dev Bug Repros](https://stepcast.meloza.app/jam-dev-alternative.html)
+- [Cross-Platform Screen Studio & Supademo Alternative (Mac + Windows)](https://stepcast.meloza.app/screen-studio-alternative.html)
