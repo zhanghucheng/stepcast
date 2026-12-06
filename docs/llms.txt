@@ -1,15 +1,15 @@
 # StepCast (https://stepcast.meloza.app)
 
-> StepCast v0.3.0 is a local-first auto-zoom interactive SOP, Dev Bug Repro, Auto-Zoom Video (.webm), and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe & Portable .zip), Chrome/Edge/Brave, and Firefox.
+> StepCast v0.4.0 is a local-first auto-zoom interactive SOP, Dynamic Template Variables (`{{var}}`), White-Label Pro Brand Kit, Dev Bug Repro, Auto-Zoom Video (.webm), and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe & Portable .zip), Chrome/Edge/Brave, and Firefox.
 
 ## Downloads & Live Web Studio
 - **Homepage**: https://stepcast.meloza.app/
 - **Zero-Install Web Studio**: https://stepcast.meloza.app/web-studio.html
-- **macOS Universal App (.dmg)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-macOS-v0.3.0.dmg
-- **Windows Setup (.exe)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Setup-v0.3.0.exe
-- **Windows Portable (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Portable-v0.3.0.zip
-- **Chromium Extension (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Browser-Extension-v0.3.0.zip
-- **Firefox Extension (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Firefox-Extension-v0.3.0.zip
+- **macOS Universal App (.dmg)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-macOS-v0.4.0.dmg
+- **Windows Setup (.exe)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Windows-Setup-v0.4.0.exe
+- **Windows Portable (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Windows-Portable-v0.4.0.zip
+- **Chromium Extension (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Browser-Extension-v0.4.0.zip
+- **Firefox Extension (.zip)**: https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Firefox-Extension-v0.4.0.zip
 
 ## Pro Subscription Plans (Creem Merchant of Record)
 - **StepCast Pro Monthly ($9/mo)**: https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj

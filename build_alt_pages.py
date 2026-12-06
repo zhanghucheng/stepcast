@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
 SITE_URL = "https://stepcast.meloza.app"
 
-MAC_DMG = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-macOS-v0.3.0.dmg"
-WIN_EXE = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Setup-v0.3.0.exe"
-WIN_PORTABLE = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Portable-v0.3.0.zip"
-CHROME_ZIP = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Browser-Extension-v0.3.0.zip"
-FIREFOX_ZIP = "https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Firefox-Extension-v0.3.0.zip"
+MAC_DMG = "https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-macOS-v0.4.0.dmg"
+WIN_EXE = "https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Windows-Setup-v0.4.0.exe"
+WIN_PORTABLE = "https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Windows-Portable-v0.4.0.zip"
+CHROME_ZIP = "https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Browser-Extension-v0.4.0.zip"
+FIREFOX_ZIP = "https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Firefox-Extension-v0.4.0.zip"
 CREEM_MONTHLY = "https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj"
 CREEM_ANNUAL = "https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G"
 
@@ -188,7 +188,7 @@ def render_page(p: dict) -> str:
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "StepCast",
-        "softwareVersion": "0.3.0",
+        "softwareVersion": "0.4.0",
         "operatingSystem": "macOS 13+, Windows 10/11, Chrome, Edge, Brave, Firefox",
         "applicationCategory": "DeveloperApplication",
         "url": canonical,
@@ -228,19 +228,19 @@ def render_page(p: dict) -> str:
 <body>
   <div class="wrap">
     <header>
-      <a class="logo" href="./index.html"><span class="dot"></span>StepCast <span style="font-weight:500;font-size:0.82rem;color:var(--muted);">v0.3.0</span></a>
+      <a class="logo" href="./index.html"><span class="dot"></span>StepCast <span style="font-weight:500;font-size:0.82rem;color:var(--muted);">v0.4.0</span></a>
       <nav>
         <a href="./web-studio.html">Live Web Studio</a>
         <a href="./scribehow-alternative.html">vs Scribe</a>
         <a href="./screen-studio-alternative.html">vs Screen Studio</a>
         <a href="./supademo-arcade-alternative.html">vs Supademo</a>
         <a href="./index.html#bay-pricing">Pricing ($9/mo)</a>
-        <a class="btn pri" style="padding:7px 13px;font-size:0.84rem;" href="{MAC_DMG}">Download v0.3.0</a>
+        <a class="btn pri" style="padding:7px 13px;font-size:0.84rem;" href="{MAC_DMG}">Download v0.4.0</a>
       </nav>
     </header>
 
     <section class="hero">
-      <span class="pill">StepCast v0.3.0 vs {p['comp']} · Engineering Comparison</span>
+      <span class="pill">StepCast v0.4.0 vs {p['comp']} · Engineering Comparison</span>
       <h1>{p['h1']}</h1>
       <p class="sub">{p['pain']}</p>
       <div class="btn-row">
@@ -251,19 +251,20 @@ def render_page(p: dict) -> str:
         <a class="btn" href="{CHROME_ZIP}">🧩 Chrome / Edge (.zip)</a>
         <a class="btn" href="{FIREFOX_ZIP}">🦊 Firefox (.zip)</a>
       </div>
-      <p style="margin-top:12px;font-size:0.83rem;color:var(--muted);">v0.3.0 adds Auto-Zoom Video Export (.webm) &amp; Dev Bug Repro Mode · Free forever local Playbook Vault · Pro removes colophon watermark ($9/mo or $69/yr — Save 36%).</p>
+      <p style="margin-top:12px;font-size:0.83rem;color:var(--muted);">v0.4.0 adds Dynamic Template Variables (<code>&#123;&#123;var&#125;&#125;</code>), White-Label Pro Brand Kit, Auto-Zoom Video Export (.webm) &amp; Dev Bug Repro Mode · Pro removes watermark ($9/mo or $69/yr — Save 36%).</p>
     </section>
 
     <section class="section">
-      <h2>Side-by-Side: StepCast v0.3.0 vs {p['comp']}</h2>
+      <h2>Side-by-Side: StepCast v0.4.0 vs {p['comp']}</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr><th>Capability</th><th>{p['comp']}</th><th>StepCast v0.3.0</th></tr>
+            <tr><th>Capability</th><th>{p['comp']}</th><th>StepCast v0.4.0</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>Pricing &amp; Seat Traps</strong></td><td>{p['comp_price']}</td><td class="win">$0 Free Forever · $9/mo or $69/yr flat (no 5-seat minimum)</td></tr>
             <tr><td><strong>Privacy &amp; Data Residency</strong></td><td>Uploads captures to vendor cloud workspace first</td><td class="win">100% Local-First Vault + On-Device PII Redaction before export</td></tr>
+            <tr><td><strong>White-Label &amp; Dynamic Variables</strong></td><td>Locked behind $29–$200/mo Enterprise plans</td><td class="win">Built-in <code>&#123;&#123;client_name&#125;&#125;</code> Dynamic Variables + White-Label Brand Kit ($9/mo Pro)</td></tr>
             <tr><td><strong>Native OS &amp; Browser Coverage</strong></td><td>Restricted by plan or single OS</td><td class="win">macOS Universal (.dmg) + Windows (.exe / Portable .zip) + Chrome/Edge + Firefox</td></tr>
             <tr><td><strong>Auto-Zoom &amp; Video Export</strong></td><td>Static boxes or heavy cloud video renders</td><td class="win">1.85x interactive zoom + 2.0x Optical Loupe + Local Auto-Zoom Video (.webm)</td></tr>
             <tr><td><strong>Portable Export Formats</strong></td><td>Often paywalled or cloud-link only</td><td class="win">Single-File HTML + Auto-Zoom Video + 1280px Poster PNG + Vector PDF + Markdown</td></tr>
@@ -351,7 +352,7 @@ def main():
     )
     (DOCS / "llms.txt").write_text(
         f"# StepCast ({SITE_URL})\n\n"
-        "> StepCast v0.3.0 is a local-first auto-zoom interactive SOP, Dev Bug Repro, Auto-Zoom Video (.webm), and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe & Portable .zip), Chrome/Edge/Brave, and Firefox.\n\n"
+        "> StepCast v0.4.0 is a local-first auto-zoom interactive SOP, Dynamic Template Variables (`{{var}}`), White-Label Pro Brand Kit, Dev Bug Repro, Auto-Zoom Video (.webm), and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe & Portable .zip), Chrome/Edge/Brave, and Firefox.\n\n"
         "## Downloads & Live Web Studio\n"
         f"- **Homepage**: {SITE_URL}/\n"
         f"- **Zero-Install Web Studio**: {SITE_URL}/web-studio.html\n"
@@ -374,7 +375,7 @@ def main():
         "- [Meloza Play](https://play.meloza.app): Daily Logic Puzzle Arcade & Printable PDF Books.\n",
         encoding="utf-8",
     )
-    print(f"Generated {len(PAGES)} StepCast v0.3.0 alternative pages + sitemap.xml ({len(indexed)} URLs) + llms.txt + robots.txt")
+    print(f"Generated {len(PAGES)} StepCast v0.4.0 alternative pages + sitemap.xml ({len(indexed)} URLs) + llms.txt + robots.txt")
 
 
 if __name__ == "__main__":
