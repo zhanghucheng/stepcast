@@ -113,6 +113,7 @@ const StorageAdapter = {
           return {
             stepcast_vault: Array.isArray(res.stepcast_vault) ? res.stepcast_vault : [],
             stepcast_pro_license: res.stepcast_pro_license || null,
+            stepcast_brand_kit: res.stepcast_brand_kit || null,
           };
         }
       } catch (e) {
@@ -121,16 +122,17 @@ const StorageAdapter = {
     }
     if (typeof chrome !== "undefined" && chrome.storage?.local) {
       return new Promise((resolve) =>
-        chrome.storage.local.get(["stepcast_vault", "stepcast_pro_license"], resolve)
+        chrome.storage.local.get(["stepcast_vault", "stepcast_pro_license", "stepcast_brand_kit"], resolve)
       );
     }
     try {
       return {
         stepcast_vault: JSON.parse(localStorage.getItem("stepcast_vault") || "[]"),
         stepcast_pro_license: JSON.parse(localStorage.getItem("stepcast_pro_license") || "null"),
+        stepcast_brand_kit: JSON.parse(localStorage.getItem("stepcast_brand_kit") || "null"),
       };
     } catch (_) {
-      return { stepcast_vault: [], stepcast_pro_license: null };
+      return { stepcast_vault: [], stepcast_pro_license: null, stepcast_brand_kit: null };
     }
   },
   async save(patch) {
@@ -287,13 +289,17 @@ function createDevBugReproSample() {
 function createSampleGuide() {
   return {
     id: "sc_sample_" + Date.now().toString(36),
-    title: "Sample SOP: Connect Payout & Export API Keys",
-    tags: ["onboarding", "billing"],
+    title: "Client Onboarding: Connect {{company_name}} Payout & API Keys",
+    tags: ["onboarding", "billing", "template"],
+    variables: {
+      company_name: "Acme Corp",
+      workspace_url: "app.acme.io",
+    },
     startedAt: new Date().toISOString(),
     steps: [
       {
         index: 1,
-        actionTitle: 'Click "Balance & Payouts" in left navigation',
+        actionTitle: 'Open {{workspace_url}} and click "Balance & Payouts"',
         clickXRatio: 0.15,
         clickYRatio: 0.23,
         zoom: 1.75,
@@ -302,7 +308,7 @@ function createSampleGuide() {
       },
       {
         index: 2,
-        actionTitle: 'Select payout method & mask personal details',
+        actionTitle: 'Select payout account for {{company_name}} & mask PII',
         clickXRatio: 0.58,
         clickYRatio: 0.52,
         zoom: 1.9,
@@ -311,7 +317,7 @@ function createSampleGuide() {
       },
       {
         index: 3,
-        actionTitle: 'Click "Save Default Payout" to activate settlement',
+        actionTitle: 'Click "Save Default Payout" to activate {{company_name}} settlement',
         clickXRatio: 0.72,
         clickYRatio: 0.68,
         zoom: 1.8,
@@ -412,12 +418,136 @@ async function revalidateCreemLicenseIfDue() {
 /* ---------- State ---------- */
 let vault = [];
 let proLicense = null;
+let brandKit = { name: "", url: "", accent: "#DF4618" };
 let currentGuide = null;
 let activeStepIdx = 0;
 let activeTag = "";
 let zoomPreviewEnabled = true;
 let isRecording = false;
 let playTimer = null;
+
+/* ---------- Template Variable Engine (v0.4.0) ---------- */
+function extractTemplateVars(guide) {
+  const found = new Set(Object.keys(guide?.variables || {}));
+  const rx = /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g;
+  const scan = (txt) => {
+    let m;
+    while ((m = rx.exec(String(txt || ""))) !== null) {
+      found.add(m[1]);
+    }
+  };
+  scan(guide?.title);
+  (guide?.steps || []).forEach((s) => scan(s.actionTitle));
+  return [...found];
+}
+
+function resolveTemplateText(text, varsMap) {
+  return String(text || "").replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (full, key) => {
+    const val = varsMap && varsMap[key];
+    return val !== undefined && String(val).trim() !== "" ? String(val) : full;
+  });
+}
+
+function materializeGuideForExport(guide) {
+  if (!guide) return guide;
+  const vars = guide.variables || {};
+  return {
+    ...guide,
+    title: resolveTemplateText(guide.title, vars),
+    steps: (guide.steps || []).map((s) => ({
+      ...s,
+      actionTitle: resolveTemplateText(s.actionTitle, vars),
+    })),
+  };
+}
+
+function getEffectiveExportBrand(isPro) {
+  const accent = /^#[0-9a-fA-F]{6}$/.test(brandKit?.accent || "") ? brandKit.accent : "#DF4618";
+  if (isPro && brandKit?.name?.trim()) {
+    return {
+      custom: true,
+      name: brandKit.name.trim(),
+      url: (brandKit.url || "").trim(),
+      accent,
+    };
+  }
+  return { custom: false, name: "StepCast", url: "stepcast.meloza.app", accent: "#DF4618" };
+}
+
+function renderBrandKitUi() {
+  const nameInp = document.getElementById("inp-brand-name");
+  const urlInp = document.getElementById("inp-brand-url");
+  const banner = document.getElementById("brand-banner-preview");
+  const bannerName = document.getElementById("brand-banner-name");
+  const bannerMeta = document.getElementById("brand-banner-meta");
+  const hint = document.getElementById("brand-hint");
+  const proTag = document.getElementById("brand-pro-tag");
+
+  if (nameInp && document.activeElement !== nameInp) nameInp.value = brandKit.name || "";
+  if (urlInp && document.activeElement !== urlInp) urlInp.value = brandKit.url || "";
+  document.querySelectorAll(".swatch").forEach((sw) => {
+    sw.classList.toggle("active", sw.dataset.color === (brandKit.accent || "#DF4618"));
+  });
+
+  const isPro = Boolean(proLicense?.active);
+  if (proTag) {
+    proTag.textContent = isPro ? "PRO UNLOCKED" : "PRO";
+    proTag.classList.toggle("pro", isPro);
+  }
+  if (hint) {
+    hint.textContent = isPro
+      ? "Pro active — all HTML, PNG, PDF & WebM exports use your custom brand with zero StepCast watermark."
+      : "Live preview unlocked. Activate Pro ($9/mo) to export with your custom brand & zero StepCast watermark.";
+  }
+  if (banner && bannerName && bannerMeta) {
+    if ((brandKit.name || "").trim()) {
+      banner.classList.remove("hidden");
+      banner.style.borderLeftColor = brandKit.accent || "#DF4618";
+      bannerName.textContent = brandKit.name.trim();
+      bannerMeta.textContent = (brandKit.url || "").trim()
+        ? `${brandKit.url.trim()}${isPro ? " · White-Label Active" : " · Pro Export Preview"}`
+        : isPro
+          ? "White-Label Active"
+          : "Pro White-Label Preview";
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+}
+
+function renderTemplateVarsPanel() {
+  const container = document.getElementById("vars-list");
+  if (!container || !currentGuide) return;
+  const keys = extractTemplateVars(currentGuide);
+  if (keys.length === 0) {
+    container.innerHTML = `<div style="color:var(--muted);font-size:12px;">Use <code>{{company_name}}</code> in titles or steps to personalize guides in 1 click.</div>`;
+    return;
+  }
+  if (!currentGuide.variables) currentGuide.variables = {};
+  container.innerHTML = keys
+    .map(
+      (k) => `
+    <div class="var-row">
+      <span class="var-key">{{${escapeHtml(k)}}}</span>
+      <input type="text" data-var-key="${escapeHtml(k)}" value="${escapeHtml(currentGuide.variables[k] || "")}" placeholder="Value for ${escapeHtml(k)}" />
+    </div>`
+    )
+    .join("");
+  container.querySelectorAll("input[data-var-key]").forEach((inp) => {
+    inp.addEventListener("input", async (e) => {
+      const k = e.target.dataset.varKey;
+      if (!currentGuide.variables) currentGuide.variables = {};
+      currentGuide.variables[k] = e.target.value;
+      await persistVault();
+      // Update caption live without rebuilding the focused input
+      if (currentGuide.steps && currentGuide.steps[activeStepIdx]) {
+        const resolvedStep = resolveTemplateText(currentGuide.steps[activeStepIdx].actionTitle, currentGuide.variables);
+        document.getElementById("step-caption").textContent = `Step ${activeStepIdx + 1} of ${currentGuide.steps.length}: ${resolvedStep}`;
+      }
+      renderSidebar(document.getElementById("inp-search").value);
+    });
+  });
+}
 
 async function persistVault() {
   await StorageAdapter.save({ stepcast_vault: vault });
@@ -427,6 +557,9 @@ async function init() {
   const data = await StorageAdapter.load();
   vault = Array.isArray(data.stepcast_vault) ? data.stepcast_vault : [];
   proLicense = data.stepcast_pro_license || null;
+  if (data.stepcast_brand_kit && typeof data.stepcast_brand_kit === "object") {
+    brandKit = { name: "", url: "", accent: "#DF4618", ...data.stepcast_brand_kit };
+  }
 
   if (vault.length === 0) {
     vault.push(createSampleGuide(), createDevBugReproSample());
@@ -449,6 +582,7 @@ async function init() {
   }
 
   updateLicenseUi();
+  renderBrandKitUi();
   revalidateCreemLicenseIfDue();
   renderSidebar();
   renderStage();
@@ -607,7 +741,8 @@ function renderStage() {
   const z = Number(step.zoom) || 1.85;
 
   imgEl.src = step.screenshot || "";
-  document.getElementById("step-caption").textContent = `Step ${activeStepIdx + 1} of ${currentGuide.steps.length}: ${step.actionTitle}`;
+  const resolvedCaption = resolveTemplateText(step.actionTitle, currentGuide.variables || {});
+  document.getElementById("step-caption").textContent = `Step ${activeStepIdx + 1} of ${currentGuide.steps.length}: ${resolvedCaption}`;
   document.getElementById("inp-step-title").value = step.actionTitle || "";
   document.getElementById("inp-zoom").value = z;
   document.getElementById("lbl-zoom").textContent = z.toFixed(2) + "x";
@@ -642,6 +777,8 @@ function renderStage() {
       renderStage();
     });
   });
+  renderTemplateVarsPanel();
+  renderBrandKitUi();
   renderDiagnosticsPanel();
 }
 
@@ -722,7 +859,9 @@ function wrapCanvasText(ctx, text, maxWidth) {
   return lines.length ? lines : [""];
 }
 
-async function renderPosterPngDataUrl(guide, isPro) {
+async function renderPosterPngDataUrl(rawGuide, isPro) {
+  const guide = materializeGuideForExport(rawGuide);
+  const brand = getEffectiveExportBrand(isPro);
   const W = 1280;
   const PAD = 48;
   const CARD_W = W - PAD * 2;
@@ -750,12 +889,12 @@ async function renderPosterPngDataUrl(guide, isPro) {
   ctx.lineWidth = 2;
   ctx.fillRect(PAD, PAD, CARD_W, HEADER_H - 16);
   ctx.strokeRect(PAD, PAD, CARD_W, HEADER_H - 16);
-  ctx.fillStyle = "#DF4618";
+  ctx.fillStyle = brand.accent;
   ctx.fillRect(PAD, PAD, 8, HEADER_H - 16);
 
-  ctx.fillStyle = "#DF4618";
+  ctx.fillStyle = brand.accent;
   ctx.font = "700 16px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("STEPCAST OPTICAL SOP POSTER", PAD + 30, PAD + 36);
+  ctx.fillText(brand.custom ? `${brand.name.toUpperCase()} · INTERACTIVE SOP` : "STEPCAST OPTICAL SOP POSTER", PAD + 30, PAD + 36);
 
   ctx.fillStyle = "#141413";
   ctx.font = "800 32px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -896,7 +1035,7 @@ async function renderPosterPngDataUrl(guide, isPro) {
     y += STEP_CARD_H + STEP_GAP;
   }
 
-  // Viral colophon footer (Free Edition)
+  // Viral colophon footer (Free Edition) or Custom Brand Footer (Pro)
   if (!isPro) {
     ctx.fillStyle = "#141413";
     ctx.fillRect(PAD, y, CARD_W, 74);
@@ -908,12 +1047,22 @@ async function renderPosterPngDataUrl(guide, isPro) {
     ctx.fillStyle = "#BEBDB4";
     ctx.font = "600 15px ui-monospace, monospace";
     ctx.fillText("stepcast.meloza.app  ·  1-Click Auto-Zoom SOP & Bug Repro Recorder", PAD + 28, y + 58);
+  } else if (brand.custom) {
+    ctx.fillStyle = "#141413";
+    ctx.fillRect(PAD, y, CARD_W, 56);
+    ctx.fillStyle = brand.accent;
+    ctx.fillRect(PAD, y, 8, 56);
+    ctx.fillStyle = "#F7F6F2";
+    ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(brand.url ? `${brand.name}  ·  ${brand.url}` : brand.name, PAD + 28, y + 35);
   }
 
   return canvas.toDataURL("image/png");
 }
 
-function buildPrintablePdfHtml(guide, isPro) {
+function buildPrintablePdfHtml(rawGuide, isPro) {
+  const guide = materializeGuideForExport(rawGuide);
+  const brand = getEffectiveExportBrand(isPro);
   const safeTitle = escapeHtml(guide.title || "StepCast SOP Guide");
   const stepsHtml = (guide.steps || [])
     .map((s, idx) => {
@@ -950,7 +1099,9 @@ function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-async function renderAutoZoomWebMBlob(guide, isPro) {
+async function renderAutoZoomWebMBlob(rawGuide, isPro) {
+  const guide = materializeGuideForExport(rawGuide);
+  const brand = getEffectiveExportBrand(isPro);
   if (typeof MediaRecorder === "undefined") {
     throw new Error("MediaRecorder is not supported in this browser.");
   }
@@ -1069,6 +1220,12 @@ async function renderAutoZoomWebMBlob(guide, isPro) {
         ctx.fillStyle = "#EAE9E3";
         ctx.font = "700 12.5px ui-monospace, monospace";
         ctx.fillText("StepCast · stepcast.meloza.app", W - 298, H - 19);
+      } else if (brand.custom) {
+        ctx.fillStyle = "rgba(20,20,19,0.82)";
+        ctx.fillRect(W - 310, H - 36, 294, 26);
+        ctx.fillStyle = "#EAE9E3";
+        ctx.font = "700 12.5px ui-monospace, monospace";
+        ctx.fillText((brand.url ? `${brand.name} · ${brand.url}` : brand.name).slice(0, 34), W - 298, H - 19);
       }
 
       await waitFrame();
@@ -1081,9 +1238,14 @@ async function renderAutoZoomWebMBlob(guide, isPro) {
 }
 
 /* ---------- Standalone Interactive HTML Export ---------- */
-function buildStandaloneViralHtml(guide, isPro) {
+function buildStandaloneViralHtml(rawGuide, isPro) {
+  const guide = materializeGuideForExport(rawGuide);
+  const brand = getEffectiveExportBrand(isPro);
   const payload = JSON.stringify(guide).replace(/</g, "\\u003c");
   const safeTitle = escapeHtml(guide.title || "Interactive Workflow Guide");
+  const customHeader = brand.custom
+    ? `<div style="margin-bottom:12px;padding:8px 12px;background:#141413;color:#F7F6F2;border-left:4px solid ${brand.accent};border-radius:2px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;"><span>${escapeHtml(brand.name)}</span><span style="opacity:0.8">${escapeHtml(brand.url)}</span></div>`
+    : "";
   const diag = getGuideDiagnostics(guide);
   const diagTotal = diag.consoleLogs.length + diag.failedRequests.length;
   const diagHtml = diagTotal === 0
@@ -1118,6 +1280,7 @@ function buildStandaloneViralHtml(guide, isPro) {
   .btn:hover{background:#E1E0D8}
   .btn.pri{background:#141413;color:#F7F6F2;box-shadow:inset 3px 0 0 #DF4618}
 </style></head><body><div class="wrap"><div class="card">
+  ${customHeader}
   <h1 style="margin:0 0 6px;font-size:21px;letter-spacing:-0.02em">${safeTitle}</h1>
   <div id="cap" style="color:#DF4618;font-weight:700;font-size:14.5px"></div>
   <div class="vp"><div class="zl" id="zl"><img id="im"/><div id="bl"></div><div class="dot" id="dt" title="Click for next step" onclick="go(1)"></div></div></div>
@@ -1699,18 +1862,57 @@ document.getElementById("btn-clear-diag")?.addEventListener("click", async () =>
   showToast("Cleared diagnostics");
 });
 
+/* Template Variable Quick Insert & White-Label Brand Kit Bindings (v0.4.0) */
+document.getElementById("btn-insert-var")?.addEventListener("click", async () => {
+  if (!currentGuide) return;
+  if (currentGuide.steps && currentGuide.steps[activeStepIdx]) {
+    const s = currentGuide.steps[activeStepIdx];
+    if (!s.actionTitle.includes("{{company_name}}")) {
+      s.actionTitle = `${s.actionTitle} for {{company_name}}`;
+    }
+  } else if (!currentGuide.title.includes("{{company_name}}")) {
+    currentGuide.title = `${currentGuide.title} — {{company_name}}`;
+  }
+  if (!currentGuide.variables) currentGuide.variables = {};
+  if (!currentGuide.variables.company_name) currentGuide.variables.company_name = "Acme Corp";
+  await persistVault();
+  renderStage();
+  showToast("Inserted {{company_name}} variable — edit value on right to personalize!");
+});
+
+document.getElementById("inp-brand-name")?.addEventListener("input", async (e) => {
+  brandKit.name = e.target.value;
+  await StorageAdapter.save({ stepcast_brand_kit: brandKit });
+  renderBrandKitUi();
+});
+
+document.getElementById("inp-brand-url")?.addEventListener("input", async (e) => {
+  brandKit.url = e.target.value;
+  await StorageAdapter.save({ stepcast_brand_kit: brandKit });
+  renderBrandKitUi();
+});
+
+document.querySelectorAll(".swatch").forEach((sw) => {
+  sw.addEventListener("click", async () => {
+    brandKit.accent = sw.dataset.color || "#DF4618";
+    await StorageAdapter.save({ stepcast_brand_kit: brandKit });
+    renderBrandKitUi();
+  });
+});
+
 /* Copy Markdown (GitHub Issue / Linear Ready with Dev Diagnostics) */
 document.getElementById("btn-export-md").addEventListener("click", async (e) => {
   if (!currentGuide || !currentGuide.steps.length) {
     showToast("No steps to export yet.");
     return;
   }
-  const lines = [`# ${currentGuide.title}`, ""];
-  if ((currentGuide.tags || []).length) {
-    lines.push(`**Tags**: ${currentGuide.tags.map((t) => "`#" + t + "`").join(" ")}`, "");
+  const resolvedGuide = materializeGuideForExport(currentGuide);
+  const lines = [`# ${resolvedGuide.title}`, ""];
+  if ((resolvedGuide.tags || []).length) {
+    lines.push(`**Tags**: ${resolvedGuide.tags.map((t) => "`#" + t + "`").join(" ")}`, "");
   }
   lines.push("## Reproduction Steps", "");
-  currentGuide.steps.forEach((s, idx) => {
+  resolvedGuide.steps.forEach((s, idx) => {
     lines.push(`### Step ${idx + 1}: ${s.actionTitle}`);
     lines.push(
       `- Focus Coordinates: \`(${Math.round((s.clickXRatio || 0.5) * 100)}%, ${Math.round((s.clickYRatio || 0.5) * 100)}%)\` at \`${(s.zoom || 1.75).toFixed(2)}x\` zoom`,

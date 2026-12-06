@@ -1,29 +1,28 @@
-# ⚡ StepCast v0.3.0 — 1-Click Auto-Zoom Interactive SOP & Dev Bug-Repro Client
+# ⚡ StepCast v0.4.0 — 1-Click Auto-Zoom Interactive SOP, Template Variables & Dev Bug-Repro Client
 
-Stop manually cropping screenshots, drawing red arrows, pasting console logs, and blurring customer emails. Click through any workflow for 15 seconds — **StepCast** builds a spotlight-zoomed interactive guide, 1280px step poster PNG, native PDF, **smooth auto-zoom WebM video**, and **GitHub-Issue-ready Dev Bug Repro** automatically. Zero cloud upload.
+Stop manually cropping screenshots, rewriting client onboarding docs, pasting console logs, and blurring customer emails. Click through any workflow for 15 seconds — **StepCast** builds a spotlight-zoomed interactive guide with **reusable `{{variable}}` templates**, **Pro white-label branding**, 1280px step poster PNGs, native PDFs, smooth **Auto-Zoom WebM videos**, and GitHub-Issue-ready **Dev Bug Repros**. Zero cloud upload.
 
 - **Website & Live Interactive Demo**: [https://stepcast.meloza.app](https://stepcast.meloza.app)
 - **Zero-Install Web Studio**: [https://stepcast.meloza.app/web-studio.html](https://stepcast.meloza.app/web-studio.html)
 
-## Install v0.3.0 (All Platforms)
+## Install v0.4.0 (All Platforms)
 - **Homebrew Cask (macOS 13.0+, Universal)**:
   ```bash
   brew tap zhanghucheng/stepcast https://github.com/zhanghucheng/stepcast
   brew install --cask stepcast
   ```
-- **macOS Universal Desktop Studio (`.dmg`, Apple Silicon + Intel)**: [StepCast-macOS-v0.3.0.dmg](https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-macOS-v0.3.0.dmg)
-- **Windows x64 Installer (`.exe`, Windows 10/11)**: [StepCast-Windows-Setup-v0.3.0.exe](https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Setup-v0.3.0.exe)
-- **Windows Portable (`.zip`)**: [StepCast-Windows-Portable-v0.3.0.zip](https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Windows-Portable-v0.3.0.zip)
-- **Chrome / Edge / Brave Extension (`.zip`)**: [StepCast-Browser-Extension-v0.3.0.zip](https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Browser-Extension-v0.3.0.zip)
-- **Firefox AMO-Compatible Extension (`.zip`)**: [StepCast-Firefox-Extension-v0.3.0.zip](https://github.com/zhanghucheng/stepcast/releases/download/v0.3.0/StepCast-Firefox-Extension-v0.3.0.zip)
+- **macOS Universal Desktop Studio (`.dmg`, Apple Silicon + Intel)**: [StepCast-macOS-v0.4.0.dmg](https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-macOS-v0.4.0.dmg)
+- **Windows x64 Installer (`.exe`, Windows 10/11)**: [StepCast-Windows-Setup-v0.4.0.exe](https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Windows-Setup-v0.4.0.exe)
+- **Windows Portable (`.zip`)**: [StepCast-Windows-Portable-v0.4.0.zip](https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Windows-Portable-v0.4.0.zip)
+- **Chrome / Edge / Brave Extension (`.zip`)**: [StepCast-Browser-Extension-v0.4.0.zip](https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Browser-Extension-v0.4.0.zip)
+- **Firefox AMO-Compatible Extension (`.zip`)**: [StepCast-Firefox-Extension-v0.4.0.zip](https://github.com/zhanghucheng/stepcast/releases/download/v0.4.0/StepCast-Firefox-Extension-v0.4.0.zip)
 
-## What's New in v0.3.0
-- **Dev Bug-Repro Mode (Console + Failed APIs)**: Browser extension passively captures recent `console.error` / `console.warn`, uncaught exceptions, and failed `fetch`/`XHR` (`>=400`) requests with automatic token redaction — bundled directly into Studio, standalone HTML, and GitHub Issue Markdown reports.
-- **Smooth Auto-Zoom WebM Video Exporter**: Pure client-side Canvas + MediaRecorder engine exports `1280×800` eased Ken-Burns zoom videos (`1.0x -> 1.85x`) ready for GitHub PRs, X, Slack, and Linear.
-- **Homebrew Cask Formula**: Official `Casks/stepcast.rb` with verified SHA-256 for zero-friction Mac developer installation.
-- **Canvas High-Res Poster PNG + Native PDF + Tagged Vault**: 1280px numbered posters with `2.0x` optical loupe insets, macOS `WKWebView.createPDF` vector export, tag filters, and JSON vault backup/import.
+## What's New in v0.4.0
+- **Dynamic Template Variables (`{{company_name}}`, `{{workspace_url}}`)**: Turn any recorded SOP into a reusable client template. Edit variable values once to personalize titles and steps across Interactive HTML, Poster PNG, PDF, Auto-Zoom WebM, and Markdown exports instantly.
+- **White-Label Brand Kit (Pro Preview + Watermark-Free Export)**: Configure your custom brand name, help-center URL, and accent color with live preview in Studio; StepCast Pro (`$9/mo` or `$69/yr`, per-customer Creem License Keys verified via `https://license.meloza.app`) applies your custom branding across all 5 export formats.
+- **Dev Bug-Repro Mode + Auto-Zoom WebM + Canvas Poster PNG + Native PDF**: Full local capture stack across macOS, Windows, Chrome, Firefox, and Web Studio.
 
-## Real Studio & Exported Assets Preview
-![StepCast Dev Bug-Repro Studio v0.3.0](docs/demo-dev-bugrepro-v0.3.0.png)
+## Real v0.4.0 Studio Preview (Template Variables & White-Label Brand Kit)
+![StepCast v0.4.0 Studio with Template Variables & Brand Kit](docs/demo-variables-brand-v0.4.0.png)
 
-![StepCast Exported High-Res Poster PNG](docs/demo-poster-v0.2.0.png)
+![StepCast v0.3.0 Dev Bug-Repro Studio](docs/demo-dev-bugrepro-v0.3.0.png)

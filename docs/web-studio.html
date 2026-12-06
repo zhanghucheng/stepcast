@@ -581,6 +581,75 @@
       word-break: break-word;
     }
     .diag-item.net { border-left-color: #F59E0B; }
+    .vars-box, .brand-box {
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .vars-head, .brand-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .var-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .var-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--brand);
+      font-weight: 700;
+      min-width: 96px;
+    }
+    .var-row input, .brand-box input {
+      flex: 1;
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--ink);
+      background: var(--panel);
+      color: var(--ink);
+      font-size: 12.5px;
+    }
+    .brand-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-radius: 3px;
+      background: var(--ink);
+      color: #F7F6F2;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-left: 5px solid var(--brand);
+    }
+    .swatch-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      border: 1.5px solid var(--ink);
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch.active {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
   .hidden { display: none !important; }
 
   @media (max-width: 960px) {
@@ -643,6 +712,10 @@
 
     <main class="stage">
       <div class="player-card">
+        <div id="brand-banner-preview" class="brand-banner hidden">
+          <span id="brand-banner-name">Custom Brand</span>
+          <span id="brand-banner-meta" style="font-weight:500;opacity:0.82;font-size:11.5px;">Pro White-Label Preview</span>
+        </div>
         <div class="title-row">
           <input class="title-inp" id="guide-title" value="Interactive Workflow Guide" placeholder="SOP Title..." />
           <button id="btn-toggle-zoom" class="sm" title="Switch between zoomed preview and 1.0x full frame for picking click target">Preview: Zoomed</button>
@@ -705,6 +778,37 @@
         <button id="btn-move-left" class="sm">← Move Up</button>
         <button id="btn-move-right" class="sm">Move Down →</button>
         <button id="btn-del-step" class="sm danger">Delete Step</button>
+      </div>
+
+      <div class="vars-box">
+        <div class="vars-head">
+          <span>Template Variables <code style="font-size:11px;color:var(--brand);">{{var}}</code></span>
+          <button id="btn-insert-var" class="sm">+ Insert {{company}}</button>
+        </div>
+        <div id="vars-list" style="color:var(--muted);font-size:12px;">
+          Use <code>{{company_name}}</code> in titles or steps to personalize guides in 1 click.
+        </div>
+      </div>
+
+      <div class="brand-box">
+        <div class="brand-head">
+          <span>White-Label Brand Kit</span>
+          <span id="brand-pro-tag" class="badge">PRO</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <input type="text" id="inp-brand-name" placeholder="Your Brand Name (e.g. Acme Help)" />
+          <input type="text" id="inp-brand-url" placeholder="Brand URL (e.g. help.acme.io)" />
+        </div>
+        <div class="swatch-row">
+          <span style="font-size:11.5px;color:var(--muted);font-weight:700;">Accent:</span>
+          <button type="button" class="swatch active" data-color="#DF4618" style="background:#DF4618;" title="Braun Orange"></button>
+          <button type="button" class="swatch" data-color="#1E7A45" style="background:#1E7A45;" title="Forest Green"></button>
+          <button type="button" class="swatch" data-color="#1D4ED8" style="background:#1D4ED8;" title="Cobalt Blue"></button>
+          <button type="button" class="swatch" data-color="#141413" style="background:#141413;" title="Charcoal"></button>
+        </div>
+        <div id="brand-hint" style="margin-top:6px;font-size:11.5px;color:var(--muted);">
+          Live preview unlocked. Activate Pro ($9/mo) to export with your custom brand &amp; zero StepCast watermark.
+        </div>
       </div>
 
       <div class="diag-box">
