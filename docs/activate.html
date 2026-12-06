@@ -283,10 +283,14 @@
         window.history.replaceState(null, "", window.location.pathname);
       }
 
-      // Track A: Creem native checkout redirect with cryptographic signature
+      // Track A: Creem native checkout redirect with cryptographic signature (forward ONLY official Creem params, never legacy `t`)
       if (checkoutId && signature) {
         try {
-          const r = await fetch(`${LICENSE_API_BASE}/api/v1/checkout/verify?${params.toString()}`);
+          const forward = new URLSearchParams();
+          for (const [k, v] of params.entries()) {
+            if (k !== "t" && v) forward.append(k, v);
+          }
+          const r = await fetch(`${LICENSE_API_BASE}/api/v1/checkout/verify?${forward.toString()}`);
           const data = await r.json();
           if (r.ok && data.valid) {
             if (data.licenseKey) {
