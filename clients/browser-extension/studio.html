@@ -430,10 +430,39 @@
     position: absolute;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    background: rgba(20,20,19,0.58);
-    border: 1px dashed var(--brand);
+    background: rgba(20,20,19,0.68);
+    border: 1.5px dashed var(--brand);
     border-radius: 2px;
+    pointer-events: auto;
+  }
+  .blur-mask .mask-del {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid #fff;
+    background: #141413;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    padding: 0;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.9;
+  }
+  .redact-draft {
+    position: absolute;
+    border: 2px dashed #DF4618;
+    background: rgba(223,70,24,0.22);
     pointer-events: none;
+    z-index: 5;
+  }
+  button.mode-active {
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--ink);
   }
   .stage-hint {
     position: absolute;
@@ -670,7 +699,8 @@
       <button id="btn-share-link">Share Link</button>
       <button id="btn-export-md">Issue MD</button>
       <button id="btn-export-png">Poster PNG</button>
-      <button id="btn-export-webm">Auto-Zoom WebM</button>
+      <button id="btn-export-gif">Auto-Zoom GIF</button>
+      <button id="btn-export-webm">WebM</button>
       <button id="btn-export-pdf">PDF</button>
       <button class="primary" id="btn-export-html">Export HTML</button>
     </div>
@@ -717,6 +747,7 @@
         </div>
         <div class="title-row">
           <input class="title-inp" id="guide-title" value="Interactive Workflow Guide" placeholder="SOP Title..." />
+          <button id="btn-mode-redact" class="sm" title="Drag on the screenshot to draw custom privacy redaction boxes">Draw Redact</button>
           <button id="btn-toggle-zoom" class="sm" title="Switch between zoomed preview and 1.0x full frame for picking click target">Preview: Zoomed</button>
           <button id="btn-play" class="sm">▶ Play</button>
         </div>
@@ -768,9 +799,12 @@
         </div>
       </div>
       <div class="field">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="chk-blur" /> Enable On-Device Privacy Mask
-        </label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+            <input type="checkbox" id="chk-blur" /> Privacy Masks (<span id="lbl-mask-count">0</span>)
+          </label>
+          <button id="btn-clear-masks" class="sm">Clear</button>
+        </div>
       </div>
 
       <div class="step-actions">

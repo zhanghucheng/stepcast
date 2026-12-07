@@ -423,6 +423,7 @@ let currentGuide = null;
 let activeStepIdx = 0;
 let activeTag = "";
 let zoomPreviewEnabled = true;
+let redactDrawMode = false;
 let isRecording = false;
 let playTimer = null;
 
@@ -747,7 +748,10 @@ function renderStage() {
   document.getElementById("inp-zoom").value = z;
   document.getElementById("lbl-zoom").textContent = z.toFixed(2) + "x";
   document.getElementById("lbl-coords").textContent = `X: ${Math.round(cx * 100)}% · Y: ${Math.round(cy * 100)}%`;
-  document.getElementById("chk-blur").checked = (step.blurRects || []).length > 0;
+  const masks = step.blurRects || [];
+  document.getElementById("chk-blur").checked = masks.length > 0;
+  const maskCntEl = document.getElementById("lbl-mask-count");
+  if (maskCntEl) maskCntEl.textContent = String(masks.length);
 
   dotEl.style.left = `${cx * 100}%`;
   dotEl.style.top = `${cy * 100}%`;
@@ -759,10 +763,21 @@ function renderStage() {
 
   blurBox.innerHTML = (step.blurRects || [])
     .map(
-      (r) =>
-        `<div class="blur-mask" style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"></div>`
+      (r, mIdx) =>
+        `<div class="blur-mask" style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"><button type="button" class="mask-del" data-mask-idx="${mIdx}" title="Remove mask">×</button></div>`
     )
     .join("");
+  blurBox.querySelectorAll(".mask-del").forEach((btn) => {
+    btn.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      const mIdx = Number(btn.dataset.maskIdx);
+      if (!Number.isNaN(mIdx) && step.blurRects) {
+        step.blurRects.splice(mIdx, 1);
+        await persistVault();
+        renderStage();
+      }
+    });
+  });
 
   chips.innerHTML = currentGuide.steps
     .map(
@@ -1094,6 +1109,256 @@ function buildPrintablePdfHtml(rawGuide, isPro) {
   </body></html>`;
 }
 
+/* ---------- Pure On-Device GIF89a Auto-Zoom Animated Exporter (v0.5.0) ---------- */
+function buildStepCastGifPalette() {
+  // 216 web-safe 6x6x6 cube + 40 Braun/neutral ramp colors = 256 colors
+  const pal = new Uint8Array(256 * 3);
+  let p = 0;
+  for (let r = 0; r < 6; r++) {
+    for (let g = 0; g < 6; g++) {
+      for (let b = 0; b < 6; b++) {
+        pal[p++] = r * 51;
+        pal[p++] = g * 51;
+        pal[p++] = b * 51;
+      }
+    }
+  }
+  const extras = [
+    [234, 233, 227], [247, 246, 242], [225, 224, 216], [190, 189, 180],
+    [20, 20, 19], [28, 28, 26], [38, 38, 35], [82, 81, 75],
+    [223, 70, 24], [200, 60, 18], [240, 110, 65], [30, 122, 69],
+    [29, 78, 216], [245, 158, 11], [185, 28, 28], [255, 255, 255],
+  ];
+  for (let i = 0; i < 40; i++) {
+    const c = extras[i] || [Math.round((i / 39) * 255), Math.round((i / 39) * 255), Math.round((i / 39) * 255)];
+    pal[p++] = c[0];
+    pal[p++] = c[1];
+    pal[p++] = c[2];
+  }
+  return pal;
+}
+
+function quantizeFrameToPalette(rgba, pal) {
+  const n = rgba.length >> 2;
+  const out = new Uint8Array(n);
+  // Fast 6x6x6 cube index with exact check for key Braun/brand accents
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const r = rgba[j], g = rgba[j + 1], b = rgba[j + 2];
+    let bestIdx = Math.round(r / 51) * 36 + Math.round(g / 51) * 6 + Math.round(b / 51);
+    let dr = r - pal[bestIdx * 3];
+    let dg = g - pal[bestIdx * 3 + 1];
+    let db = b - pal[bestIdx * 3 + 2];
+    let bestDist = dr * dr + dg * dg + db * db;
+    if (bestDist > 260) {
+      for (let k = 216; k < 232; k++) {
+        const er = r - pal[k * 3];
+        const eg = g - pal[k * 3 + 1];
+        const eb = b - pal[k * 3 + 2];
+        const d = er * er + eg * eg + eb * eb;
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = k;
+        }
+      }
+    }
+    out[i] = bestIdx;
+  }
+  return out;
+}
+
+function encodeLzwGif(indices, minCodeSize) {
+  const clearCode = 1 << minCodeSize;
+  const eoiCode = clearCode + 1;
+  let codeSize = minCodeSize + 1;
+  let nextCode = eoiCode + 1;
+  let dict = new Map();
+
+  const outBytes = [];
+  let bitBuf = 0;
+  let bitCount = 0;
+  const emit = (code, size) => {
+    bitBuf |= code << bitCount;
+    bitCount += size;
+    while (bitCount >= 8) {
+      outBytes.push(bitBuf & 0xff);
+      bitBuf >>= 8;
+      bitCount -= 8;
+    }
+  };
+
+  emit(clearCode, codeSize);
+  let prefix = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const k = indices[i];
+    const key = (prefix << 8) | k;
+    const found = dict.get(key);
+    if (found !== undefined) {
+      prefix = found;
+    } else {
+      emit(prefix, codeSize);
+      if (nextCode < 4096) {
+        dict.set(key, nextCode++);
+        if (nextCode > (1 << codeSize) && codeSize < 12) {
+          codeSize++;
+        }
+      } else {
+        emit(clearCode, codeSize);
+        dict.clear();
+        codeSize = minCodeSize + 1;
+        nextCode = eoiCode + 1;
+      }
+      prefix = k;
+    }
+  }
+  emit(prefix, codeSize);
+  emit(eoiCode, codeSize);
+  if (bitCount > 0) outBytes.push(bitBuf & 0xff);
+
+  // Split into GIF sub-blocks (max 255 bytes each)
+  const blocks = [minCodeSize];
+  for (let i = 0; i < outBytes.length; i += 255) {
+    const chunk = outBytes.slice(i, i + 255);
+    blocks.push(chunk.length, ...chunk);
+  }
+  blocks.push(0x00);
+  return blocks;
+}
+
+async function renderAutoZoomGifBlob(rawGuide, isPro) {
+  const guide = materializeGuideForExport(rawGuide);
+  const brand = getEffectiveExportBrand(isPro);
+  const W = 720;
+  const H = 450;
+  const HEADER_H = 44;
+  const VIEW_H = H - HEADER_H;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+  const steps = guide.steps || [];
+  const loaded = [];
+  for (const s of steps) {
+    loaded.push({ step: s, img: await loadImageEl(s.screenshot) });
+  }
+
+  const pal = buildStepCastGifPalette();
+  const bytes = [];
+  const pushStr = (s) => {
+    for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i));
+  };
+  const pushU16 = (v) => bytes.push(v & 0xff, (v >> 8) & 0xff);
+
+  // GIF89a Header + Logical Screen Descriptor
+  pushStr("GIF89a");
+  pushU16(W);
+  pushU16(H);
+  bytes.push(0xf7, 0x00, 0x00); // Global color table (256 colors)
+  for (let i = 0; i < pal.length; i++) bytes.push(pal[i]);
+
+  // NETSCAPE2.0 Infinite Loop Application Extension
+  bytes.push(0x21, 0xff, 0x0b);
+  pushStr("NETSCAPE2.0");
+  bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+  const FRAMES_PER_STEP = 12;
+  for (let idx = 0; idx < loaded.length; idx++) {
+    const { step, img } = loaded[idx];
+    const cx = Math.max(0.05, Math.min(0.95, Number(step.clickXRatio) || 0.5));
+    const cy = Math.max(0.05, Math.min(0.95, Number(step.clickYRatio) || 0.5));
+    const targetZoom = Math.max(1.15, Math.min(2.2, Number(step.zoom) || 1.85));
+
+    for (let f = 0; f < FRAMES_PER_STEP; f++) {
+      const p = f / (FRAMES_PER_STEP - 1);
+      let z = 1;
+      if (p > 0.15 && p < 0.6) z = 1 + (targetZoom - 1) * easeInOutCubic((p - 0.15) / 0.45);
+      else if (p >= 0.6) z = targetZoom;
+
+      ctx.fillStyle = "#1C1C1A";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, HEADER_H, W, VIEW_H);
+      ctx.clip();
+
+      const fx = cx * W;
+      const fy = HEADER_H + cy * VIEW_H;
+      ctx.translate(fx, fy);
+      ctx.scale(z, z);
+      ctx.translate(-fx, -fy);
+
+      if (img && img.width && img.height) {
+        const sc = Math.min(W / img.width, VIEW_H / img.height);
+        const dw = img.width * sc;
+        const dh = img.height * sc;
+        ctx.drawImage(img, (W - dw) / 2, HEADER_H + (VIEW_H - dh) / 2, dw, dh);
+      }
+
+      for (const r of step.blurRects || []) {
+        ctx.fillStyle = "#141413";
+        ctx.fillRect(r.x * W, HEADER_H + r.y * VIEW_H, r.w * W, r.h * VIEW_H);
+        ctx.strokeStyle = brand.accent;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(r.x * W, HEADER_H + r.y * VIEW_H, r.w * W, r.h * VIEW_H);
+      }
+
+      const pulse = 14 + Math.sin(p * Math.PI * 3) * 3;
+      ctx.beginPath();
+      ctx.arc(fx, fy, pulse, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = brand.accent;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(fx, fy, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = brand.accent;
+      ctx.fill();
+      ctx.restore();
+
+      // Header bar
+      ctx.fillStyle = "#141413";
+      ctx.fillRect(0, 0, W, HEADER_H);
+      ctx.fillStyle = brand.accent;
+      ctx.fillRect(0, 0, 6, HEADER_H);
+      ctx.fillStyle = "#F7F6F2";
+      ctx.font = "700 14px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(`STEP ${idx + 1}/${loaded.length}: ${(step.actionTitle || "").slice(0, 56)}`, 16, 27);
+
+      if (!isPro || brand.custom) {
+        ctx.fillStyle = "#141413";
+        ctx.fillRect(W - 216, H - 24, 208, 18);
+        ctx.fillStyle = "#EAE9E3";
+        ctx.font = "700 10.5px ui-monospace, monospace";
+        const tag = !isPro ? "StepCast · stepcast.meloza.app" : (brand.url ? `${brand.name} · ${brand.url}` : brand.name).slice(0, 28);
+        ctx.fillText(tag, W - 208, H - 11);
+      }
+
+      const rgba = ctx.getImageData(0, 0, W, H).data;
+      const indexed = quantizeFrameToPalette(rgba, pal);
+      const delayCs = f === FRAMES_PER_STEP - 1 ? 65 : 10; // Hold final zoomed frame 650ms
+
+      // Graphic Control Extension
+      bytes.push(0x21, 0xf9, 0x04, 0x04);
+      pushU16(delayCs);
+      bytes.push(0x00, 0x00);
+
+      // Image Descriptor
+      bytes.push(0x2c);
+      pushU16(0);
+      pushU16(0);
+      pushU16(W);
+      pushU16(H);
+      bytes.push(0x00);
+
+      const lzw = encodeLzwGif(indexed, 8);
+      for (let bIdx = 0; bIdx < lzw.length; bIdx++) bytes.push(lzw[bIdx]);
+    }
+  }
+
+  bytes.push(0x3b); // GIF Trailer
+  return new Blob([new Uint8Array(bytes)], { type: "image/gif" });
+}
+
 /* ---------- Smooth Auto-Zoom WebM Video Exporter (v0.3.0) ---------- */
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -1368,8 +1633,95 @@ async function importImageFiles(fileList) {
   showToast(`Imported ${files.length} screenshot${files.length > 1 ? "s" : ""}`);
 }
 
-/* ---------- Click-to-Target on Viewport ---------- */
-document.getElementById("viewport").addEventListener("click", async (e) => {
+/* ---------- Click-to-Target & Drag-to-Redact on Viewport (v0.5.0) ---------- */
+let redactStart = null;
+let redactDraftEl = null;
+
+document.getElementById("btn-mode-redact")?.addEventListener("click", (e) => {
+  redactDrawMode = !redactDrawMode;
+  e.currentTarget.classList.toggle("mode-active", redactDrawMode);
+  e.currentTarget.textContent = redactDrawMode ? "✓ Drawing Redact" : "Draw Redact";
+  const hint = document.getElementById("stage-hint");
+  if (redactDrawMode) {
+    zoomPreviewEnabled = false;
+    document.getElementById("btn-toggle-zoom").textContent = "Preview: 1.0× Full";
+    if (hint) hint.textContent = "Drag anywhere on screenshot to draw a custom privacy redaction box";
+  } else {
+    if (hint) hint.textContent = "Click anywhere on frame to move focus target";
+  }
+  renderStage();
+});
+
+document.getElementById("btn-clear-masks")?.addEventListener("click", async () => {
+  if (!currentGuide || !currentGuide.steps.length) return;
+  currentGuide.steps[activeStepIdx].blurRects = [];
+  await persistVault();
+  renderStage();
+  showToast("Cleared privacy masks on this step");
+});
+
+const stageVp = document.getElementById("viewport");
+stageVp.addEventListener("mousedown", (e) => {
+  if (!redactDrawMode || !currentGuide || !currentGuide.steps.length) return;
+  if (e.target.closest(".mask-del")) return;
+  const rect = stageVp.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  redactStart = {
+    x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+    y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
+  };
+  redactDraftEl = document.createElement("div");
+  redactDraftEl.className = "redact-draft";
+  stageVp.appendChild(redactDraftEl);
+});
+
+window.addEventListener("mousemove", (e) => {
+  if (!redactStart || !redactDraftEl) return;
+  const rect = stageVp.getBoundingClientRect();
+  const curX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const curY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+  const x = Math.min(redactStart.x, curX);
+  const y = Math.min(redactStart.y, curY);
+  const w = Math.abs(curX - redactStart.x);
+  const h = Math.abs(curY - redactStart.y);
+  redactDraftEl.style.left = `${x * 100}%`;
+  redactDraftEl.style.top = `${y * 100}%`;
+  redactDraftEl.style.width = `${w * 100}%`;
+  redactDraftEl.style.height = `${h * 100}%`;
+});
+
+window.addEventListener("mouseup", async (e) => {
+  if (!redactStart) return;
+  const rect = stageVp.getBoundingClientRect();
+  const curX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const curY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+  const x = Math.min(redactStart.x, curX);
+  const y = Math.min(redactStart.y, curY);
+  const w = Math.abs(curX - redactStart.x);
+  const h = Math.abs(curY - redactStart.y);
+  redactStart = null;
+  if (redactDraftEl) {
+    redactDraftEl.remove();
+    redactDraftEl = null;
+  }
+  if (w >= 0.02 && h >= 0.02 && currentGuide?.steps?.[activeStepIdx]) {
+    const step = currentGuide.steps[activeStepIdx];
+    if (!Array.isArray(step.blurRects)) step.blurRects = [];
+    step.blurRects.push({
+      x: Number(x.toFixed(4)),
+      y: Number(y.toFixed(4)),
+      w: Number(w.toFixed(4)),
+      h: Number(h.toFixed(4)),
+    });
+    await persistVault();
+    renderStage();
+    setStatus(`Added custom privacy mask (${step.blurRects.length} total on this step)`);
+  }
+});
+
+stageVp.addEventListener("click", async (e) => {
+  if (redactDrawMode) return;
+  if (e.target.closest(".mask-del")) return;
   if (!currentGuide || !currentGuide.steps.length) return;
   const vp = document.getElementById("viewport");
   const rect = vp.getBoundingClientRect();
@@ -1776,6 +2128,60 @@ document.getElementById("btn-export-html").addEventListener("click", async () =>
   a.click();
   document.body.removeChild(a);
   showToast(`Downloaded ${filename}`);
+});
+
+/* Export Auto-Zoom Animated GIF (v0.5.0) */
+document.getElementById("btn-export-gif")?.addEventListener("click", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("Add at least 1 step before exporting GIF.");
+    return;
+  }
+  const btn = e.currentTarget;
+  const oldLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Encoding GIF...";
+  setStatus("Encoding looping Auto-Zoom GIF locally (0 KB uploaded)...");
+  try {
+    const blob = await renderAutoZoomGifBlob(currentGuide, Boolean(proLicense?.active));
+    const slug =
+      (materializeGuideForExport(currentGuide).title || "stepcast-demo")
+        .toLowerCase()
+        .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+        .replace(/^-|-$/g, "") || "stepcast-demo";
+    const filename = `${slug}.gif`;
+
+    if (NativeBridge.isNative()) {
+      const b64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.readAsDataURL(blob);
+      });
+      const res = await NativeBridge.invoke("export.saveBinary", {
+        filename,
+        base64: b64,
+        title: "Export Auto-Zoom StepCast GIF",
+      });
+      if (res?.ok && res.path) {
+        setStatus(`Exported Auto-Zoom GIF → ${res.path}`);
+        showToast("Auto-zoom GIF saved!", "Open GIF", () => {
+          NativeBridge.invoke("openFile", { path: res.path });
+        });
+      }
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Downloaded ${filename} (${Math.round(blob.size / 1024)} KB)`);
+    }
+  } catch (err) {
+    showToast("GIF export failed: " + (err?.message || String(err)));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+  }
 });
 
 /* Export Auto-Zoom WebM Video (v0.3.0) */
