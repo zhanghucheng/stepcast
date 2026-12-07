@@ -98,7 +98,7 @@ PAGES = [
         "pain": "Engineering and QA teams often cannot upload internal admin panels, staging tokens, or customer PII to external bug-reporting clouds. StepCast keeps your entire Playbook & Bug Vault on local disk (`vault.json`) and exports portable single-file repros.",
         "faqs": [
             ("How does StepCast compare to Jam.dev for bug reports?", "Instead of forcing developers to open an external cloud dashboard link, StepCast exports self-contained interactive zoom HTML files, 2.0x Loupe Poster PNGs you can paste directly into GitHub Issues/Linear/Slack, and Markdown steps."),
-            ("Does StepCast work on Firefox as well as Chrome?", "Yes — StepCast v0.2.0 ships native installers for macOS (.dmg), Windows (.exe), Chromium (Chrome/Edge/Brave), and Firefox Gecko MV3."),
+            ("Does StepCast work on Firefox as well as Chrome?", "Yes — StepCast v0.4.0 ships native installers for macOS (.dmg + Homebrew Cask), Windows (.exe / Portable .zip), Chromium (Chrome/Edge/Brave), and Firefox Gecko MV3."),
         ],
     },
     {
@@ -107,7 +107,7 @@ PAGES = [
         "comp_price": "$20 / Pro user / month (desktop capture paywalled)",
         "title": "Best Local-First Tango.us Alternative (macOS, Windows, Chrome, Firefox) — StepCast",
         "h1": "The Faster, Zero-Paywall Tango.us Alternative With Native Desktop Capture.",
-        "desc": "Replace Tango.us's 15-workflow free cap and $20/seat paywalls with StepCast v0.2.0: unlimited local SOP Vault, native macOS & Windows desktop capture, and 1-click Poster PNG / PDF export.",
+        "desc": "Replace Tango.us's 15-workflow free cap and $20/seat paywalls with StepCast v0.4.0: unlimited local SOP Vault, {{variable}} client templates, native macOS & Windows desktop capture, and 1-click Poster PNG / PDF export.",
         "pain": "Tango caps free workspaces and paywalls desktop app capture behind $20+/user/month plans. StepCast gives you unlimited local Playbook Vault storage, tag filtering, and native desktop + browser capture starting at $0.",
         "faqs": [
             ("Is there a limit on how many SOPs I can store in StepCast Free?", "Zero limits. Your SOP Playbook Vault is stored locally on your machine with instant search, `#tag` filtering, and JSON backup/restore."),
@@ -160,10 +160,10 @@ PAGES = [
         "title": "Local-First Supademo & Arcade Interactive Demo Alternative (2026) — StepCast v0.4.0",
         "h1": "Interactive Product Demos & Auto-Zoom Videos Without $48/Month Per-Seat SaaS Fees.",
         "desc": "Compare Supademo & Arcade vs StepCast v0.4.0: build clickable 1.85x auto-zoom demos, {{variable}} personalized walkthroughs, Auto-Zoom WebM videos & 1280px Poster PNGs with zero cloud lock-in — $0 Free or $9/mo flat.",
-        "pain": "Supademo and Arcade charge $32–$60/seat/month and host your product walkthroughs on proprietary cloud URLs that break if you cancel. StepCast v0.3.0 exports self-hosted single-file HTML demos and auto-zoom videos you own forever.",
+        "pain": "Supademo and Arcade charge $32–$60/seat/month and host your product walkthroughs on proprietary cloud URLs that break if you cancel. StepCast v0.4.0 exports self-hosted single-file HTML demos, {{variable}} personalized tours, and auto-zoom videos you own forever.",
         "faqs": [
             ("Can I embed StepCast demos on my own landing page without monthly hosting lock-in?", "Yes. StepCast exports a self-contained `.html` interactive demo and an Auto-Zoom `.webm` video file you can host directly on GitHub Pages, Vercel, Cloudflare, or your docs site — even if you cancel Pro."),
-            ("Does StepCast v0.3.0 support both Mac and Windows?", "Yes — v0.3.0 ships native macOS (.dmg), Windows Setup (.exe), Windows Portable (.zip), Chrome/Edge, and Firefox extensions plus a zero-install Web Studio."),
+            ("Does StepCast v0.4.0 support both Mac and Windows?", "Yes — v0.4.0 ships native macOS (.dmg + Homebrew Cask), Windows Setup (.exe), Windows Portable (.zip), Chrome/Edge, and Firefox extensions plus a zero-install Web Studio."),
         ],
     },
     {
@@ -173,9 +173,9 @@ PAGES = [
         "title": "Local-First Bird Eats Bug & Marker.io Alternative for Dev Bug Repros — StepCast v0.4.0",
         "h1": "Ship Click-by-Click Visual Bug Repros Straight to GitHub, Linear & Jira — Locally.",
         "desc": "Replace $39–$99/mo cloud bug reporters with StepCast v0.4.0 Dev Bug Repro Mode: capture click steps, console/network errors, 2.0x Optical Loupe posters, and redacted local HTML repros with 0 KB uploaded.",
-        "pain": "QA engineers and developers hate uploading staging tokens, internal URLs, and customer PII to third-party cloud bug trackers just to share a 5-click repro. StepCast v0.3.0 redacts PII on-device and exports portable repro bundles ready to drop into any issue tracker.",
+        "pain": "QA engineers and developers hate uploading staging tokens, internal URLs, and customer PII to third-party cloud bug trackers just to share a 5-click repro. StepCast v0.4.0 redacts PII on-device and exports portable repro bundles ready to drop into any issue tracker.",
         "faqs": [
-            ("What makes StepCast v0.3.0 great for engineering bug repros?", "Dev Bug Repro Mode captures exact numbered click targets with 2.0x Optical Loupe insets, supports one-click on-device PII blur before export, and outputs Markdown + Poster PNG + Auto-Zoom Video + standalone HTML you can attach directly to GitHub Issues or Linear."),
+            ("What makes StepCast v0.4.0 great for engineering bug repros?", "Dev Bug Repro Mode captures exact numbered click targets with 2.0x Optical Loupe insets plus recent console errors and failed HTTP requests, supports one-click on-device PII blur before export, and outputs Markdown + Poster PNG + Auto-Zoom Video + standalone HTML you can attach directly to GitHub Issues or Linear."),
             ("Does StepCast require my teammates to sign up to view a bug report?", "Never. Recipients open the standalone HTML, PNG Poster, PDF, or Auto-Zoom video directly with zero login."),
         ],
     },
@@ -203,6 +203,32 @@ PAGES = [
         "faqs": [
             ("Does StepCast work on both macOS and Windows?", "Yes. StepCast v0.4.0 includes a native Universal macOS app (.dmg + Homebrew Cask), Windows x64 installer & portable .zip, plus Chrome/Edge/Brave and Firefox extensions."),
             ("Can I reposition the click target or adjust zoom after recording?", "Yes. Click anywhere on any captured frame in StepCast Studio to move the focus target and adjust optical zoom between 1.0x and 2.5x before exporting."),
+        ],
+    },
+    {
+        "slug": "navattic-storylane-alternative",
+        "comp": "Navattic / Storylane",
+        "comp_price": "$500–$1,200 / month annual enterprise interactive demo contracts",
+        "title": "Affordable Navattic & Storylane Alternative ($0 Free / $9/mo Pro) — StepCast v0.4.0",
+        "h1": "Interactive Product Tours & Personalized {{Variable}} Demos Without $6,000/Year Contracts.",
+        "desc": "Compare Navattic & Storylane ($500+/mo) vs StepCast v0.4.0: build clickable 1.85x auto-zoom product tours, dynamic {{company_name}} prospect demos, and white-label HTML/WebM exports locally for $9/mo or $69/yr.",
+        "pain": "Navattic and Storylane lock basic interactive product tours, custom branding, and prospect personalization behind $500–$1,200/month annual contracts. StepCast v0.4.0 gives indie SaaS founders, solutions engineers, and agencies self-hosted interactive HTML demos + {{variable}} personalization for $9/mo flat ($69/yr).",
+        "faqs": [
+            ("Can StepCast replace Navattic or Storylane for SaaS landing page demos?", "Yes. Record your product flow once in 15 seconds, personalize prospect copy with {{company_name}} variables, and export a zero-dependency standalone HTML tour or Auto-Zoom WebM video you can embed anywhere with zero monthly hosting fees."),
+            ("What happens to my exported demos if I ever cancel StepCast Pro?", "They keep working forever. Every HTML interactive tour, 1280px Loupe Poster PNG, PDF, and WebM video is a portable local file hosted on your own domain or repo — zero vendor lock-in."),
+        ],
+    },
+    {
+        "slug": "folge-komodo-alternative",
+        "comp": "Folge / Komodo Decks",
+        "comp_price": "$75–$149 single-OS desktop license or $19+/seat/mo cloud plans",
+        "title": "Cross-Platform Folge & Komodo Decks Alternative (Mac, Win, Chrome, Firefox) — StepCast v0.4.0",
+        "h1": "Local-First Desktop & Browser SOP Guides With 2.0× Optical Loupe Posters & Auto-Zoom Video.",
+        "desc": "Compare Folge & Komodo Decks vs StepCast v0.4.0: native macOS + Windows + Chrome + Firefox capture, on-device PII redaction, {{variable}} client templates, Auto-Zoom WebM video & 1280px Loupe Posters.",
+        "pain": "Folge focuses on static desktop screenshots without browser dev bug-repro capture or auto-zoom video, while Komodo Decks pushes cloud seat subscriptions. StepCast v0.4.0 unites native macOS + Windows desktop capture with Chrome/Firefox extensions, 1.85x interactive zoom, Auto-Zoom WebM export, and {{variable}} templates in one local-first workflow.",
+        "faqs": [
+            ("How does StepCast compare to Folge for local desktop documentation?", "Both keep your guides local-first, but StepCast adds browser extension capture (Chrome/Edge/Firefox) with Dev Bug-Repro console/network logs, 1.85x interactive optical zoom, Auto-Zoom WebM video export, {{variable}} client templates, and a $0 Free Starter tier."),
+            ("Can I install StepCast via Homebrew on macOS?", "Yes! Run `brew tap zhanghucheng/stepcast https://github.com/zhanghucheng/stepcast && brew install --cask stepcast`, or download the Universal .dmg / Windows .exe directly from GitHub Releases."),
         ],
     },
 ]
