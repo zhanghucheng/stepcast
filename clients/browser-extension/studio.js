@@ -309,6 +309,8 @@ function createSampleGuide() {
       {
         index: 2,
         actionTitle: 'Select payout account for {{company_name}} & mask PII',
+        calloutText: 'Verify live bank routing before saving {{company_name}}',
+        calloutTone: 'warn',
         clickXRatio: 0.58,
         clickYRatio: 0.52,
         zoom: 1.9,
@@ -458,6 +460,7 @@ function materializeGuideForExport(guide) {
     steps: (guide.steps || []).map((s) => ({
       ...s,
       actionTitle: resolveTemplateText(s.actionTitle, vars),
+      calloutText: s.calloutText ? resolveTemplateText(s.calloutText, vars) : "",
     })),
   };
 }
@@ -745,6 +748,32 @@ function renderStage() {
   const resolvedCaption = resolveTemplateText(step.actionTitle, currentGuide.variables || {});
   document.getElementById("step-caption").textContent = `Step ${activeStepIdx + 1} of ${currentGuide.steps.length}: ${resolvedCaption}`;
   document.getElementById("inp-step-title").value = step.actionTitle || "";
+  const calloutInp = document.getElementById("inp-callout");
+  if (calloutInp && document.activeElement !== calloutInp) {
+    calloutInp.value = step.calloutText || "";
+  }
+  const calloutToneSel = document.getElementById("sel-callout-tone");
+  if (calloutToneSel) calloutToneSel.value = step.calloutTone || "tip";
+  const themeSel = document.getElementById("sel-player-theme");
+  if (themeSel) themeSel.value = currentGuide.playerTheme || "light";
+
+  const bubbleEl = document.getElementById("callout-bubble");
+  if (bubbleEl) {
+    const resolvedCallout = resolveTemplateText(step.calloutText || "", currentGuide.variables || "").trim();
+    if (resolvedCallout) {
+      bubbleEl.classList.remove("hidden", "warn", "ok");
+      if (step.calloutTone === "warn") bubbleEl.classList.add("warn");
+      else if (step.calloutTone === "ok") bubbleEl.classList.add("ok");
+      bubbleEl.textContent = resolvedCallout;
+      // Place bubble cleanly next to focus reticle while avoiding viewport edges
+      const bx = cx > 0.62 ? Math.max(0.06, cx - 0.30) : Math.min(0.68, cx + 0.05);
+      const by = cy > 0.72 ? Math.max(0.08, cy - 0.16) : Math.min(0.78, cy + 0.06);
+      bubbleEl.style.left = `${bx * 100}%`;
+      bubbleEl.style.top = `${by * 100}%`;
+    } else {
+      bubbleEl.classList.add("hidden");
+    }
+  }
   document.getElementById("inp-zoom").value = z;
   document.getElementById("lbl-zoom").textContent = z.toFixed(2) + "x";
   document.getElementById("lbl-coords").textContent = `X: ${Math.round(cx * 100)}% · Y: ${Math.round(cy * 100)}%`;
@@ -1006,6 +1035,22 @@ async function renderPosterPngDataUrl(rawGuide, isPro) {
       ctx.arc(dotX, dotY, 5, 0, Math.PI * 2);
       ctx.fillStyle = "#DF4618";
       ctx.fill();
+
+      // Callout Annotation Bubble on Poster PNG
+      if (s.calloutText && s.calloutText.trim()) {
+        const note = s.calloutText.trim().slice(0, 68);
+        const bw = Math.min(420, Math.max(180, note.length * 9 + 34));
+        const bh = 40;
+        const bx = cx > 0.6 ? Math.max(imgX + 14, dotX - bw - 26) : Math.min(imgX + IMG_W - bw - 14, dotX + 28);
+        const by = cy > 0.72 ? Math.max(imgY + 14, dotY - bh - 18) : Math.min(imgY + IMG_H - bh - 14, dotY + 20);
+        ctx.fillStyle = s.calloutTone === "warn" ? "#991B1B" : s.calloutTone === "ok" ? "#14532D" : "#141413";
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = s.calloutTone === "ok" ? "#34D399" : brand.accent;
+        ctx.fillRect(bx, by, 6, bh);
+        ctx.fillStyle = "#F7F6F2";
+        ctx.font = "700 15px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(note, bx + 16, by + 25);
+      }
 
       // 2.0x Optical Loupe Inset (Bottom-Right corner of screenshot)
       const loupeW = 280;
@@ -1315,6 +1360,19 @@ async function renderAutoZoomGifBlob(rawGuide, isPro) {
       ctx.fill();
       ctx.restore();
 
+      // Callout Annotation Pill inside GIF
+      if (step.calloutText && step.calloutText.trim()) {
+        const note = step.calloutText.trim().slice(0, 52);
+        const bw = Math.min(W - 28, Math.max(160, note.length * 7.2 + 26));
+        ctx.fillStyle = step.calloutTone === "warn" ? "#991B1B" : step.calloutTone === "ok" ? "#14532D" : "#141413";
+        ctx.fillRect(14, H - 34, bw, 24);
+        ctx.fillStyle = step.calloutTone === "ok" ? "#34D399" : brand.accent;
+        ctx.fillRect(14, H - 34, 4, 24);
+        ctx.fillStyle = "#F7F6F2";
+        ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(note, 24, H - 18);
+      }
+
       // Header bar
       ctx.fillStyle = "#141413";
       ctx.fillRect(0, 0, W, HEADER_H);
@@ -1529,36 +1587,54 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
         <a href="https://stepcast.meloza.app/?utm_source=viral_guide" target="_blank" rel="noopener" style="background:#141413;color:#F7F6F2;padding:7px 13px;border-radius:3px;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:inset 3px 0 0 #DF4618;">Get StepCast Free →</a>
       </div>`;
 
+  const isDarkInit = (guide.playerTheme || "light") === "dark";
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<html lang="en" data-theme="${isDarkInit ? "dark" : "light"}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>${safeTitle} — Interactive StepCast Guide</title>
 <style>
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#EAE9E3;color:#141413;margin:0;padding:28px 16px}
-  .wrap{max-width:860px;margin:0 auto}
-  .card{background:#F7F6F2;border:1px solid #141413;border-radius:4px;padding:22px}
-  .vp{width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:3px;border:1px solid #141413;position:relative;background:#1C1C1A;margin:14px 0}
+  :root{--bg:#EAE9E3;--card:#F7F6F2;--ink:#141413;--muted:#52514B;--btn-bg:#F7F6F2;--btn-hov:#E1E0D8;--accent:${brand.accent}}
+  html[data-theme="dark"]{--bg:#111110;--card:#1A1A18;--ink:#F7F6F2;--muted:#A8A69E;--btn-bg:#242421;--btn-hov:#30302C}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:28px 16px;transition:background .2s,color .2s}
+  .wrap{max-width:880px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--ink);border-radius:4px;padding:22px}
+  .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .prog{width:100%;height:4px;background:rgba(128,128,120,.25);border-radius:2px;overflow:hidden;margin:10px 0 12px}
+  .prog-fill{height:100%;background:var(--accent);transition:width .35s ease}
+  .vp{width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:3px;border:1px solid var(--ink);position:relative;background:#1C1C1A;margin:12px 0}
   .zl{width:100%;height:100%;position:relative;transition:transform .5s cubic-bezier(.22,1,.36,1)}
   .zl img{width:100%;height:100%;object-fit:contain;display:block}
-  .dot{position:absolute;width:34px;height:34px;border-radius:50%;border:2.5px solid #DF4618;background:rgba(223,70,24,.24);transform:translate(-50%,-50%);cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
-  .blur{position:absolute;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(20,20,19,.58);border:1px dashed #DF4618;border-radius:2px}
-  .btn{background:#F7F6F2;color:#141413;border:1px solid #141413;padding:8px 14px;border-radius:3px;cursor:pointer;font-weight:700;font-size:13px}
-  .btn:hover{background:#E1E0D8}
-  .btn.pri{background:#141413;color:#F7F6F2;box-shadow:inset 3px 0 0 #DF4618}
+  .dot{position:absolute;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--accent);background:rgba(223,70,24,.24);transform:translate(-50%,-50%);cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+  .cb{position:absolute;max-width:250px;padding:6px 10px;border-radius:3px;background:rgba(20,20,19,.95);color:#F7F6F2;border-left:4px solid var(--accent);font-size:12px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none}
+  .cb.warn{background:rgba(153,27,27,.95)}
+  .cb.ok{background:rgba(20,83,45,.95);border-left-color:#34D399}
+  .blur{position:absolute;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(20,20,19,.62);border:1px dashed var(--accent);border-radius:2px}
+  .btn{background:var(--btn-bg);color:var(--ink);border:1px solid var(--ink);padding:7px 13px;border-radius:3px;cursor:pointer;font-weight:700;font-size:12.5px}
+  .btn:hover{background:var(--btn-hov)}
+  .btn.pri{background:#141413;color:#F7F6F2;box-shadow:inset 3px 0 0 var(--accent)}
 </style></head><body><div class="wrap"><div class="card">
   ${customHeader}
-  <h1 style="margin:0 0 6px;font-size:21px;letter-spacing:-0.02em">${safeTitle}</h1>
-  <div id="cap" style="color:#DF4618;font-weight:700;font-size:14.5px"></div>
-  <div class="vp"><div class="zl" id="zl"><img id="im"/><div id="bl"></div><div class="dot" id="dt" title="Click for next step" onclick="go(1)"></div></div></div>
+  <div class="top-row">
+    <div>
+      <h1 style="margin:0 0 4px;font-size:21px;letter-spacing:-0.02em">${safeTitle}</h1>
+      <div id="cap" style="color:var(--accent);font-weight:700;font-size:14.5px"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn" id="btnAuto" onclick="togglePlay()">▶ Auto-Play</button>
+      <button class="btn" id="btnTheme" onclick="toggleTheme()">Theme: ${isDarkInit ? "Dark" : "Light"}</button>
+    </div>
+  </div>
+  <div class="prog"><div class="prog-fill" id="pf"></div></div>
+  <div class="vp"><div class="zl" id="zl"><img id="im"/><div id="bl"></div><div class="dot" id="dt" title="Click for next step" onclick="go(1)"></div><div class="cb" id="cb"></div></div></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <button class="btn" onclick="go(-1)">← Previous</button>
-    <span id="pg" style="font-size:13px;color:#52514B;font-weight:700"></span>
+    <span id="pg" style="font-size:13px;color:var(--muted);font-weight:700"></span>
     <button class="btn pri" onclick="go(1)">Next Step →</button>
   </div>
   ${diagHtml}
   ${viralFooter}
 </div></div>
 <script>
-const G=${payload};let i=0;
+const G=${payload};let i=0,tm=null;
 function show(){
   if(!G.steps||!G.steps.length)return;
   const s=G.steps[i];
@@ -1566,11 +1642,21 @@ function show(){
   document.getElementById('im').src=s.screenshot||'';
   const cx=(s.clickXRatio||0.5)*100,cy=(s.clickYRatio||0.5)*100;
   const dt=document.getElementById('dt');dt.style.left=cx+'%';dt.style.top=cy+'%';
+  const cb=document.getElementById('cb');
+  if(s.calloutText&&s.calloutText.trim()){
+    cb.style.display='block';cb.textContent=s.calloutText;
+    cb.className='cb'+(s.calloutTone==='warn'?' warn':s.calloutTone==='ok'?' ok':'');
+    cb.style.left=(cx>62?Math.max(6,cx-30):Math.min(68,cx+5))+'%';
+    cb.style.top=(cy>72?Math.max(8,cy-16):Math.min(78,cy+6))+'%';
+  }else{cb.style.display='none';}
   const zl=document.getElementById('zl');zl.style.transformOrigin=cx+'% '+cy+'%';zl.style.transform='scale('+(s.zoom||1.75)+')';
   document.getElementById('bl').innerHTML=(s.blurRects||[]).map(function(r){return '<div class="blur" style="left:'+(r.x*100)+'%;top:'+(r.y*100)+'%;width:'+(r.w*100)+'%;height:'+(r.h*100)+'%"></div>';}).join('');
   document.getElementById('pg').textContent=(i+1)+' / '+G.steps.length;
+  document.getElementById('pf').style.width=(((i+1)/G.steps.length)*100)+'%';
 }
 function go(d){if(!G.steps||!G.steps.length)return;i=(i+d+G.steps.length)%G.steps.length;show();}
+function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);document.getElementById('btnTheme').textContent='Theme: '+(n==='dark'?'Dark':'Light');}
+function togglePlay(){const b=document.getElementById('btnAuto');if(tm){clearInterval(tm);tm=null;b.textContent='▶ Auto-Play';return;}b.textContent='■ Stop';tm=setInterval(function(){go(1);},1800);}
 window.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1);});
 show();
 </script></body></html>`;
@@ -1838,6 +1924,27 @@ document.getElementById("inp-step-title").addEventListener("input", async (e) =>
   currentGuide.steps[activeStepIdx].actionTitle = e.target.value;
   await persistVault();
   renderStage();
+});
+
+document.getElementById("inp-callout")?.addEventListener("input", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) return;
+  currentGuide.steps[activeStepIdx].calloutText = e.target.value;
+  await persistVault();
+  renderStage();
+});
+
+document.getElementById("sel-callout-tone")?.addEventListener("change", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) return;
+  currentGuide.steps[activeStepIdx].calloutTone = e.target.value;
+  await persistVault();
+  renderStage();
+});
+
+document.getElementById("sel-player-theme")?.addEventListener("change", async (e) => {
+  if (!currentGuide) return;
+  currentGuide.playerTheme = e.target.value;
+  await persistVault();
+  showToast(`Export player theme set to ${e.target.value === "dark" ? "Studio Optical Dark" : "Braun Warm Light"}`);
 });
 
 document.getElementById("inp-zoom").addEventListener("input", async (e) => {

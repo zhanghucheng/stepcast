@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "StepCast — 1-Click Auto-Zoom SOP & Bug Replay Recorder",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Click through any workflow once to auto-generate interactive zoomed step-by-step guides, bug repros, and redacted SOPs in seconds.",
   "permissions": [
     "activeTab",

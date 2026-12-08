@@ -432,7 +432,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
           };
           window.STEPCAST_NATIVE = {
             platform: "macos",
-            version: "0.5.0",
+            version: "0.6.0",
             invoke: function(action, payload) {
               return new Promise(function(resolve) {
                 const id = seq++;
@@ -962,7 +962,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     @objc private func showAboutAlert() {
         let alert = NSAlert()
         alert.messageText = "StepCast Desktop Studio"
-        alert.informativeText = "Version 0.5.0 (Universal macOS Native)\n\nLocal-first interactive SOP & bug-repro recorder with drag-to-redact privacy masks, offline auto-zoom GIF/WebM export, template variables & Pro white-label branding."
+        alert.informativeText = "Version 0.6.0 (Universal macOS Native)\n\nLocal-first interactive SOP & bug-repro recorder with callout annotations, dark/light interactive player, drag-to-redact masks, offline GIF/WebM export & Pro white-label branding."
         alert.alertStyle = .informational
         alert.runModal()
     }

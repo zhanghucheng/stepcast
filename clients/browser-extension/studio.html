@@ -426,6 +426,23 @@
     background: var(--brand);
     transform: translate(-50%, -50%);
   }
+  .callout-bubble {
+    position: absolute;
+    max-width: 240px;
+    padding: 6px 10px;
+    border-radius: 3px;
+    background: rgba(20, 20, 19, 0.94);
+    color: #F7F6F2;
+    border-left: 4px solid #DF4618;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .callout-bubble.warn { border-left-color: #DF4618; background: rgba(153, 27, 27, 0.95); }
+  .callout-bubble.ok { border-left-color: #34D399; background: rgba(20, 83, 45, 0.95); }
   .blur-mask {
     position: absolute;
     backdrop-filter: blur(12px);
@@ -759,6 +776,7 @@
               <img id="step-img" alt="Step capture" />
               <div id="blur-container"></div>
               <div class="pulse-dot" id="pulse-dot"></div>
+              <div class="callout-bubble hidden" id="callout-bubble"></div>
             </div>
             <div class="stage-hint" id="stage-hint">Click anywhere on frame to move focus target</div>
             <div class="empty-stage hidden" id="empty-stage">
@@ -786,6 +804,24 @@
       <div class="field">
         <label>Step Instruction</label>
         <input type="text" id="inp-step-title" placeholder="Describe this action..." />
+      </div>
+      <div class="field">
+        <label>Callout Annotation Bubble (optional)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="inp-callout" placeholder="e.g. Confirm live key before saving" style="flex:1;" />
+          <select id="sel-callout-tone" style="padding:6px;border-radius:3px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;">
+            <option value="tip">Tip</option>
+            <option value="warn">Warn</option>
+            <option value="ok">OK</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Interactive Player Theme</label>
+        <select id="sel-player-theme" style="width:100%;padding:6px 8px;border-radius:3px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:700;">
+          <option value="light">Braun Warm Light (Default)</option>
+          <option value="dark">Studio Optical Dark</option>
+        </select>
       </div>
       <div class="field">
         <label>Optical Zoom (<span id="lbl-zoom">1.85x</span>)</label>
