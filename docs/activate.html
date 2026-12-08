@@ -194,7 +194,7 @@
       <a href="./index.html">Home</a>
       <a href="./web-studio.html">Web Studio</a>
       <a href="./index.html#bay-pricing">Pricing</a>
-      <a class="btn pri" style="padding:7px 12px;font-size:12.5px;" href="https://github.com/zhanghucheng/stepcast/releases/tag/v0.6.0">Download v0.6.0</a>
+      <a class="btn pri" style="padding:7px 12px;font-size:12.5px;" href="https://github.com/zhanghucheng/stepcast/releases/tag/v0.7.0">Download v0.7.0</a>
     </nav>
   </header>
 
@@ -276,7 +276,8 @@
       const checkoutId = params.get("checkout_id") || "";
       const signature = params.get("signature") || "";
       const legacyToken = params.get("t") || "";
-      const planParam = (params.get("plan") || "monthly").toUpperCase() === "ANNUAL" ? "ANNUAL" : "MONTHLY";
+      const rawPlan = (params.get("plan") || "monthly").toUpperCase();
+      const planParam = rawPlan === "LIFETIME" ? "LIFETIME" : rawPlan === "ANNUAL" ? "ANNUAL" : "MONTHLY";
 
       // Clean sensitive redirect params from address bar immediately
       if (location.search) {

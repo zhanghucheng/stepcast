@@ -51,9 +51,10 @@ describe("StepCast License Worker v1.1.0", () => {
     expect(await robots.text()).toContain("Disallow: /");
   });
 
-  test("resolves plan from flat and nested Creem license payloads", () => {
+  test("resolves plan from flat and nested Creem license payloads including $29 Lifetime", () => {
     expect(resolvePlanFromLicense({ product_id: "prod_7aJxnSBIOpraZokmy5pLmj" })).toBe("MONTHLY");
     expect(resolvePlanFromLicense({ license: { product_id: "prod_4Y7MW1neqOYemz5t0zA04G" } })).toBe("ANNUAL");
+    expect(resolvePlanFromLicense({ product_id: "prod_4yBJP9nwticGY76AgEbrUd" })).toBe("LIFETIME");
     expect(resolvePlanFromLicense({ status: "active" })).toBe("PRO");
     expect(resolvePlanFromLicense({ product_id: "prod_unrelated_other_app" })).toBeNull();
   });
@@ -67,7 +68,7 @@ describe("StepCast License Worker v1.1.0", () => {
     expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://stepcast.meloza.app");
     const json = await res.json();
     expect(json.ok).toBe(true);
-    expect(json.version).toBe("1.1.0");
+    expect(json.version).toBe("1.2.0");
 
     const badPreflight = await worker.fetch(
       new Request("https://license.meloza.app/api/v1/license/activate", {

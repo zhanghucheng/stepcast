@@ -6,6 +6,8 @@ const PRO_COMMITMENT_SHA256 = "c91a885d39aee5d3a16a055cf792c47639141b0ae328f0a5b
 const LICENSE_API_BASE = "https://license.meloza.app";
 const REVALIDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+const FREE_MAX_GUIDES = 3;
+const FREE_MAX_STEPS = 5;
 
 /* ---------- Native Bridge Detection ---------- */
 const NativeBridge = (() => {
@@ -611,16 +613,59 @@ async function refreshPermissions() {
   } catch (_) {}
 }
 
+function isProActive() {
+  return Boolean(proLicense?.active);
+}
+
+function countUserGuides() {
+  return vault.filter((g) => !String(g?.id || "").startsWith("sc_sample_")).length;
+}
+
+function openProModal(featureTitle, reasonDesc) {
+  const backdrop = document.getElementById("pro-modal-backdrop");
+  const titleEl = document.getElementById("pro-modal-title");
+  const descEl = document.getElementById("pro-modal-desc");
+  if (!backdrop) {
+    showToast(`${featureTitle} — Upgrade to StepCast Pro ($29 Lifetime or $9/mo).`);
+    return;
+  }
+  if (titleEl) titleEl.textContent = featureTitle || "Unlock StepCast Pro";
+  if (descEl && reasonDesc) descEl.textContent = reasonDesc;
+  backdrop.classList.remove("hidden");
+}
+
+function closeProModal() {
+  document.getElementById("pro-modal-backdrop")?.classList.add("hidden");
+}
+
 function updateLicenseUi() {
   const el = document.getElementById("lic-status");
-  if (!el) return;
-  if (proLicense?.active) {
-    el.textContent = `PRO (${proLicense.plan})`;
-    el.classList.add("pro");
-  } else {
-    el.textContent = "Free Edition";
-    el.classList.remove("pro");
+  const quotaEl = document.getElementById("quota-pill");
+  const active = isProActive();
+  document.body.classList.toggle("is-pro", active);
+  if (el) {
+    if (active) {
+      el.textContent = `PRO (${proLicense.plan || "PRO"})`;
+      el.classList.add("pro");
+    } else {
+      el.textContent = "Free Edition";
+      el.classList.remove("pro");
+    }
   }
+  if (quotaEl) {
+    if (active) {
+      quotaEl.textContent = "PRO · Unlimited SOPs & All Export Formats";
+      quotaEl.style.color = "#1E7A45";
+      quotaEl.style.borderColor = "#A7D7BA";
+    } else {
+      const used = countUserGuides();
+      const curSteps = currentGuide?.steps?.length || 0;
+      quotaEl.textContent = `Free: ${used}/${FREE_MAX_GUIDES} SOPs · ${curSteps}/${FREE_MAX_STEPS} steps`;
+      quotaEl.style.color = "";
+      quotaEl.style.borderColor = "";
+    }
+  }
+  renderBrandKitUi();
 }
 
 function renderTagFilterBar() {
@@ -716,6 +761,7 @@ function renderStage() {
   const chips = document.getElementById("step-chips");
 
   if (!currentGuide) return;
+  updateLicenseUi();
   document.getElementById("guide-title").value = currentGuide.title || "";
   const tagsInput = document.getElementById("guide-tags");
   if (tagsInput && document.activeElement !== tagsInput) {
@@ -824,6 +870,7 @@ function renderStage() {
   renderTemplateVarsPanel();
   renderBrandKitUi();
   renderDiagnosticsPanel();
+  updateLicenseUi();
 }
 
 function getGuideDiagnostics(guide) {
@@ -1573,13 +1620,18 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
   const diagTotal = diag.consoleLogs.length + diag.failedRequests.length;
   const diagHtml = diagTotal === 0
     ? ""
-    : `<details style="margin-top:14px;background:#1C1C1A;color:#EAE9E3;border:1px solid #141413;border-radius:3px;padding:10px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;">
-        <summary style="cursor:pointer;font-weight:700;color:#DF4618;">Dev Bug-Repro Diagnostics (${diag.failedRequests.length} failed APIs · ${diag.consoleLogs.length} console events)</summary>
-        <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
-          ${diag.failedRequests.map((r) => `<div><strong>HTTP ${escapeHtml(r.status)}</strong> ${escapeHtml(r.method)} ${escapeHtml(r.url)} (${escapeHtml(r.durationMs || 0)}ms)</div>`).join("")}
-          ${diag.consoleLogs.map((l) => `<div><strong>${escapeHtml((l.level || "ERROR").toUpperCase())}</strong> ${escapeHtml(l.message)}</div>`).join("")}
-        </div>
-      </details>`;
+    : isPro
+      ? `<details style="margin-top:14px;background:#1C1C1A;color:#EAE9E3;border:1px solid #141413;border-radius:3px;padding:10px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;">
+          <summary style="cursor:pointer;font-weight:700;color:#DF4618;">Dev Bug-Repro Diagnostics (${diag.failedRequests.length} failed APIs · ${diag.consoleLogs.length} console events)</summary>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+            ${diag.failedRequests.map((r) => `<div><strong>HTTP ${escapeHtml(r.status)}</strong> ${escapeHtml(r.method)} ${escapeHtml(r.url)} (${escapeHtml(r.durationMs || 0)}ms)</div>`).join("")}
+            ${diag.consoleLogs.map((l) => `<div><strong>${escapeHtml((l.level || "ERROR").toUpperCase())}</strong> ${escapeHtml(l.message)}</div>`).join("")}
+          </div>
+        </details>`
+      : `<div style="margin-top:14px;background:#1C1C1A;color:#EAE9E3;border:1px solid #141413;border-radius:3px;padding:10px 14px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span><strong>Dev Diagnostics Captured (${diagTotal} events)</strong> — Upgrade to StepCast Pro ($29 Lifetime) to include full Console &amp; API traces in exports.</span>
+          <a href="https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd" target="_blank" rel="noopener" style="color:#DF4618;font-weight:800;text-decoration:none;">Unlock Pro →</a>
+        </div>`;
   const viralFooter = isPro
     ? ""
     : `<div style="margin-top:18px;padding:12px 16px;border-radius:3px;background:#E1E0D8;border:1px solid #141413;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -2039,7 +2091,8 @@ document.getElementById("btn-del-step").addEventListener("click", async () => {
 });
 
 document.getElementById("btn-new-guide").addEventListener("click", async () => {
-  await window.stepcastCreateNewGuide("New SOP Guide (" + new Date().toLocaleTimeString() + ")");
+  const newId = await window.stepcastCreateNewGuide("New SOP Guide (" + new Date().toLocaleTimeString() + ")");
+  if (!newId) return;
   renderStage();
   showToast("Created new empty SOP guide");
 });
@@ -2114,10 +2167,17 @@ document.getElementById("perm-ax")?.addEventListener("click", async () => {
   refreshPermissions();
 });
 
-/* Export Poster PNG (High-Res Steps + Optical Zoom Loupe) */
+/* Export Poster PNG (High-Res Steps + Optical Zoom Loupe — Pro) */
 document.getElementById("btn-export-png")?.addEventListener("click", async (e) => {
   if (!currentGuide || !currentGuide.steps.length) {
     showToast("Add at least 1 step before exporting a poster.");
+    return;
+  }
+  if (!isProActive()) {
+    openProModal(
+      "Unlock 1280px High-Res Poster PNG Export",
+      "Export numbered multi-step SOP posters with automatic 2.0× optical zoom loupes and zero StepCast watermark — pay once ($29 Lifetime) or $9/mo."
+    );
     return;
   }
   const btn = e.currentTarget;
@@ -2161,10 +2221,17 @@ document.getElementById("btn-export-png")?.addEventListener("click", async (e) =
   }
 });
 
-/* Export Printable PDF */
+/* Export Printable PDF (Pro) */
 document.getElementById("btn-export-pdf")?.addEventListener("click", async () => {
   if (!currentGuide || !currentGuide.steps.length) {
     showToast("Add at least 1 step before exporting PDF.");
+    return;
+  }
+  if (!isProActive()) {
+    openProModal(
+      "Unlock Vector PDF Guide Export",
+      "Generate clean print-ready and client-deliverable PDF playbooks with your own brand header — pay once ($29 Lifetime) or $9/mo."
+    );
     return;
   }
   const slug =
@@ -2237,10 +2304,17 @@ document.getElementById("btn-export-html").addEventListener("click", async () =>
   showToast(`Downloaded ${filename}`);
 });
 
-/* Export Auto-Zoom Animated GIF (v0.5.0) */
+/* Export Auto-Zoom Animated GIF (v0.5.0 — Pro) */
 document.getElementById("btn-export-gif")?.addEventListener("click", async (e) => {
   if (!currentGuide || !currentGuide.steps.length) {
     showToast("Add at least 1 step before exporting GIF.");
+    return;
+  }
+  if (!isProActive()) {
+    openProModal(
+      "Unlock Auto-Zoom GIF89a Export",
+      "Encode looping smooth-zoom GIF demos locally for GitHub PRs, Linear, Slack, and X — pay once ($29 Lifetime) or $9/mo."
+    );
     return;
   }
   const btn = e.currentTarget;
@@ -2291,10 +2365,17 @@ document.getElementById("btn-export-gif")?.addEventListener("click", async (e) =
   }
 });
 
-/* Export Auto-Zoom WebM Video (v0.3.0) */
+/* Export Auto-Zoom WebM Video (v0.3.0 — Pro) */
 document.getElementById("btn-export-webm")?.addEventListener("click", async (e) => {
   if (!currentGuide || !currentGuide.steps.length) {
     showToast("Add at least 1 step before exporting WebM video.");
+    return;
+  }
+  if (!isProActive()) {
+    openProModal(
+      "Unlock 1280×800 Auto-Zoom WebM Video Export",
+      "Render silky 30fps Ken-Burns auto-zoom walkthrough videos locally on your machine — pay once ($29 Lifetime) or $9/mo."
+    );
     return;
   }
   const btn = e.currentTarget;
@@ -2434,18 +2515,25 @@ document.getElementById("btn-export-md").addEventListener("click", async (e) => 
   });
   const diag = getGuideDiagnostics(currentGuide);
   if (diag.failedRequests.length || diag.consoleLogs.length) {
-    lines.push("## Dev Diagnostics (Auto-Captured)", "");
-    if (diag.failedRequests.length) {
-      lines.push("| Status | Method | Endpoint | Duration |", "| :---: | :---: | :--- | :---: |");
-      diag.failedRequests.forEach((r) => {
-        lines.push(`| **${r.status || "ERR"}** | \`${r.method}\` | \`${r.url}\` | ${r.durationMs || 0}ms |`);
-      });
-      lines.push("");
-    }
-    if (diag.consoleLogs.length) {
-      lines.push("```text");
-      diag.consoleLogs.forEach((l) => lines.push(`[${l.at || "--:--:--"}] ${(l.level || "ERROR").toUpperCase()}: ${l.message}`));
-      lines.push("```", "");
+    if (isProActive()) {
+      lines.push("## Dev Diagnostics (Auto-Captured)", "");
+      if (diag.failedRequests.length) {
+        lines.push("| Status | Method | Endpoint | Duration |", "| :---: | :---: | :--- | :---: |");
+        diag.failedRequests.forEach((r) => {
+          lines.push(`| **${r.status || "ERR"}** | \`${r.method}\` | \`${r.url}\` | ${r.durationMs || 0}ms |`);
+        });
+        lines.push("");
+      }
+      if (diag.consoleLogs.length) {
+        lines.push("```text");
+        diag.consoleLogs.forEach((l) => lines.push(`[${l.at || "--:--:--"}] ${(l.level || "ERROR").toUpperCase()}: ${l.message}`));
+        lines.push("```", "");
+      }
+    } else {
+      lines.push(
+        `> *${diag.failedRequests.length} failed API requests & ${diag.consoleLogs.length} console errors captured — upgrade to [StepCast Pro ($29 Lifetime)](https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd) to export full Dev Bug-Repro diagnostics.*`,
+        ""
+      );
     }
   }
   if (!proLicense?.active) {
@@ -2537,6 +2625,63 @@ document.getElementById("lnk-subscribe")?.addEventListener("click", (e) => {
   }
 });
 
+document.getElementById("lnk-lifetime")?.addEventListener("click", (e) => {
+  if (NativeBridge.isNative()) {
+    e.preventDefault();
+    openExternalUrl(e.currentTarget.href);
+  }
+});
+
+["modal-lnk-lifetime", "modal-lnk-monthly", "modal-lnk-annual"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("click", (e) => {
+    if (NativeBridge.isNative()) {
+      e.preventDefault();
+      openExternalUrl(e.currentTarget.href);
+    }
+  });
+});
+
+document.getElementById("btn-close-pro-modal")?.addEventListener("click", closeProModal);
+document.getElementById("pro-modal-backdrop")?.addEventListener("click", (e) => {
+  if (e.target.id === "pro-modal-backdrop") closeProModal();
+});
+
+document.getElementById("modal-btn-activate")?.addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  const val = document.getElementById("modal-inp-lic")?.value || "";
+  const msg = document.getElementById("modal-lic-msg");
+  const oldTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  try {
+    const check = await verifyProLicenseKey(val);
+    if (!check.valid) {
+      if (msg) {
+        msg.style.color = "#B91C1C";
+        msg.textContent = check.error || "Invalid license key.";
+      }
+      return;
+    }
+    proLicense = {
+      active: true,
+      mode: check.mode || "offline",
+      key: check.key || undefined,
+      instanceId: check.instanceId || undefined,
+      plan: check.plan,
+      expiresAt: check.expiresAt || null,
+      activatedAt: check.activatedAt,
+      lastValidatedAt: check.lastValidatedAt || check.activatedAt,
+    };
+    await StorageAdapter.save({ stepcast_pro_license: proLicense });
+    updateLicenseUi();
+    closeProModal();
+    showToast(`StepCast Pro (${check.plan}) unlocked! All exports & unlimited SOPs active.`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldTxt;
+  }
+});
+
 /* ---------- Native Hooks Called by macOS / Windows Host ---------- */
 window.stepcastSetRecordingState = function (active, stepCount) {
   isRecording = Boolean(active);
@@ -2553,6 +2698,13 @@ window.stepcastSetRecordingState = function (active, stepCount) {
 };
 
 window.stepcastCreateNewGuide = async function (title) {
+  if (!isProActive() && countUserGuides() >= FREE_MAX_GUIDES) {
+    openProModal(
+      `Free Limit Reached (${FREE_MAX_GUIDES} SOP Playbooks)`,
+      `Starter Free includes up to ${FREE_MAX_GUIDES} saved SOP playbooks. Upgrade once ($29 Lifetime) or $9/mo for unlimited playbooks, unlimited steps, and all Pro exports.`
+    );
+    return null;
+  }
   const g = {
     id: "sc_desk_" + Date.now().toString(36),
     title: title || "Desktop SOP (" + new Date().toLocaleTimeString() + ")",
@@ -2570,7 +2722,15 @@ window.stepcastCreateNewGuide = async function (title) {
 
 window.stepcastAddCapturedStep = async function (dataUrl, cx, cy, label) {
   if (!currentGuide || currentGuide.id.startsWith("sc_sample_")) {
-    await window.stepcastCreateNewGuide("Desktop SOP (" + new Date().toLocaleDateString() + ")");
+    const newId = await window.stepcastCreateNewGuide("Desktop SOP (" + new Date().toLocaleDateString() + ")");
+    if (!newId) return 0;
+  }
+  if (!isProActive() && currentGuide.steps.length >= FREE_MAX_STEPS) {
+    openProModal(
+      `Free Limit Reached (${FREE_MAX_STEPS} Steps per SOP)`,
+      `Starter Free supports up to ${FREE_MAX_STEPS} steps per guide. Upgrade once ($29 Lifetime) or $9/mo for unlimited steps and GIF/WebM/PNG/PDF exports.`
+    );
+    return currentGuide.steps.length;
   }
   const idx = currentGuide.steps.length + 1;
   currentGuide.steps.push({

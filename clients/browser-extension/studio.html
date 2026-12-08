@@ -266,6 +266,87 @@
     padding: 4px 10px;
     font-size: 12px;
   }
+  .pro-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: var(--brand);
+    color: #fff;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+  }
+  body.is-pro .pro-tag { display: none; }
+  .pro-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 20, 19, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1200;
+  }
+  .pro-modal {
+    width: 100%;
+    max-width: 520px;
+    background: var(--panel);
+    border: 2px solid var(--ink);
+    border-left: 6px solid var(--brand);
+    border-radius: 4px;
+    padding: 22px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .pro-modal h2 {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    margin: 4px 0 8px;
+  }
+  .pro-modal ul {
+    margin: 12px 0 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .pro-cta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pro-cta-life {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 3px;
+    background: var(--brand);
+    color: #fff;
+    border: 1.5px solid var(--ink);
+    font-weight: 800;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .pro-cta-life:hover { background: #C83C12; }
+  .pro-cta-sub-row {
+    display: flex;
+    gap: 8px;
+  }
+  .pro-cta-sub-row a {
+    flex: 1;
+    justify-content: center;
+  }
+  .quota-pill {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 700;
+  }
 
   /* Main 3-Column Studio Grid */
   .layout {
@@ -715,10 +796,10 @@
       <button id="btn-demo">Sample SOP</button>
       <button id="btn-share-link">Share Link</button>
       <button id="btn-export-md">Issue MD</button>
-      <button id="btn-export-png">Poster PNG</button>
-      <button id="btn-export-gif">Auto-Zoom GIF</button>
-      <button id="btn-export-webm">WebM</button>
-      <button id="btn-export-pdf">PDF</button>
+      <button id="btn-export-png">Poster PNG <span class="pro-tag">PRO</span></button>
+      <button id="btn-export-gif">Auto-Zoom GIF <span class="pro-tag">PRO</span></button>
+      <button id="btn-export-webm">WebM <span class="pro-tag">PRO</span></button>
+      <button id="btn-export-pdf">PDF <span class="pro-tag">PRO</span></button>
       <button class="primary" id="btn-export-html">Export HTML</button>
     </div>
   </header>
@@ -732,6 +813,7 @@
       <button id="btn-new-guide">New SOP</button>
     </div>
     <div class="status-strip">
+      <span id="quota-pill" class="quota-pill">Free: 0/3 SOPs · 5 steps max</span>
       <span id="status-text">Ready — capture screen or click image to set optical focus</span>
       <span id="perm-screen" class="perm-pill hidden" title="Screen Recording permission">
         <span class="perm-dot"></span><span id="perm-screen-lbl">Screen Permission</span>
@@ -897,16 +979,51 @@
       <div class="lic-box">
         <div style="font-weight:700;margin-bottom:5px;">StepCast Pro License</div>
         <p style="color:var(--muted);margin-bottom:8px;">
-          Free exports include a StepCast colophon. Upgrade to Pro ($9/mo or $69/yr) to remove attribution watermarks.
+          Free includes up to 3 SOPs (5 steps each) + HTML/Markdown. Upgrade once for <strong>$29 Lifetime</strong> (or $9/mo) to unlock unlimited SOPs, GIF/WebM/PNG/PDF exports, Dev Bug-Repro &amp; white-label branding.
         </p>
         <input type="text" id="inp-lic" placeholder="Enter Creem License Key (or SC1-...)" style="width:100%;padding:7px 9px;border-radius:3px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);margin-bottom:8px;font-size:13px;" />
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button id="btn-activate" class="primary" style="flex:1;justify-content:center;">Activate Key</button>
-          <a id="lnk-subscribe" class="btn-link" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" target="_blank" rel="noopener">Subscribe</a>
+          <a id="lnk-lifetime" class="btn-link" style="background:#DF4618;color:#fff;" href="https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd" target="_blank" rel="noopener">$29 Lifetime</a>
+          <a id="lnk-subscribe" class="btn-link" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" target="_blank" rel="noopener">$9/mo</a>
         </div>
         <div id="lic-msg" style="margin-top:6px;font-size:12.5px;font-weight:700;"></div>
       </div>
     </aside>
+  </div>
+
+  <div id="pro-modal-backdrop" class="pro-modal-backdrop hidden">
+    <div class="pro-modal" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:ui-monospace,monospace;font-size:11px;font-weight:800;color:var(--brand);letter-spacing:0.08em;">STEPCAST PRO UPGRADE</span>
+        <button id="btn-close-pro-modal" class="sm">✕ Close</button>
+      </div>
+      <h2 id="pro-modal-title">Unlock Full Local Pro Exports</h2>
+      <p id="pro-modal-desc" style="font-size:13.5px;color:var(--muted);">
+        Pay once ($29 Lifetime, no subscription required) or subscribe ($9/mo) to unlock commercial exports and unlimited SOPs on up to 5 devices.
+      </p>
+      <ul>
+        <li><strong>Unlimited SOP Playbooks &amp; Steps</strong> (Free limit: 3 SOPs, 5 steps/guide)</li>
+        <li><strong>Auto-Zoom GIF89a, WebM Video, 1280px Poster PNG &amp; Vector PDF</strong></li>
+        <li><strong>White-Label Custom Brand Kit</strong> + zero StepCast watermark</li>
+        <li><strong>Dev Bug-Repro Diagnostics</strong> &amp; <code>{{variable}}</code> template export</li>
+      </ul>
+      <div class="pro-cta-stack">
+        <a id="modal-lnk-lifetime" class="pro-cta-life" href="https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd" target="_blank" rel="noopener">
+          <span>Pay Once, Own Forever — Pro Lifetime</span>
+          <span>$29 one-time →</span>
+        </a>
+        <div class="pro-cta-sub-row">
+          <a id="modal-lnk-monthly" class="btn-link" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" target="_blank" rel="noopener">Pro Monthly ($9/mo)</a>
+          <a id="modal-lnk-annual" class="btn-link" href="https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G" target="_blank" rel="noopener">Pro Annual ($69/yr)</a>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:6px;">
+        <input type="text" id="modal-inp-lic" placeholder="Already paid? Paste your Creem License Key here..." style="flex:1;padding:7px 9px;border-radius:3px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font-size:12.5px;" />
+        <button id="modal-btn-activate" class="primary sm">Activate</button>
+      </div>
+      <div id="modal-lic-msg" style="margin-top:6px;font-size:12px;font-weight:700;"></div>
+    </div>
   </div>
 
   <div id="print-sheet"></div>

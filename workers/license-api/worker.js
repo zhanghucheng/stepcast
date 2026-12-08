@@ -14,6 +14,7 @@
 const STEPCAST_PRODUCTS = {
   prod_7aJxnSBIOpraZokmy5pLmj: "MONTHLY",
   prod_4Y7MW1neqOYemz5t0zA04G: "ANNUAL",
+  prod_4yBJP9nwticGY76AgEbrUd: "LIFETIME",
 };
 
 const CREEM_BASE = "https://api.creem.io/v1";
@@ -124,6 +125,7 @@ export function resolvePlanFromLicense(data) {
   if (pid && STEPCAST_PRODUCTS[pid]) return STEPCAST_PRODUCTS[pid];
   const name = String(lic?.product?.name || data?.product?.name || "").toLowerCase();
   if (name.includes("stepcast")) {
+    if (name.includes("lifetime") || name.includes("one-time")) return "LIFETIME";
     return name.includes("annual") || name.includes("year") ? "ANNUAL" : "MONTHLY";
   }
   // If Creem response omits product metadata on validate/activate, do not falsely reject active StepCast keys
@@ -254,7 +256,7 @@ async function handleCheckoutVerify(request, env) {
 
   return jsonResponse(request, {
     valid: true,
-    plan: plan === "ANNUAL" ? "ANNUAL" : "MONTHLY",
+    plan: plan === "LIFETIME" ? "LIFETIME" : plan === "ANNUAL" ? "ANNUAL" : "MONTHLY",
     checkoutId,
     licenseKey,
     emailDelivered: true,
@@ -299,7 +301,7 @@ export default {
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
-      return jsonResponse(request, { ok: true, service: "stepcast-license-api", version: "1.1.0" });
+      return jsonResponse(request, { ok: true, service: "stepcast-license-api", version: "1.2.0" });
     }
     if (url.pathname === "/api/v1/license/activate" && request.method === "POST") {
       return handleActivate(request, env);
