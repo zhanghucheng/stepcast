@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub, Linear &amp; Jira Bug Repro Guide Generator — 15s Visual Repro Steps | StepCast v0.8.0</title>
+  <meta name="description" content="Turn 15 seconds of clicking into annotated visual bug repro steps for GitHub Issues, Linear &amp; Jira with StepCast v0.8.0: 1.85x optical zoom, on-device PII blur, Callout bubbles &amp; offline Markdown/GIF89a/HTML export. $0 free or $29 lifetime." />
+  <link rel="canonical" href="https://stepcast.meloza.app/github-linear-jira-bug-repro-guide-generator.html" />
+  <style>
+:root {
+  --bg: #EAE9E3; --panel: #F7F6F2; --recess: #E1E0D8; --border: #BEBDB4;
+  --ink: #141413; --muted: #4E4D48; --accent: #C9360C; --accent-h: #AE2D08; --ok: #1E7A45;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 72px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; background: var(--panel); border: 1px solid var(--ink); margin-bottom: 28px; }
+.logo { font-weight: 800; font-size: 1.22rem; color: var(--ink); letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+nav { display: flex; gap: 15px; flex-wrap: wrap; align-items: center; font-size: 0.9rem; font-weight: 600; }
+nav a { color: var(--muted); }
+nav a:hover { color: var(--ink); text-decoration: none; }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; background: var(--panel); border: 1px solid var(--ink); margin-bottom: 12px; }
+.hero { background: var(--panel); border: 1px solid var(--ink); padding: 32px 28px; margin-bottom: 24px; }
+h1 { font-size: clamp(1.8rem, 3.6vw, 2.65rem); line-height: 1.14; letter-spacing: -0.025em; margin-bottom: 12px; }
+.sub { color: var(--muted); font-size: 1.05rem; max-width: 840px; margin-bottom: 20px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 11px 18px; font-weight: 700; font-size: 0.92rem; border: 1px solid var(--ink); background: var(--panel); color: var(--ink); border-radius: 3px; cursor: pointer; }
+.btn:hover { background: var(--recess); text-decoration: none; }
+.btn.pri { background: var(--accent); color: #fff; border-color: var(--ink); }
+.btn.pri:hover { background: var(--accent-h); }
+.btn.dark { background: var(--ink); color: var(--panel); }
+.section { background: var(--panel); border: 1px solid var(--border); padding: 26px; margin-bottom: 22px; }
+.section h2 { font-size: 1.35rem; margin-bottom: 14px; letter-spacing: -0.015em; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; background: var(--recess); }
+.win { color: var(--ok); font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
+.tier { background: var(--bg); border: 1px solid var(--ink); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.tier.pro { background: #fff; border: 2px solid var(--accent); }
+.price { font-size: 2rem; font-weight: 800; margin: 8px 0; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-item h3 { font-size: 1rem; margin-bottom: 5px; }
+.faq-item p { color: var(--muted); font-size: 0.93rem; }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; color: var(--muted); }
+</style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "StepCast", "softwareVersion": "0.8.0", "operatingSystem": "macOS 13+, Windows 10/11, Chrome, Edge, Brave, Firefox", "applicationCategory": "DeveloperApplication", "url": "https://stepcast.meloza.app/github-linear-jira-bug-repro-guide-generator.html", "downloadUrl": "https://github.com/zhanghucheng/stepcast/releases/download/v0.8.0/StepCast-macOS-v0.8.0.dmg", "offers": [{"@type": "Offer", "name": "StepCast Free Starter", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "StepCast Pro Lifetime (One-Time)", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd"}, {"@type": "Offer", "name": "StepCast Pro Monthly", "price": "9.00", "priceCurrency": "USD", "url": "https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj"}, {"@type": "Offer", "name": "StepCast Pro Annual", "price": "69.00", "priceCurrency": "USD", "url": "https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does StepCast create bug repro steps for GitHub Issues, Linear, and Jira without cloud uploads?", "acceptedAnswer": {"@type": "Answer", "text": "Record the bug once on macOS, Windows, or Chrome/Firefox. StepCast v0.8.0 captures every click with 1.85x optical zoom and numbered click rings, blurs API tokens and customer PII on-device via Drag-to-Redact, and exports paste-ready Markdown, 1280px Loupe Poster PNGs, offline GIF89a animations, and standalone HTML repro bundles."}}, {"@type": "Question", "name": "Why buy StepCast Pro Lifetime ($29 one-time) instead of per-seat bug reporting SaaS?", "acceptedAnswer": {"@type": "Answer", "text": "Cloud bug capture tools like Jam.dev, Marker.io, and BirdEatsBug charge $15–$59 per seat every month and host your internal staging screenshots on external servers. StepCast is local-first, MIT open-source at its core, and offers a $29 one-time Lifetime Pro license (or $9/mo / $69/yr) with zero per-seat tax and full White-Label Brand Kit."}}]}</script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="./index.html"><span class="dot"></span>StepCast <span style="font-weight:500;font-size:0.82rem;color:var(--muted);">v0.8.0</span></a>
+      <nav>
+        <a href="./web-studio.html">Live Web Studio</a>
+        <a href="./jam-dev-alternative.html">vs Jam.dev</a>
+        <a href="./birdeatsbug-marker-io-alternative.html">vs Marker.io</a>
+        <a href="./scribehow-alternative.html">vs Scribe</a>
+        <a href="./index.html#bay-pricing">Pricing ($29 Lifetime)</a>
+        <a class="btn pri" style="padding:7px 13px;font-size:0.84rem;" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.8.0/StepCast-macOS-v0.8.0.dmg">Download v0.8.0</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <span class="pill">StepCast v0.8.0 · GitHub Issues, Linear &amp; Jira Visual Bug Repro Generator</span>
+      <h1>Stop Writing 12-Paragraph Bug Reports. Paste a 15-Second Auto-Zoomed Repro Guide Into GitHub, Linear, or Jira.</h1>
+      <p class="sub">Engineers and QA teams lose hours deciphering vague bug tickets and 4-minute Loom videos where nobody can read tiny UI text. StepCast v0.8.0 records your native desktop or browser clicks locally, applies <strong>1.85× optical click-spotlight zoom</strong>, scrubs tokens &amp; customer PII on-device via <strong>Drag-to-Redact</strong>, and exports paste-ready Markdown, 1280px Loupe Poster PNGs, offline <strong>GIF89a</strong> loops, and single-file HTML repros — with zero cloud upload and a <strong>$29 one-time Lifetime</strong> option.</p>
+      <div class="btn-row">
+        <a class="btn pri" href="./web-studio.html">⚡ Try Live Web Studio Free (0 Install) →</a>
+        <a class="btn dark" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.8.0/StepCast-macOS-v0.8.0.dmg"> macOS Universal (.dmg)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.8.0/StepCast-Windows-Setup-v0.8.0.exe">⊞ Windows (.exe)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.8.0/StepCast-Windows-Portable-v0.8.0.zip">📦 Win Portable (.zip)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.8.0/StepCast-Browser-Extension-v0.8.0.zip">🧩 Chrome / Edge (.zip)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.8.0/StepCast-Firefox-Extension-v0.8.0.zip">🦊 Firefox (.zip)</a>
+      </div>
+      <p style="margin-top:12px;font-size:0.83rem;color:var(--muted);">Local-first MIT open-source core · Native Swift/AppKit macOS + Win32 Windows + MV3 Browser Extensions · Pro Lifetime $29 one-time or $9/mo.</p>
+    </section>
+
+    <section class="section">
+      <h2>Manual Ticket Screenshots vs Cloud Bug SaaS vs StepCast v0.8.0</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Engineering &amp; QA Need</th><th>Cloud Bug Tools (Jam / Marker / Loom)</th><th>StepCast v0.8.0</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Staging &amp; Token Privacy</strong></td><td>Uploads internal staging DOM &amp; screenshots to third-party SaaS clouds</td><td class="win">100% local-first capture + auto PII blur + custom Drag-to-Redact boxes</td></tr>
+            <tr><td><strong>Readable Step Focus</strong></td><td>Full-screen 4K videos where buttons are unreadable in Jira/Linear</td><td class="win">1.85× optical loupe zoom + numbered click rings + draggable Callout bubbles</td></tr>
+            <tr><td><strong>GitHub / Linear / Jira Paste</strong></td><td>External hosted links that expire or hit paywalls when seats lapse</td><td class="win">Native Markdown, 1280px Poster PNG, offline GIF89a &amp; standalone HTML player</td></tr>
+            <tr><td><strong>Cross-Surface Capture</strong></td><td>Browser-only extensions miss native macOS/Windows desktop bugs</td><td class="win">Native macOS Swift/AppKit + Windows + Chrome/Edge/Firefox + Web Studio</td></tr>
+            <tr><td><strong>Team Licensing Cost</strong></td><td>$15–$59/seat/mo recurring SaaS tax</td><td class="win">$0 Free Forever · $29 One-Time Lifetime Pro · or $9/mo / $69/yr flat</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <h2>Simple Developer &amp; QA Pricing (One-Time Lifetime Available)</h2>
+      <div class="grid2">
+        <div class="tier">
+          <div>
+            <span class="pill">Starter Edition</span>
+            <div class="price">$0 <span style="font-size:0.9rem;font-weight:500;color:var(--muted);">forever · MIT core</span></div>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">Full macOS, Windows, Chrome &amp; Firefox capture + 1.85× optical zoom + Callout bubbles + Drag-to-Redact + HTML/Markdown/Poster/PDF/GIF89a export.</p>
+          </div>
+          <a class="btn dark" style="justify-content:center;" href="./web-studio.html">Open Free Studio Now →</a>
+        </div>
+        <div class="tier pro">
+          <div>
+            <span class="pill" style="border-color:var(--accent);color:var(--accent);">★ Best Value · One-Time Lifetime License</span>
+            <div class="price">$29 <span style="font-size:0.95rem;font-weight:500;color:var(--muted);">once · or $9/mo / $69/yr</span></div>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">100% watermark-free repro &amp; SOP exports + White-Label Brand Kit + dynamic <code>&#123;&#123;var&#125;&#125;</code> playbooks + instant Creem license key with zero recurring seat fees.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn pri" style="flex:1;justify-content:center;" href="https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd" rel="noopener">Get Pro Lifetime — $29 Once →</a>
+            <a class="btn" style="justify-content:center;" href="https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G" rel="noopener">$69/yr</a>
+            <a class="btn" style="justify-content:center;" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" rel="noopener">$9/mo</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>How does StepCast create bug repro steps for GitHub Issues, Linear, and Jira without cloud uploads?</h3><p>Record the bug once on macOS, Windows, or Chrome/Firefox. StepCast v0.8.0 captures every click with 1.85× optical zoom and numbered click rings, blurs API tokens and customer PII on-device via Drag-to-Redact, and exports paste-ready Markdown, 1280px Loupe Poster PNGs, offline GIF89a animations, and standalone HTML repro bundles.</p></div>
+      <div class="faq-item"><h3>Why buy StepCast Pro Lifetime ($29 one-time) instead of per-seat bug reporting SaaS?</h3><p>Cloud bug capture tools like Jam.dev, Marker.io, and BirdEatsBug charge $15–$59 per seat every month and host your internal staging screenshots on external servers. StepCast is local-first, MIT open-source at its core, and offers a $29 one-time Lifetime Pro license (or $9/mo / $69/yr) with zero per-seat tax and full White-Label Brand Kit.</p></div>
+    </section>
+
+    <footer>
+      <div>© 2026 StepCast (stepcast.meloza.app) · Native Desktop &amp; Browser SOP &amp; Bug Repro Client</div>
+      <div>More comparisons: <a href="./scribehow-alternative.html">vs Scribe</a> · <a href="./jam-dev-alternative.html">vs Jam.dev</a> · <a href="./tango-alternative.html">vs Tango.us</a> · <a href="./screen-studio-alternative.html">vs Screen</a> · <a href="./loom-alternative-sop-guide.html">vs Loom</a> · <a href="./guidde-iorad-alternative.html">vs Guidde</a> · <a href="./supademo-arcade-alternative.html">vs Supademo</a> · <a href="./birdeatsbug-marker-io-alternative.html">vs Bird</a> · <a href="./white-label-client-onboarding-sop-templates.html">Agency SOPs</a> · <a href="./snagit-cleanshot-alternative-step-guides.html">vs Snagit</a> · <a href="./trainual-whale-alternative-sop-documentation.html">vs Trainual</a> · <a href="./intercom-zendesk-help-center-sop-guide-generator.html">Intercom/Zendesk</a> · <a href="./navattic-storylane-alternative.html">vs Navattic</a> · <a href="./folge-komodo-alternative.html">vs Folge</a> · <a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a></div>
+    </footer>
+  </div>
+  <script data-meloza-analytics="stepcast">(function(){try{if(location.protocol!=='https:'||navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|curl|wget|python/i.test(navigator.userAgent||''))return;var s='stepcast',d=new Date(Date.now()+288e5).toISOString().slice(0,10).replace(/-/g,'_'),b='https://abacus.jasoncameron.dev/hit/meloza_analytics_9f4c2e8a/';fetch(b+'pv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});fetch(b+'tot_'+s,{mode:'cors',keepalive:true}).catch(function(){});var k='_mz_uv_'+s+'_'+d;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');fetch(b+'uv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});}}catch(e){}})();</script>
+</body>
+</html>
