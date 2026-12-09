@@ -1634,9 +1634,9 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
         </div>`;
   const viralFooter = isPro
     ? ""
-    : `<div style="margin-top:18px;padding:12px 16px;border-radius:3px;background:#E1E0D8;border:1px solid #141413;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span style="font-size:13px;color:#141413;"><strong>Captured locally with StepCast</strong> — Auto-zoom interactive SOP &amp; bug-repro recorder.</span>
-        <a href="https://stepcast.meloza.app/?utm_source=viral_guide" target="_blank" rel="noopener" style="background:#141413;color:#F7F6F2;padding:7px 13px;border-radius:3px;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:inset 3px 0 0 #DF4618;">Get StepCast Free →</a>
+    : `<div id="vfoot" style="margin-top:18px;padding:12px 16px;border-radius:3px;background:#E1E0D8;border:1px solid #141413;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span id="vfootTxt" style="font-size:13px;color:#141413;"><strong>Captured locally with StepCast</strong> — Auto-zoom interactive SOP &amp; bug-repro recorder.</span>
+        <a id="vfootCta" href="https://stepcast.meloza.app/web-studio.html?utm_source=viral_guide" target="_blank" rel="noopener" style="background:#141413;color:#F7F6F2;padding:7px 13px;border-radius:3px;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:inset 3px 0 0 #DF4618;">Get StepCast Free →</a>
       </div>`;
 
   const isDarkInit = (guide.playerTheme || "light") === "dark";
@@ -1660,8 +1660,8 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
   .cb.warn{background:rgba(153,27,27,.95)}
   .cb.ok{background:rgba(20,83,45,.95);border-left-color:#34D399}
   .blur{position:absolute;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(20,20,19,.62);border:1px dashed var(--accent);border-radius:2px}
-  .btn{background:var(--btn-bg);color:var(--ink);border:1px solid var(--ink);padding:7px 13px;border-radius:3px;cursor:pointer;font-weight:700;font-size:12.5px}
-  .btn:hover{background:var(--btn-hov)}
+  .btn,.lang-sel{background:var(--btn-bg);color:var(--ink);border:1px solid var(--ink);padding:7px 11px;border-radius:3px;cursor:pointer;font-weight:700;font-size:12.5px}
+  .btn:hover,.lang-sel:hover{background:var(--btn-hov)}
   .btn.pri{background:#141413;color:#F7F6F2;box-shadow:inset 3px 0 0 var(--accent)}
 </style></head><body><div class="wrap"><div class="card">
   ${customHeader}
@@ -1670,7 +1670,13 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
       <h1 style="margin:0 0 4px;font-size:21px;letter-spacing:-0.02em">${safeTitle}</h1>
       <div id="cap" style="color:var(--accent);font-weight:700;font-size:14.5px"></div>
     </div>
-    <div style="display:flex;gap:6px;">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      <select class="lang-sel" id="langSel" aria-label="Player language" onchange="setLang(this.value)">
+        <option value="en">EN</option>
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+        <option value="es">ES</option>
+      </select>
       <button class="btn" id="btnAuto" onclick="togglePlay()">▶ Auto-Play</button>
       <button class="btn" id="btnTheme" onclick="toggleTheme()">Theme: ${isDarkInit ? "Dark" : "Light"}</button>
     </div>
@@ -1678,19 +1684,39 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
   <div class="prog"><div class="prog-fill" id="pf"></div></div>
   <div class="vp"><div class="zl" id="zl"><img id="im"/><div id="bl"></div><div class="dot" id="dt" title="Click for next step" onclick="go(1)"></div><div class="cb" id="cb"></div></div></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <button class="btn" onclick="go(-1)">← Previous</button>
+    <button class="btn" id="btnPrev" onclick="go(-1)">← Previous</button>
     <span id="pg" style="font-size:13px;color:var(--muted);font-weight:700"></span>
-    <button class="btn pri" onclick="go(1)">Next Step →</button>
+    <button class="btn pri" id="btnNext" onclick="go(1)">Next Step →</button>
   </div>
   ${diagHtml}
   ${viralFooter}
 </div></div>
 <script>
-const G=${payload};let i=0,tm=null;
+const G=${payload};
+const L={
+  en:{step:'Step',of:'of',prev:'← Previous',next:'Next Step →',play:'▶ Auto-Play',stop:'■ Stop',theme:'Theme',light:'Light',dark:'Dark',foot:'Captured locally with StepCast — Auto-zoom interactive SOP & bug-repro recorder.',cta:'Get StepCast Free →'},
+  zh:{step:'步骤',of:'/',prev:'← 上一步',next:'下一步 →',play:'▶ 自动播放',stop:'■ 停止',theme:'主题',light:'浅色',dark:'深色',foot:'由 StepCast 本地自动录制 — 15秒生成推镜交互 SOP 与 Bug 复现指南。',cta:'免费体验 StepCast →'},
+  ja:{step:'手順',of:'/',prev:'← 前へ',next:'次へ →',play:'▶ 自動再生',stop:'■ 停止',theme:'テーマ',light:'ライト',dark:'ダーク',foot:'StepCastでローカル自動記録 — 15秒でズーム付き対話型手順書を作成。',cta:'StepCastを無料で使う →'},
+  es:{step:'Paso',of:'de',prev:'← Anterior',next:'Siguiente →',play:'▶ Reproducir',stop:'■ Detener',theme:'Tema',light:'Claro',dark:'Oscuro',foot:'Capturado localmente con StepCast — Guías interactivas con zoom en 15s.',cta:'Probar StepCast Gratis →'}
+};
+let i=0,tm=null,lang='en';
+try{const bl=(navigator.language||'en').slice(0,2).toLowerCase();if(L[bl])lang=bl;}catch(_){}
+function tr(){return L[lang]||L.en;}
+function syncChrome(){
+  const t=tr(),isD=document.documentElement.getAttribute('data-theme')==='dark';
+  document.getElementById('btnPrev').textContent=t.prev;
+  document.getElementById('btnNext').textContent=t.next;
+  document.getElementById('btnAuto').textContent=tm?t.stop:t.play;
+  document.getElementById('btnTheme').textContent=t.theme+': '+(isD?t.dark:t.light);
+  const sel=document.getElementById('langSel');if(sel)sel.value=lang;
+  const ft=document.getElementById('vfootTxt');if(ft)ft.textContent=t.foot;
+  const fc=document.getElementById('vfootCta');if(fc)fc.textContent=t.cta;
+}
+function setLang(v){lang=L[v]?v:'en';syncChrome();show();}
 function show(){
   if(!G.steps||!G.steps.length)return;
-  const s=G.steps[i];
-  document.getElementById('cap').textContent='Step '+(i+1)+' of '+G.steps.length+': '+s.actionTitle;
+  const s=G.steps[i],t=tr();
+  document.getElementById('cap').textContent=t.step+' '+(i+1)+' '+t.of+' '+G.steps.length+': '+s.actionTitle;
   document.getElementById('im').src=s.screenshot||'';
   const cx=(s.clickXRatio||0.5)*100,cy=(s.clickYRatio||0.5)*100;
   const dt=document.getElementById('dt');dt.style.left=cx+'%';dt.style.top=cy+'%';
@@ -1707,10 +1733,10 @@ function show(){
   document.getElementById('pf').style.width=(((i+1)/G.steps.length)*100)+'%';
 }
 function go(d){if(!G.steps||!G.steps.length)return;i=(i+d+G.steps.length)%G.steps.length;show();}
-function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);document.getElementById('btnTheme').textContent='Theme: '+(n==='dark'?'Dark':'Light');}
-function togglePlay(){const b=document.getElementById('btnAuto');if(tm){clearInterval(tm);tm=null;b.textContent='▶ Auto-Play';return;}b.textContent='■ Stop';tm=setInterval(function(){go(1);},1800);}
+function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);syncChrome();}
+function togglePlay(){if(tm){clearInterval(tm);tm=null;syncChrome();return;}tm=setInterval(function(){go(1);},1800);syncChrome();}
 window.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1);});
-show();
+syncChrome();show();
 </script></body></html>`;
 }
 
@@ -2552,29 +2578,67 @@ document.getElementById("btn-export-md").addEventListener("click", async (e) => 
   }
 });
 
+/* Build Share / Embed URL (v0.8.0: materialized variables, callouts, theme & white-label brand) */
+function buildShareEmbedUrl(rawGuide, isPro, embedMode) {
+  const guide = materializeGuideForExport(rawGuide);
+  const brand = getEffectiveExportBrand(isPro);
+  const slim = {
+    t: guide.title,
+    p: Boolean(isPro),
+    th: guide.playerTheme || "light",
+    b: brand.custom ? brand.name : "",
+    a: brand.accent || "#DF4618",
+    s: guide.steps.map((x) => ({
+      a: x.actionTitle,
+      x: Number((x.clickXRatio || 0.5).toFixed(2)),
+      y: Number((x.clickYRatio || 0.5).toFixed(2)),
+      z: x.zoom || 1.75,
+      c: x.calloutText || "",
+      ct: x.calloutTone || "tip",
+    })),
+  };
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(slim))));
+  return `https://stepcast.meloza.app/view.html${embedMode ? "?embed=1" : ""}#g=${encoded}`;
+}
+
+function buildEmbedIframeSnippet(rawGuide, isPro) {
+  const embedUrl = buildShareEmbedUrl(rawGuide, isPro, true);
+  const safeTitle = escapeHtml(rawGuide?.title || "StepCast Interactive Guide");
+  return `<iframe src="${embedUrl}" title="${safeTitle}" width="100%" height="580" style="border:1px solid #141413;border-radius:4px;background:#F7F6F2;" loading="lazy" allowfullscreen></iframe>`;
+}
+
+window.__stepcastBuildEmbedCode = () =>
+  currentGuide && currentGuide.steps.length ? buildEmbedIframeSnippet(currentGuide, isProActive()) : "";
+
 /* Copy Share Link */
 document.getElementById("btn-share-link").addEventListener("click", async (e) => {
   if (!currentGuide || !currentGuide.steps.length) {
     showToast("No steps to share yet.");
     return;
   }
-  const slim = {
-    t: currentGuide.title,
-    p: Boolean(proLicense?.active),
-    s: currentGuide.steps.map((x) => ({
-      a: x.actionTitle,
-      x: Number((x.clickXRatio || 0.5).toFixed(2)),
-      y: Number((x.clickYRatio || 0.5).toFixed(2)),
-      z: x.zoom || 1.75,
-    })),
-  };
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(slim))));
-  const shareUrl = `https://stepcast.meloza.app/view.html#g=${encoded}`;
+  const shareUrl = buildShareEmbedUrl(currentGuide, isProActive(), false);
   const ok = await copyTextReliable(shareUrl);
   if (ok) {
     e.target.textContent = "✓ Share URL Copied";
-    setTimeout(() => (e.target.textContent = "Copy Share Link"), 1600);
+    setTimeout(() => (e.target.textContent = "Share Link"), 1600);
     showToast("Share link copied to clipboard");
+  } else {
+    showToast("Clipboard write failed");
+  }
+});
+
+/* Copy Embed <iframe> Snippet (v0.8.0) */
+document.getElementById("btn-embed-code")?.addEventListener("click", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("No steps to embed yet.");
+    return;
+  }
+  const snippet = buildEmbedIframeSnippet(currentGuide, isProActive());
+  const ok = await copyTextReliable(snippet);
+  if (ok) {
+    e.target.textContent = "✓ Embed Copied";
+    setTimeout(() => (e.target.textContent = "Embed </>"), 1600);
+    showToast("Embed <iframe> code copied — paste into Notion, Docs, or Help Center");
   } else {
     showToast("Clipboard write failed");
   }
