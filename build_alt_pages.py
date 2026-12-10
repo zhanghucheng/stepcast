@@ -258,6 +258,19 @@ PAGES = [
             ("How much does StepCast cost compared to enterprise DAP tools?", "StepCast Free Starter is $0 forever. StepCast Pro is $29 one-time Lifetime (up to 5 devices) or $9/mo ($69/yr) — saving thousands per year with zero per-MAU or per-seat traps."),
         ],
     },
+    {
+        "slug": "chameleon-appcues-pendo-guides-alternative",
+        "comp": "Chameleon / Appcues / Pendo",
+        "comp_price": "$249–$800+ / month MAU-based SaaS onboarding subscriptions",
+        "title": "No-SDK Chameleon, Appcues & Pendo Guides Alternative ($29 Once) — StepCast v0.9.0",
+        "h1": "Ship Interactive Product Walkthroughs & Help-Center Guides Without MAU Pricing Traps.",
+        "desc": "Compare Chameleon, Appcues & Pendo Guides vs StepCast v0.9.0: zero-SDK 15-second click capture, 1.85x auto-zoom, burned-in subtitle GIF89a, local voice readout, 1-click <iframe> embeds & $29 one-time Lifetime Pro.",
+        "pain": "Product adoption tools like Appcues, Chameleon, and Pendo penalize your growth with MAU-tiered billing ($249–$800+/month) and heavy in-app JavaScript bundles. StepCast v0.9.0 lets product and CS teams record any workflow locally in 15 seconds and publish self-contained 4-language interactive HTML embeds, subtitled GIFs, and branded PDFs for $29 one-time.",
+        "faqs": [
+            ("Why switch from Appcues, Chameleon, or Pendo to StepCast for onboarding guides?", "If your team needs visual step-by-step walkthroughs for help docs, onboarding emails, Notion hubs, or customer training without paying per-MAU SaaS taxes or shipping third-party scripts into your app, StepCast gives you permanent portable exports for $29 once."),
+            ("Does StepCast v0.9.0 support voice narration and subtitles for onboarding demos?", "Yes. Every step supports a synced narration subtitle track, local speech synthesis readout (EN/ZH/JA/ES), and burned-in subtitle export inside offline GIF89a and standalone HTML players."),
+        ],
+    },
 ]
 
 
