@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Narrated Step-by-Step SOP &amp; Product Demo Generator (Local Voiceover + Captions) | StepCast v0.9.0</title>
+  <meta name="description" content="Create voice-narrated, captioned step-by-step SOPs, subtitled offline GIF89a demos, and 1-click iframe embeds with StepCast v0.9.0. Local-first macOS/Windows/Chrome/Firefox app — $0 free or $29 one-time Lifetime Pro." />
+  <link rel="canonical" href="https://stepcast.meloza.app/ai-voiceover-narrated-sop-product-demo-generator.html" />
+  <style>
+:root {
+  --bg: #EAE9E3; --panel: #F7F6F2; --recess: #E1E0D8; --border: #BEBDB4;
+  --ink: #141413; --muted: #4E4D48; --accent: #C9360C; --accent-h: #AE2D08; --ok: #1E7A45;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 72px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; background: var(--panel); border: 1px solid var(--ink); margin-bottom: 28px; }
+.logo { font-weight: 800; font-size: 1.22rem; color: var(--ink); letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+nav { display: flex; gap: 15px; flex-wrap: wrap; align-items: center; font-size: 0.9rem; font-weight: 600; }
+nav a { color: var(--muted); }
+nav a:hover { color: var(--ink); text-decoration: none; }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; background: var(--panel); border: 1px solid var(--ink); margin-bottom: 12px; }
+.hero { background: var(--panel); border: 1px solid var(--ink); padding: 32px 28px; margin-bottom: 24px; }
+h1 { font-size: clamp(1.8rem, 3.6vw, 2.65rem); line-height: 1.14; letter-spacing: -0.025em; margin-bottom: 12px; }
+.sub { color: var(--muted); font-size: 1.05rem; max-width: 840px; margin-bottom: 20px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 11px 18px; font-weight: 700; font-size: 0.92rem; border: 1px solid var(--ink); background: var(--panel); color: var(--ink); border-radius: 3px; cursor: pointer; }
+.btn:hover { background: var(--recess); text-decoration: none; }
+.btn.pri { background: var(--accent); color: #fff; border-color: var(--ink); }
+.btn.pri:hover { background: var(--accent-h); }
+.btn.dark { background: var(--ink); color: var(--panel); }
+.section { background: var(--panel); border: 1px solid var(--border); padding: 26px; margin-bottom: 22px; }
+.section h2 { font-size: 1.35rem; margin-bottom: 14px; letter-spacing: -0.015em; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; background: var(--recess); }
+.win { color: var(--ok); font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
+.tier { background: var(--bg); border: 1px solid var(--ink); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.tier.pro { background: #fff; border: 2px solid var(--accent); }
+.price { font-size: 2rem; font-weight: 800; margin: 8px 0; }
+.faq-item { border-top: 1px solid var(--border); padding: 14px 0; }
+.faq-item h3 { font-size: 1rem; margin-bottom: 5px; }
+.faq-item p { color: var(--muted); font-size: 0.93rem; }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; color: var(--muted); }
+</style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "StepCast", "softwareVersion": "0.9.0", "operatingSystem": "macOS 13+, Windows 10/11, Chrome, Edge, Brave, Firefox", "applicationCategory": "ProductivityApplication", "url": "https://stepcast.meloza.app/ai-voiceover-narrated-sop-product-demo-generator.html", "downloadUrl": "https://github.com/zhanghucheng/stepcast/releases/download/v0.9.0/StepCast-macOS-v0.9.0.dmg", "offers": [{"@type": "Offer", "name": "StepCast Free Starter", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "StepCast Pro Lifetime (One-Time)", "price": "29.00", "priceCurrency": "USD", "url": "https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd"}, {"@type": "Offer", "name": "StepCast Pro Monthly", "price": "9.00", "priceCurrency": "USD", "url": "https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj"}, {"@type": "Offer", "name": "StepCast Pro Annual", "price": "69.00", "priceCurrency": "USD", "url": "https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does StepCast v0.9.0 add voiceover narration and subtitles without cloud rendering credits?", "acceptedAnswer": {"@type": "Answer", "text": "StepCast v0.9.0 generates per-step captions and reads them aloud using local native Text-to-Speech (TTS) directly in the interactive HTML player and Web Studio, while burning clean step captions into offline GIF89a exports — with zero per-minute AI voice credits or cloud uploads."}}, {"@type": "Question", "name": "Can I embed StepCast narrated walkthroughs into Notion, Intercom, Zendesk, or my SaaS docs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. StepCast v0.9.0 exports 1-click iframe embed snippets, standalone single-file HTML players in 4 languages, subtitled GIF89a loops, 1280px Loupe Poster PNGs, and Markdown — all unlocked watermark-free with the $29 one-time Lifetime Pro license."}}]}</script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="./index.html"><span class="dot"></span>StepCast <span style="font-weight:500;font-size:0.82rem;color:var(--muted);">v0.9.0</span></a>
+      <nav>
+        <a href="./web-studio.html">Live Web Studio</a>
+        <a href="./guidde-iorad-alternative.html">vs Guidde / iorad</a>
+        <a href="./supademo-arcade-alternative.html">vs Supademo</a>
+        <a href="./scribehow-alternative.html">vs Scribe</a>
+        <a href="./index.html#bay-pricing">Pricing ($29 Lifetime)</a>
+        <a class="btn pri" style="padding:7px 13px;font-size:0.84rem;" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.9.0/StepCast-macOS-v0.9.0.dmg">Download v0.9.0</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <span class="pill">StepCast v0.9.0 · Narrated Step-by-Step SOP &amp; Interactive Product Demo Generator</span>
+      <h1>Turn Clicks Into Voice-Narrated, Captioned SOPs &amp; Embeddable Product Demos — Without Per-Minute Cloud Voice Credits.</h1>
+      <p class="sub">Cloud demo platforms like Guidde, Supademo, and Arcade charge $20–$79/seat every month and gate AI voiceovers, captions, and embeds behind enterprise tiers. StepCast v0.9.0 captures your workflow locally on macOS, Windows, or Chrome/Firefox, adds <strong>per-step voiceover captions with native on-device TTS narration</strong>, burns subtitles into <strong>offline GIF89a loops</strong>, and generates <strong>1-click <code>&lt;iframe&gt;</code> embeds</strong> + 4-language standalone HTML players — starting at $0 free or a <strong>$29 one-time Lifetime</strong> license.</p>
+      <div class="btn-row">
+        <a class="btn pri" href="./web-studio.html">⚡ Try Live Web Studio Free (0 Install) →</a>
+        <a class="btn dark" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.9.0/StepCast-macOS-v0.9.0.dmg"> macOS Universal (.dmg)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.9.0/StepCast-Windows-Setup-v0.9.0.exe">⊞ Windows (.exe)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.9.0/StepCast-Browser-Extension-v0.9.0.zip">🧩 Chrome / Edge (.zip)</a>
+        <a class="btn" href="https://github.com/zhanghucheng/stepcast/releases/download/v0.9.0/StepCast-Firefox-Extension-v0.9.0.zip">🦊 Firefox (.zip)</a>
+      </div>
+      <p style="margin-top:12px;font-size:0.83rem;color:var(--muted);">Local-first MIT open-source core · Native Swift/AppKit macOS + Win32 Windows + MV3 Browser Extensions · Pro Lifetime $29 one-time or $9/mo.</p>
+    </section>
+
+    <section class="section">
+      <h2>Cloud Narrated Demo SaaS (Guidde / Supademo / Loom) vs StepCast v0.9.0</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>SOP &amp; Product Demo Need</th><th>Cloud SaaS (Guidde / Supademo / Loom)</th><th>StepCast v0.9.0</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Voiceover &amp; Captions</strong></td><td>Metered cloud AI voice credits + slow re-rendering on every text tweak</td><td class="win">Instant per-step captions + native local TTS narration + subtitled offline GIF89a</td></tr>
+            <tr><td><strong>Interactive Embeds</strong></td><td>Hosted links that break or show paywalls if your monthly seat lapses</td><td class="win">1-click <code>&lt;iframe&gt;</code> embed + self-contained single-file HTML player (4 languages)</td></tr>
+            <tr><td><strong>Optical Zoom &amp; Redaction</strong></td><td>Manual video timeline editing; screenshots uploaded to external servers</td><td class="win">1.85× click-spotlight zoom + Callout bubbles + on-device Drag-to-Redact PII blur</td></tr>
+            <tr><td><strong>Desktop + Browser Capture</strong></td><td>Browser-only recorders miss native macOS/Windows workflows</td><td class="win">Native macOS Swift/AppKit + Windows + Chrome/Edge/Firefox + Web Studio</td></tr>
+            <tr><td><strong>Total Team Cost</strong></td><td>$240–$948/seat/year recurring SaaS subscription</td><td class="win">$0 Free Forever · $29 One-Time Lifetime Pro (up to 5 devices) · or $9/mo / $69/yr</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <h2>Simple Pricing — Pay $29 Once or Subscribe Flexibly</h2>
+      <div class="grid2">
+        <div class="tier">
+          <div>
+            <span class="pill">Starter Edition</span>
+            <div class="price">$0 <span style="font-size:0.9rem;font-weight:500;color:var(--muted);">forever · MIT core</span></div>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">Full macOS, Windows, Chrome &amp; Firefox capture + step captions &amp; local TTS narration + 1.85× optical zoom + subtitled GIF89a + HTML/Markdown/PDF export.</p>
+          </div>
+          <a class="btn dark" style="justify-content:center;" href="./web-studio.html">Open Free Studio Now →</a>
+        </div>
+        <div class="tier pro">
+          <div>
+            <span class="pill" style="border-color:var(--accent);color:var(--accent);">★ Best Value · One-Time Lifetime License</span>
+            <div class="price">$29 <span style="font-size:0.95rem;font-weight:500;color:var(--muted);">once · or $9/mo / $69/yr</span></div>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">100% watermark-free narrated demos &amp; SOPs + White-Label Brand Kit + dynamic <code>&#123;&#123;var&#125;&#125;</code> playbooks + instant Creem license key (up to 5 devices).</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn pri" style="flex:1;justify-content:center;" href="https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd" rel="noopener">Get Pro Lifetime — $29 Once →</a>
+            <a class="btn" style="justify-content:center;" href="https://www.creem.io/product/prod_4Y7MW1neqOYemz5t0zA04G" rel="noopener">$69/yr</a>
+            <a class="btn" style="justify-content:center;" href="https://www.creem.io/product/prod_7aJxnSBIOpraZokmy5pLmj" rel="noopener">$9/mo</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>How does StepCast v0.9.0 add voiceover narration and subtitles without cloud rendering credits?</h3><p>StepCast v0.9.0 generates per-step captions and reads them aloud using local native Text-to-Speech (TTS) directly in the interactive HTML player and Web Studio, while burning clean step captions into offline GIF89a exports — with zero per-minute AI voice credits or cloud uploads.</p></div>
+      <div class="faq-item"><h3>Can I embed StepCast narrated walkthroughs into Notion, Intercom, Zendesk, or my SaaS docs?</h3><p>Yes. StepCast v0.9.0 exports 1-click iframe embed snippets, standalone single-file HTML players in 4 languages, subtitled GIF89a loops, 1280px Loupe Poster PNGs, and Markdown — all unlocked watermark-free with the $29 one-time Lifetime Pro license.</p></div>
+    </section>
+
+    <footer>
+      <div>© 2026 StepCast (stepcast.meloza.app) · Native Desktop &amp; Browser SOP &amp; Product Demo Client</div>
+      <div>More guides: <a href="./guidde-iorad-alternative.html">vs Guidde</a> · <a href="./supademo-arcade-alternative.html">vs Supademo</a> · <a href="./scribehow-alternative.html">vs Scribe</a> · <a href="./loom-alternative-sop-guide.html">vs Loom</a> · <a href="./github-linear-jira-bug-repro-guide-generator.html">Bug Repro Guide</a> · <a href="./intercom-zendesk-help-center-sop-guide-generator.html">Intercom/Zendesk</a> · <a href="./notion-confluence-interactive-embed-sop-guide.html">Notion/Confluence</a> · <a href="./white-label-client-onboarding-sop-templates.html">Agency SOPs</a> · <a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a></div>
+    </footer>
+  </div>
+  <script data-meloza-analytics="stepcast">(function(){try{if(location.protocol!=='https:'||navigator.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|curl|wget|python/i.test(navigator.userAgent||''))return;var s='stepcast',d=new Date(Date.now()+288e5).toISOString().slice(0,10).replace(/-/g,'_'),b='https://abacus.jasoncameron.dev/hit/meloza_analytics_9f4c2e8a/';fetch(b+'pv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});fetch(b+'tot_'+s,{mode:'cors',keepalive:true}).catch(function(){});var k='_mz_uv_'+s+'_'+d;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');fetch(b+'uv_'+s+'_'+d,{mode:'cors',keepalive:true}).catch(function(){});}}catch(e){}})();</script>
+</body>
+</html>
