@@ -1,6 +1,6 @@
 # StepCast (https://stepcast.meloza.app)
 
-> StepCast v0.9.0 is a local-first auto-zoom interactive SOP, Callout Annotation, Drag-to-Redact PII, Offline GIF89a, Dynamic Template Variables (`{{var}}`), White-Label Pro Brand Kit, Dev Bug Repro, Auto-Zoom Video (.webm), and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe & Portable .zip), Chrome/Edge/Brave, and Firefox.
+> StepCast v0.9.0 is a local-first auto-zoom interactive SOP, Step Narration Subtitle & Local Voice Readout, Interactive Markdown Card, 1-Click <iframe> Embed, Callout Annotation, Drag-to-Redact PII, Offline Subtitled GIF89a, Dynamic Template Variables (`{{var}}`), White-Label Pro Brand Kit, Dev Bug Repro, Auto-Zoom Video (.webm), and 1280px Optical Loupe Poster generator for macOS (.dmg), Windows (.exe & Portable .zip), Chrome/Edge/Brave, and Firefox.
 
 ## Downloads & Live Web Studio
 - **Homepage**: https://stepcast.meloza.app/
@@ -30,6 +30,7 @@
 - [Affordable Navattic & Storylane Alternative ($0 Free / $9/mo Pro) — StepCast v0.9.0](https://stepcast.meloza.app/navattic-storylane-alternative.html): Compare Navattic & Storylane ($500+/mo) vs StepCast v0.9.0: build clickable 1.85x auto-zoom product tours, dynamic {{company_name}} prospect demos, and white-label HTML/WebM exports locally for $9/mo or $69/yr.
 - [Cross-Platform Folge & Komodo Decks Alternative (Mac, Win, Chrome, Firefox) — StepCast v0.9.0](https://stepcast.meloza.app/folge-komodo-alternative.html): Compare Folge & Komodo Decks vs StepCast v0.9.0: native macOS + Windows + Chrome + Firefox capture, on-device PII redaction, {{variable}} client templates, Auto-Zoom WebM video & 1280px Loupe Posters.
 - [Embed Interactive Auto-Zoom SOP Guides in Notion, Confluence & Zendesk — StepCast v0.9.0](https://stepcast.meloza.app/notion-confluence-interactive-embed-sop-guide.html): Embed lightweight 1.85x auto-zoom step-by-step guides into Notion, Confluence, Intercom, and Zendesk with StepCast v0.9.0: chromeless embed mode, 4-language player (EN/ZH/JA/ES), and $29 one-time Lifetime Pro.
+- [Lightweight Whatfix, WalkMe & Userflow Alternative ($29 Once) — StepCast v0.9.0](https://stepcast.meloza.app/whatfix-walkme-userflow-alternative.html): Compare Whatfix, WalkMe & Userflow vs StepCast v0.9.0: record 15-second click walkthroughs with 1.85x auto-zoom, step narration subtitles, local speech readout, 1-click <iframe> embeds & $29 one-time Lifetime Pro.
 
 ## Sister Meloza Tools
 - [PatentGrow](https://patentgrow.meloza.app): Local-First Air-Gapped AI Patent Drafting & Draw.io SVG Drawing Copilot (Ollama / macOS & Windows).
