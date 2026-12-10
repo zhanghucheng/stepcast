@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 APP_NAME="StepCast"
-VERSION="0.8.0"
+VERSION="0.9.0"
 BUILD_DIR="$ROOT_DIR/release_artifacts"
 APP_BUNDLE="$BUILD_DIR/${APP_NAME}.app"
 DMG_OUT="$BUILD_DIR/StepCast-macOS-v${VERSION}.dmg"
@@ -114,7 +114,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
   <key>CFBundleShortVersionString</key>
   <string>0.7.0</string>
   <key>CFBundleVersion</key>
-  <string>8</string>
+  <string>9</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.productivity</string>
   <key>LSMinimumSystemVersion</key>

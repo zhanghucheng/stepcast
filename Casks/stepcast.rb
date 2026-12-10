@@ -1,6 +1,6 @@
 cask "stepcast" do
-  version "0.8.0"
-  sha256 "d79019b4782b122b7ce1ba6d3985af3a2db0da82760fadad2996a8b84e937d5b"
+  version "0.9.0"
+  sha256 "1819abead0fc8390083a2d17af24e184f56f2586e3f2c2864a7267b9830b08df"
 
   url "https://github.com/zhanghucheng/stepcast/releases/download/v#{version}/StepCast-macOS-v#{version}.dmg"
   name "StepCast"

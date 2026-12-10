@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive Walkthrough — StepCast v0.8.0</title>
+  <title>Interactive Walkthrough — StepCast v0.9.0</title>
   <meta name="description" content="Interactive spotlight-zoomed SOP walkthrough captured locally with StepCast." />
   <style>
     :root {
@@ -93,6 +93,13 @@
     }
     .callout.warn { background: rgba(153,27,27,0.95); }
     .callout.ok { background: rgba(20,83,45,0.95); border-left-color: #34D399; }
+    .sub-bar {
+      position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+      max-width: 88%; padding: 6px 14px; border-radius: 3px;
+      background: rgba(20,20,19,0.92); color: #F7F6F2; border-left: 3px solid var(--accent);
+      font-size: 12.5px; font-weight: 600; text-align: center; display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
 
     .nav-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
     .idx-label { font-size: 13px; color: var(--muted); font-weight: 700; }
@@ -140,6 +147,7 @@
             <option value="ja">日本語</option>
             <option value="es">ES</option>
           </select>
+          <button class="btn" id="btn-voice">🔊 Voice: OFF</button>
           <button class="btn" id="btn-auto">▶ Auto-Play</button>
           <button class="btn" id="btn-theme">Theme: Light</button>
         </div>
@@ -153,6 +161,7 @@
           <div class="pulse" id="v-pulse" title="Click for next step"></div>
           <div class="callout" id="v-callout"></div>
         </div>
+        <div class="sub-bar" id="v-sub"></div>
       </div>
 
       <div class="nav-bar">
@@ -168,7 +177,7 @@
     </div>
 
     <footer class="site-footer">
-      <div>StepCast v0.8.0 (stepcast.meloza.app) · Local-First SOP &amp; Bug Repro Client</div>
+      <div>StepCast v0.9.0 (stepcast.meloza.app) · Local-First SOP &amp; Bug Repro Client</div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;">
         <a href="./scribehow-alternative.html">Scribe Alternative</a>
         <a href="./jam-dev-alternative.html">Jam.dev Alternative</a>
@@ -185,10 +194,10 @@
       if (qs.get("embed") === "1") document.body.classList.add("is-embed");
 
       const I18N = {
-        en: { step: "Step", of: "of", prev: "← Previous", next: "Next Step →", play: "▶ Auto-Play", stop: "■ Stop", theme: "Theme", light: "Light", dark: "Dark", viral: "Captured locally with StepCast — Turn 15s of clicks into auto-zoom SOPs & GIFs.", cta: "Try StepCast Free →" },
-        zh: { step: "步骤", of: "/", prev: "← 上一步", next: "下一步 →", play: "▶ 自动播放", stop: "■ 停止", theme: "主题", light: "浅色", dark: "深色", viral: "由 StepCast 本地自动录制 — 15秒点击自动生成推镜 SOP 与动图。", cta: "免费打开 StepCast →" },
-        ja: { step: "手順", of: "/", prev: "← 前へ", next: "次へ →", play: "▶ 自動再生", stop: "■ 停止", theme: "テーマ", light: "ライト", dark: "ダーク", viral: "StepCastでローカル自動記録 — 15秒でズーム付き対話型手順書を作成。", cta: "StepCastを無料で試す →" },
-        es: { step: "Paso", of: "de", prev: "← Anterior", next: "Siguiente →", play: "▶ Reproducir", stop: "■ Detener", theme: "Tema", light: "Claro", dark: "Oscuro", viral: "Capturado localmente con StepCast — Guías interactivas con zoom en 15s.", cta: "Probar StepCast Gratis →" }
+        en: { step: "Step", of: "of", prev: "← Previous", next: "Next Step →", play: "▶ Auto-Play", stop: "■ Stop", voice: "🔊 Voice", on: "ON", off: "OFF", bcp: "en-US", theme: "Theme", light: "Light", dark: "Dark", viral: "Captured locally with StepCast — Turn 15s of clicks into auto-zoom SOPs & GIFs.", cta: "Try StepCast Free →" },
+        zh: { step: "步骤", of: "/", prev: "← 上一步", next: "下一步 →", play: "▶ 自动播放", stop: "■ 停止", voice: "🔊 朗读", on: "开", off: "关", bcp: "zh-CN", theme: "主题", light: "浅色", dark: "深色", viral: "由 StepCast 本地自动录制 — 15秒点击自动生成推镜 SOP 与动图。", cta: "免费打开 StepCast →" },
+        ja: { step: "手順", of: "/", prev: "← 前へ", next: "次へ →", play: "▶ 自動再生", stop: "■ 停止", voice: "🔊 音声", on: "ON", off: "OFF", bcp: "ja-JP", theme: "テーマ", light: "ライト", dark: "ダーク", viral: "StepCastでローカル自動記録 — 15秒でズーム付き対話型手順書を作成。", cta: "StepCastを無料で試す →" },
+        es: { step: "Paso", of: "de", prev: "← Anterior", next: "Siguiente →", play: "▶ Reproducir", stop: "■ Detener", voice: "🔊 Voz", on: "ON", off: "OFF", bcp: "es-ES", theme: "Tema", light: "Claro", dark: "Oscuro", viral: "Capturado localmente con StepCast — Guías interactivas con zoom en 15s.", cta: "Probar StepCast Gratis →" }
       };
 
       let data = {
@@ -216,19 +225,29 @@
       }
       document.getElementById("v-title").textContent = data.t || "Interactive Guide";
 
-      let idx = 0, timer = null, lang = "en";
+      let idx = 0, timer = null, lang = "en", voiceOn = false;
       try {
         const bl = (qs.get("lang") || navigator.language || "en").slice(0, 2).toLowerCase();
         if (I18N[bl]) lang = bl;
       } catch (_) {}
 
       function tr() { return I18N[lang] || I18N.en; }
+      function speakStep(st) {
+        if (!voiceOn || !("speechSynthesis" in window) || !st) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance((st.sub && st.sub.trim()) || st.a || "");
+          u.lang = tr().bcp; u.rate = 1.02;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
       function syncChrome() {
         const t = tr();
         const isD = document.documentElement.getAttribute("data-theme") === "dark";
         document.getElementById("btn-prev").textContent = t.prev;
         document.getElementById("btn-next").textContent = t.next;
         document.getElementById("btn-auto").textContent = timer ? t.stop : t.play;
+        document.getElementById("btn-voice").textContent = t.voice + ": " + (voiceOn ? t.on : t.off);
         document.getElementById("btn-theme").textContent = t.theme + ": " + (isD ? t.dark : t.light);
         document.getElementById("lang-sel").value = lang;
         document.getElementById("viral-txt").textContent = t.viral;
@@ -255,9 +274,15 @@
         } else {
           cb.style.display = "none";
         }
+        const subEl = document.getElementById("v-sub");
+        if (subEl) {
+          if (st.sub && st.sub.trim()) { subEl.style.display = "block"; subEl.textContent = st.sub; }
+          else { subEl.style.display = "none"; }
+        }
         const zl = document.getElementById("v-zl");
         zl.style.transformOrigin = cx + "% " + cy + "%";
         zl.style.transform = "scale(" + (st.z || 1.6) + ")";
+        speakStep(st);
       }
 
       function mv(d) {
@@ -274,6 +299,13 @@
         const h = document.documentElement;
         h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark");
         syncChrome();
+      });
+      document.getElementById("btn-voice").addEventListener("click", () => {
+        voiceOn = !voiceOn;
+        if (!voiceOn && ("speechSynthesis" in window)) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+        syncChrome();
+        const steps = Array.isArray(data.s) && data.s.length ? data.s : [];
+        if (voiceOn && steps[idx]) speakStep(steps[idx]);
       });
       document.getElementById("btn-auto").addEventListener("click", () => {
         if (timer) { clearInterval(timer); timer = null; }

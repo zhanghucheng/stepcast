@@ -302,6 +302,7 @@ function createSampleGuide() {
       {
         index: 1,
         actionTitle: 'Open {{workspace_url}} and click "Balance & Payouts"',
+        subtitleText: 'Start in {{workspace_url}} and open Balance & Payouts from the left navigation.',
         clickXRatio: 0.15,
         clickYRatio: 0.23,
         zoom: 1.75,
@@ -313,6 +314,7 @@ function createSampleGuide() {
         actionTitle: 'Select payout account for {{company_name}} & mask PII',
         calloutText: 'Verify live bank routing before saving {{company_name}}',
         calloutTone: 'warn',
+        subtitleText: 'Confirm the bank account for {{company_name}} while sensitive digits stay masked on-device.',
         clickXRatio: 0.58,
         clickYRatio: 0.52,
         zoom: 1.9,
@@ -322,6 +324,7 @@ function createSampleGuide() {
       {
         index: 3,
         actionTitle: 'Click "Save Default Payout" to activate {{company_name}} settlement',
+        subtitleText: 'Click Save Default Payout to complete {{company_name}} onboarding in under 15 seconds.',
         clickXRatio: 0.72,
         clickYRatio: 0.68,
         zoom: 1.8,
@@ -463,6 +466,7 @@ function materializeGuideForExport(guide) {
       ...s,
       actionTitle: resolveTemplateText(s.actionTitle, vars),
       calloutText: s.calloutText ? resolveTemplateText(s.calloutText, vars) : "",
+      subtitleText: s.subtitleText ? resolveTemplateText(s.subtitleText, vars) : "",
     })),
   };
 }
@@ -800,6 +804,20 @@ function renderStage() {
   }
   const calloutToneSel = document.getElementById("sel-callout-tone");
   if (calloutToneSel) calloutToneSel.value = step.calloutTone || "tip";
+  const subInp = document.getElementById("inp-subtitle");
+  if (subInp && document.activeElement !== subInp) {
+    subInp.value = step.subtitleText || "";
+  }
+  const subBarEl = document.getElementById("subtitle-bar");
+  if (subBarEl) {
+    const resolvedSub = resolveTemplateText(step.subtitleText || "", currentGuide.variables || {}).trim();
+    if (resolvedSub) {
+      subBarEl.textContent = resolvedSub;
+      subBarEl.classList.remove("hidden");
+    } else {
+      subBarEl.classList.add("hidden");
+    }
+  }
   const themeSel = document.getElementById("sel-player-theme");
   if (themeSel) themeSel.value = currentGuide.playerTheme || "light";
 
@@ -1411,13 +1429,26 @@ async function renderAutoZoomGifBlob(rawGuide, isPro) {
       if (step.calloutText && step.calloutText.trim()) {
         const note = step.calloutText.trim().slice(0, 52);
         const bw = Math.min(W - 28, Math.max(160, note.length * 7.2 + 26));
+        const calloutY = step.subtitleText && step.subtitleText.trim() ? H - 64 : H - 34;
         ctx.fillStyle = step.calloutTone === "warn" ? "#991B1B" : step.calloutTone === "ok" ? "#14532D" : "#141413";
-        ctx.fillRect(14, H - 34, bw, 24);
+        ctx.fillRect(14, calloutY, bw, 24);
         ctx.fillStyle = step.calloutTone === "ok" ? "#34D399" : brand.accent;
-        ctx.fillRect(14, H - 34, 4, 24);
+        ctx.fillRect(14, calloutY, 4, 24);
         ctx.fillStyle = "#F7F6F2";
         ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText(note, 24, H - 18);
+        ctx.fillText(note, 24, calloutY + 16);
+      }
+
+      // Cinema Narration Subtitle Bar inside GIF (v0.9.0)
+      if (step.subtitleText && step.subtitleText.trim()) {
+        const sub = step.subtitleText.trim().slice(0, 72);
+        ctx.fillStyle = "#141413";
+        ctx.fillRect(0, H - 34, W, 34);
+        ctx.fillStyle = brand.accent;
+        ctx.fillRect(0, H - 34, W, 2);
+        ctx.fillStyle = "#F7F6F2";
+        ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sub, 16, H - 13);
       }
 
       // Header bar
@@ -1659,6 +1690,7 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
   .cb{position:absolute;max-width:250px;padding:6px 10px;border-radius:3px;background:rgba(20,20,19,.95);color:#F7F6F2;border-left:4px solid var(--accent);font-size:12px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none}
   .cb.warn{background:rgba(153,27,27,.95)}
   .cb.ok{background:rgba(20,83,45,.95);border-left-color:#34D399}
+  .sub-bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:88%;padding:6px 14px;border-radius:3px;background:rgba(20,20,19,.92);color:#F7F6F2;border-left:3px solid var(--accent);font-size:12.5px;font-weight:600;text-align:center;display:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
   .blur{position:absolute;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(20,20,19,.62);border:1px dashed var(--accent);border-radius:2px}
   .btn,.lang-sel{background:var(--btn-bg);color:var(--ink);border:1px solid var(--ink);padding:7px 11px;border-radius:3px;cursor:pointer;font-weight:700;font-size:12.5px}
   .btn:hover,.lang-sel:hover{background:var(--btn-hov)}
@@ -1677,12 +1709,13 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
         <option value="ja">日本語</option>
         <option value="es">ES</option>
       </select>
+      <button class="btn" id="btnVoice" onclick="toggleVoice()">🔊 Voice: OFF</button>
       <button class="btn" id="btnAuto" onclick="togglePlay()">▶ Auto-Play</button>
       <button class="btn" id="btnTheme" onclick="toggleTheme()">Theme: ${isDarkInit ? "Dark" : "Light"}</button>
     </div>
   </div>
   <div class="prog"><div class="prog-fill" id="pf"></div></div>
-  <div class="vp"><div class="zl" id="zl"><img id="im"/><div id="bl"></div><div class="dot" id="dt" title="Click for next step" onclick="go(1)"></div><div class="cb" id="cb"></div></div></div>
+  <div class="vp"><div class="zl" id="zl"><img id="im"/><div id="bl"></div><div class="dot" id="dt" title="Click for next step" onclick="go(1)"></div><div class="cb" id="cb"></div></div><div class="sub-bar" id="sb"></div></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <button class="btn" id="btnPrev" onclick="go(-1)">← Previous</button>
     <span id="pg" style="font-size:13px;color:var(--muted);font-weight:700"></span>
@@ -1694,23 +1727,39 @@ function buildStandaloneViralHtml(rawGuide, isPro) {
 <script>
 const G=${payload};
 const L={
-  en:{step:'Step',of:'of',prev:'← Previous',next:'Next Step →',play:'▶ Auto-Play',stop:'■ Stop',theme:'Theme',light:'Light',dark:'Dark',foot:'Captured locally with StepCast — Auto-zoom interactive SOP & bug-repro recorder.',cta:'Get StepCast Free →'},
-  zh:{step:'步骤',of:'/',prev:'← 上一步',next:'下一步 →',play:'▶ 自动播放',stop:'■ 停止',theme:'主题',light:'浅色',dark:'深色',foot:'由 StepCast 本地自动录制 — 15秒生成推镜交互 SOP 与 Bug 复现指南。',cta:'免费体验 StepCast →'},
-  ja:{step:'手順',of:'/',prev:'← 前へ',next:'次へ →',play:'▶ 自動再生',stop:'■ 停止',theme:'テーマ',light:'ライト',dark:'ダーク',foot:'StepCastでローカル自動記録 — 15秒でズーム付き対話型手順書を作成。',cta:'StepCastを無料で使う →'},
-  es:{step:'Paso',of:'de',prev:'← Anterior',next:'Siguiente →',play:'▶ Reproducir',stop:'■ Detener',theme:'Tema',light:'Claro',dark:'Oscuro',foot:'Capturado localmente con StepCast — Guías interactivas con zoom en 15s.',cta:'Probar StepCast Gratis →'}
+  en:{step:'Step',of:'of',prev:'← Previous',next:'Next Step →',play:'▶ Auto-Play',stop:'■ Stop',voice:'🔊 Voice',on:'ON',off:'OFF',bcp:'en-US',theme:'Theme',light:'Light',dark:'Dark',foot:'Captured locally with StepCast — Auto-zoom interactive SOP & bug-repro recorder.',cta:'Get StepCast Free →'},
+  zh:{step:'步骤',of:'/',prev:'← 上一步',next:'下一步 →',play:'▶ 自动播放',stop:'■ 停止',voice:'🔊 朗读',on:'开',off:'关',bcp:'zh-CN',theme:'主题',light:'浅色',dark:'深色',foot:'由 StepCast 本地自动录制 — 15秒生成推镜交互 SOP 与 Bug 复现指南。',cta:'免费体验 StepCast →'},
+  ja:{step:'手順',of:'/',prev:'← 前へ',next:'次へ →',play:'▶ 自動再生',stop:'■ 停止',voice:'🔊 音声',on:'ON',off:'OFF',bcp:'ja-JP',theme:'テーマ',light:'ライト',dark:'ダーク',foot:'StepCastでローカル自動記録 — 15秒でズーム付き対話型手順書を作成。',cta:'StepCastを無料で使う →'},
+  es:{step:'Paso',of:'de',prev:'← Anterior',next:'Siguiente →',play:'▶ Reproducir',stop:'■ Detener',voice:'🔊 Voz',on:'ON',off:'OFF',bcp:'es-ES',theme:'Tema',light:'Claro',dark:'Oscuro',foot:'Capturado localmente con StepCast — Guías interactivas con zoom en 15s.',cta:'Probar StepCast Gratis →'}
 };
-let i=0,tm=null,lang='en';
+let i=0,tm=null,lang='en',voiceOn=false;
 try{const bl=(navigator.language||'en').slice(0,2).toLowerCase();if(L[bl])lang=bl;}catch(_){}
 function tr(){return L[lang]||L.en;}
+function speakStep(s){
+  if(!voiceOn||!('speechSynthesis' in window)||!s)return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance((s.subtitleText&&s.subtitleText.trim())||s.actionTitle||'');
+    u.lang=tr().bcp;u.rate=1.02;
+    window.speechSynthesis.speak(u);
+  }catch(_){}
+}
 function syncChrome(){
   const t=tr(),isD=document.documentElement.getAttribute('data-theme')==='dark';
   document.getElementById('btnPrev').textContent=t.prev;
   document.getElementById('btnNext').textContent=t.next;
   document.getElementById('btnAuto').textContent=tm?t.stop:t.play;
+  const bv=document.getElementById('btnVoice');if(bv)bv.textContent=t.voice+': '+(voiceOn?t.on:t.off);
   document.getElementById('btnTheme').textContent=t.theme+': '+(isD?t.dark:t.light);
   const sel=document.getElementById('langSel');if(sel)sel.value=lang;
   const ft=document.getElementById('vfootTxt');if(ft)ft.textContent=t.foot;
   const fc=document.getElementById('vfootCta');if(fc)fc.textContent=t.cta;
+}
+function toggleVoice(){
+  voiceOn=!voiceOn;
+  if(!voiceOn&&('speechSynthesis' in window)){try{window.speechSynthesis.cancel();}catch(_){}}
+  syncChrome();
+  if(voiceOn&&G.steps&&G.steps[i])speakStep(G.steps[i]);
 }
 function setLang(v){lang=L[v]?v:'en';syncChrome();show();}
 function show(){
@@ -1727,10 +1776,13 @@ function show(){
     cb.style.left=(cx>62?Math.max(6,cx-30):Math.min(68,cx+5))+'%';
     cb.style.top=(cy>72?Math.max(8,cy-16):Math.min(78,cy+6))+'%';
   }else{cb.style.display='none';}
+  const sb=document.getElementById('sb');
+  if(sb){if(s.subtitleText&&s.subtitleText.trim()){sb.style.display='block';sb.textContent=s.subtitleText;}else{sb.style.display='none';}}
   const zl=document.getElementById('zl');zl.style.transformOrigin=cx+'% '+cy+'%';zl.style.transform='scale('+(s.zoom||1.75)+')';
   document.getElementById('bl').innerHTML=(s.blurRects||[]).map(function(r){return '<div class="blur" style="left:'+(r.x*100)+'%;top:'+(r.y*100)+'%;width:'+(r.w*100)+'%;height:'+(r.h*100)+'%"></div>';}).join('');
   document.getElementById('pg').textContent=(i+1)+' / '+G.steps.length;
   document.getElementById('pf').style.width=(((i+1)/G.steps.length)*100)+'%';
+  speakStep(s);
 }
 function go(d){if(!G.steps||!G.steps.length)return;i=(i+d+G.steps.length)%G.steps.length;show();}
 function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);syncChrome();}
@@ -2007,6 +2059,13 @@ document.getElementById("inp-step-title").addEventListener("input", async (e) =>
 document.getElementById("inp-callout")?.addEventListener("input", async (e) => {
   if (!currentGuide || !currentGuide.steps.length) return;
   currentGuide.steps[activeStepIdx].calloutText = e.target.value;
+  await persistVault();
+  renderStage();
+});
+
+document.getElementById("inp-subtitle")?.addEventListener("input", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) return;
+  currentGuide.steps[activeStepIdx].subtitleText = e.target.value;
   await persistVault();
   renderStage();
 });
@@ -2520,28 +2579,35 @@ document.querySelectorAll(".swatch").forEach((sw) => {
   });
 });
 
-/* Copy Markdown (GitHub Issue / Linear Ready with Dev Diagnostics) */
-document.getElementById("btn-export-md").addEventListener("click", async (e) => {
-  if (!currentGuide || !currentGuide.steps.length) {
-    showToast("No steps to export yet.");
-    return;
-  }
-  const resolvedGuide = materializeGuideForExport(currentGuide);
-  const lines = [`# ${resolvedGuide.title}`, ""];
+function buildInteractiveMarkdownCard(rawGuide, isPro) {
+  const resolvedGuide = materializeGuideForExport(rawGuide);
+  const shareUrl = buildShareEmbedUrl(rawGuide, isPro, false);
+  const lines = [
+    `# ${resolvedGuide.title}`,
+    "",
+    `> **[▶ Open Interactive Auto-Zoom Walkthrough](${shareUrl})** (${resolvedGuide.steps.length} steps)`,
+    "",
+  ];
   if ((resolvedGuide.tags || []).length) {
     lines.push(`**Tags**: ${resolvedGuide.tags.map((t) => "`#" + t + "`").join(" ")}`, "");
   }
-  lines.push("## Reproduction Steps", "");
+  lines.push("## Step-by-Step Guide", "");
   resolvedGuide.steps.forEach((s, idx) => {
     lines.push(`### Step ${idx + 1}: ${s.actionTitle}`);
+    if (s.subtitleText && s.subtitleText.trim()) {
+      lines.push(`> ${s.subtitleText.trim()}`);
+    }
+    if (s.calloutText && s.calloutText.trim()) {
+      lines.push(`- **Note (${(s.calloutTone || "tip").toUpperCase()})**: ${s.calloutText.trim()}`);
+    }
     lines.push(
       `- Focus Coordinates: \`(${Math.round((s.clickXRatio || 0.5) * 100)}%, ${Math.round((s.clickYRatio || 0.5) * 100)}%)\` at \`${(s.zoom || 1.75).toFixed(2)}x\` zoom`,
       ""
     );
   });
-  const diag = getGuideDiagnostics(currentGuide);
+  const diag = getGuideDiagnostics(rawGuide);
   if (diag.failedRequests.length || diag.consoleLogs.length) {
-    if (isProActive()) {
+    if (isPro) {
       lines.push("## Dev Diagnostics (Auto-Captured)", "");
       if (diag.failedRequests.length) {
         lines.push("| Status | Method | Endpoint | Duration |", "| :---: | :---: | :--- | :---: |");
@@ -2562,17 +2628,29 @@ document.getElementById("btn-export-md").addEventListener("click", async (e) => 
       );
     }
   }
-  if (!proLicense?.active) {
+  if (!isPro) {
     lines.push(
       "---",
-      "*Captured with [StepCast](https://stepcast.meloza.app) — 1-Click Auto-Zoom SOP & Bug-Repro Recorder.*"
+      "*Captured locally with [StepCast](https://stepcast.meloza.app) — 1-Click Auto-Zoom SOP & Bug-Repro Recorder.*"
     );
   }
-  const ok = await copyTextReliable(lines.join("\n"));
+  return lines.join("\n");
+}
+
+window.__stepcastBuildMarkdown = () =>
+  currentGuide && currentGuide.steps.length ? buildInteractiveMarkdownCard(currentGuide, isProActive()) : "";
+
+/* Copy Markdown (GitHub Issue / README / Notion Interactive Card with Dev Diagnostics) */
+document.getElementById("btn-export-md").addEventListener("click", async (e) => {
+  if (!currentGuide || !currentGuide.steps.length) {
+    showToast("No steps to export yet.");
+    return;
+  }
+  const ok = await copyTextReliable(buildInteractiveMarkdownCard(currentGuide, isProActive()));
   if (ok) {
     e.target.textContent = "✓ Issue MD Copied";
     setTimeout(() => (e.target.textContent = "Issue MD"), 1500);
-    showToast("GitHub Issue Markdown copied to clipboard");
+    showToast("Interactive Markdown card copied to clipboard");
   } else {
     showToast("Clipboard write failed");
   }
@@ -2595,6 +2673,7 @@ function buildShareEmbedUrl(rawGuide, isPro, embedMode) {
       z: x.zoom || 1.75,
       c: x.calloutText || "",
       ct: x.calloutTone || "tip",
+      sub: x.subtitleText || "",
     })),
   };
   const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(slim))));
