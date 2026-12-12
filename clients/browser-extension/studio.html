@@ -316,6 +316,118 @@
     flex-direction: column;
     gap: 8px;
   }
+  .pro-compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 10px;
+    margin: 12px 0 14px;
+  }
+  .pro-col {
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 12px;
+    background: var(--bg);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .pro-col.pro-col-win {
+    border: 1.5px solid var(--ink);
+    border-left: 4px solid var(--brand);
+    background: var(--panel2);
+  }
+  .pro-col-head {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pro-col ul {
+    margin: 0 0 0 15px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .tpl-modal {
+    width: 100%;
+    max-width: 760px;
+    max-height: 86vh;
+    overflow: auto;
+    background: var(--panel);
+    border: 2px solid var(--ink);
+    border-left: 6px solid var(--brand);
+    border-radius: 4px;
+    padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .tpl-card {
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    background: var(--bg);
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: background 0.14s ease, transform 0.14s ease;
+  }
+  .tpl-card:hover {
+    background: var(--panel2);
+    transform: translateY(-1px);
+  }
+  .tpl-cat {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--brand);
+    text-transform: uppercase;
+  }
+  .tpl-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .tpl-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .tpl-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .tpl-vars {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tpl-var-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+  @media (max-width: 680px) {
+    .tpl-grid, .pro-compare-grid { grid-template-columns: 1fr; }
+  }
   .pro-cta-life {
     display: flex;
     justify-content: space-between;
@@ -813,6 +925,7 @@
       <span id="env-badge" class="badge hidden">macOS Native</span>
     </div>
     <div class="actions">
+      <button id="btn-templates">Templates (6)</button>
       <button id="btn-demo">Sample SOP</button>
       <button id="btn-share-link">Share Link</button>
       <button id="btn-embed-code">Embed &lt;/&gt;</button>
@@ -1025,15 +1138,29 @@
         <button id="btn-close-pro-modal" class="sm">✕ Close</button>
       </div>
       <h2 id="pro-modal-title">Unlock Full Local Pro Exports</h2>
-      <p id="pro-modal-desc" style="font-size:13.5px;color:var(--muted);">
-        Pay once ($29 Lifetime, no subscription required) or subscribe ($9/mo) to unlock commercial exports and unlimited SOPs on up to 5 devices.
+      <p id="pro-modal-desc" style="font-size:13px;color:var(--muted);">
+        Less than 1 month of Scribe ($29/seat/mo) — pay once ($29 Lifetime), own forever on up to 5 Macs &amp; PCs.
       </p>
-      <ul>
-        <li><strong>Unlimited SOP Playbooks &amp; Steps</strong> (Free limit: 3 SOPs, 5 steps/guide)</li>
-        <li><strong>Auto-Zoom GIF89a, WebM Video, 1280px Poster PNG &amp; Vector PDF</strong></li>
-        <li><strong>White-Label Custom Brand Kit</strong> + zero StepCast watermark</li>
-        <li><strong>Dev Bug-Repro Diagnostics</strong> &amp; <code>{{variable}}</code> template export</li>
-      </ul>
+      <div class="pro-compare-grid">
+        <div class="pro-col">
+          <div class="pro-col-head"><span>Free Edition</span><span>$0</span></div>
+          <ul>
+            <li>Up to 3 custom SOPs (5 steps each)</li>
+            <li>Interactive HTML &amp; Issue Markdown</li>
+            <li>StepCast badge on shared exports</li>
+            <li>Local PII blur &amp; 6 starter templates</li>
+          </ul>
+        </div>
+        <div class="pro-col pro-col-win">
+          <div class="pro-col-head"><span style="color:var(--brand);">Pro Lifetime</span><span>$29 Once</span></div>
+          <ul>
+            <li><strong>Unlimited</strong> SOP playbooks &amp; steps</li>
+            <li><strong>Auto-Zoom GIF, WebM, Poster PNG &amp; PDF</strong></li>
+            <li><strong>White-Label Brand Kit</strong> (0 watermarks)</li>
+            <li><strong>Dev Bug-Repro Logs</strong> &amp; <code>{{var}}</code> batch export</li>
+          </ul>
+        </div>
+      </div>
       <div class="pro-cta-stack">
         <a id="modal-lnk-lifetime" class="pro-cta-life" href="https://www.creem.io/product/prod_4yBJP9nwticGY76AgEbrUd" target="_blank" rel="noopener">
           <span>Pay Once, Own Forever — Pro Lifetime</span>
@@ -1049,6 +1176,22 @@
         <button id="modal-btn-activate" class="primary sm">Activate</button>
       </div>
       <div id="modal-lic-msg" style="margin-top:6px;font-size:12px;font-weight:700;"></div>
+    </div>
+  </div>
+
+  <div id="tpl-modal-backdrop" class="pro-modal-backdrop hidden">
+    <div class="tpl-modal" role="dialog" aria-modal="true" aria-labelledby="tpl-modal-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;font-weight:800;color:var(--brand);letter-spacing:0.08em;">STEPCAST v1.0.0 · SOP TEMPLATE LIBRARY</span>
+          <h2 id="tpl-modal-title" style="font-size:19px;margin:2px 0 0;letter-spacing:-0.02em;">Start from a Ready-to-Use Playbook (6 Presets)</h2>
+        </div>
+        <button id="btn-close-tpl-modal" class="sm">✕ Close</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">
+        Each preset includes pre-configured <code>{{variables}}</code>, optical zoom targets, privacy masks, and voiceover subtitles — load any template without using your Free custom SOP quota.
+      </p>
+      <div id="tpl-grid" class="tpl-grid"></div>
     </div>
   </div>
 

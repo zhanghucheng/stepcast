@@ -1,6 +1,6 @@
 ; StepCast Windows Installer (Inno Setup 6)
 #define MyAppName "StepCast"
-#define MyAppVersion "0.9.0"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "Meloza"
 #define MyAppURL "https://stepcast.meloza.app"
 #define MyAppExeName "StepCast.exe"

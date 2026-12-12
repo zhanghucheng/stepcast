@@ -289,6 +289,334 @@ function createDevBugReproSample() {
 }
 
 function createSampleGuide() {
+  return buildTemplateGuide("saas-onboarding");
+}
+
+const SOP_TEMPLATE_PRESETS = [
+  {
+    key: "saas-onboarding",
+    category: "Onboarding",
+    name: "SaaS Client Onboarding & Payout Setup",
+    desc: "Guide new clients through connecting payouts and API keys with live {{company_name}} & {{workspace_url}} variables.",
+    tags: ["onboarding", "billing", "template"],
+    variables: { company_name: "Acme Corp", workspace_url: "app.acme.io" },
+    buildTitle: () => "Client Onboarding: Connect {{company_name}} Payout & API Keys",
+    steps: [
+      {
+        actionTitle: 'Open {{workspace_url}} and click "Balance & Payouts"',
+        subtitleText: "Start in {{workspace_url}} and open Balance & Payouts from the left navigation.",
+        clickXRatio: 0.15,
+        clickYRatio: 0.23,
+        zoom: 1.75,
+        blurRects: [],
+        surfaceLabel: "Open Balance & Payouts",
+      },
+      {
+        actionTitle: "Select payout account for {{company_name}} & mask PII",
+        calloutText: "Verify live bank routing before saving {{company_name}}",
+        calloutTone: "warn",
+        subtitleText: "Confirm the bank account for {{company_name}} while sensitive digits stay masked on-device.",
+        clickXRatio: 0.58,
+        clickYRatio: 0.52,
+        zoom: 1.9,
+        blurRects: [{ x: 0.34, y: 0.26, w: 0.32, h: 0.09 }],
+        surfaceLabel: "Configure Verified Payout",
+      },
+      {
+        actionTitle: 'Click "Save Default Payout" to activate {{company_name}} settlement',
+        subtitleText: "Click Save Default Payout to complete {{company_name}} onboarding in under 15 seconds.",
+        clickXRatio: 0.72,
+        clickYRatio: 0.68,
+        zoom: 1.8,
+        blurRects: [],
+        surfaceLabel: "Save Default Payout",
+      },
+    ],
+  },
+  {
+    key: "dev-bug-repro",
+    category: "Dev Bug Repro",
+    name: "GitHub / Linear API 500 Bug Repro",
+    desc: "Attach redacted click steps with Console errors & failed HTTP 500/503 diagnostics for instant engineering triage.",
+    tags: ["bug-repro", "dev", "checkout"],
+    variables: { release_sha: "v1.0.0-rc2", env_url: "staging.acme.io" },
+    buildTitle: () => "Bug Repro ({{release_sha}}): 500 Checkout Webhook Timeout",
+    diagnostics: {
+      consoleLogs: [
+        { level: "error", message: "TypeError: Cannot read properties of undefined (reading 'checkout_url') @ /assets/checkout.js:142", at: "09:14:21" },
+        { level: "warn", message: "Retry budget exhausted for /api/v1/checkout/confirm (3/3)", at: "09:14:23" },
+      ],
+      failedRequests: [
+        { method: "POST", url: "/api/v1/checkout/confirm?session=[REDACTED]", status: 500, durationMs: 4120, at: "09:14:21" },
+        { method: "GET", url: "/api/v1/billing/status", status: 503, durationMs: 912, at: "09:14:23" },
+      ],
+    },
+    steps: [
+      {
+        actionTitle: 'Open {{env_url}} billing panel and click "Upgrade to Pro"',
+        subtitleText: "Reproduce on {{env_url}} build {{release_sha}} by opening the billing checkout card.",
+        clickXRatio: 0.64,
+        clickYRatio: 0.56,
+        zoom: 1.85,
+        blurRects: [],
+        surfaceLabel: "Trigger Pro Checkout",
+      },
+      {
+        actionTitle: "Submit checkout form -> observe HTTP 500 & console stack",
+        calloutText: "Session token auto-redacted before export",
+        calloutTone: "warn",
+        subtitleText: "Submitting triggers a 500 timeout after 4.1 seconds while keeping auth tokens blurred.",
+        clickXRatio: 0.72,
+        clickYRatio: 0.68,
+        zoom: 1.95,
+        blurRects: [{ x: 0.30, y: 0.28, w: 0.36, h: 0.08 }],
+        surfaceLabel: "POST /api/v1/checkout/confirm -> 500",
+      },
+      {
+        actionTitle: 'Click "Issue MD" to paste repro + console logs into GitHub/Linear',
+        subtitleText: "Export directly as Issue Markdown with full Console and Network failure tables attached.",
+        clickXRatio: 0.78,
+        clickYRatio: 0.22,
+        zoom: 1.75,
+        blurRects: [],
+        surfaceLabel: "Copy Issue Markdown Repro",
+      },
+    ],
+  },
+  {
+    key: "billing-webhook",
+    category: "Billing & Payments",
+    name: "Stripe / Creem Webhook & Payout Verification",
+    desc: "Step-by-step SOP for configuring production webhooks, masking signing secrets, and verifying live events.",
+    tags: ["billing", "webhook", "ops"],
+    variables: { client_name: "Northstar Labs", webhook_url: "https://api.northstar.dev/webhooks" },
+    buildTitle: () => "Billing SOP: Configure {{client_name}} Production Webhook",
+    steps: [
+      {
+        actionTitle: 'Navigate to Developers -> Webhooks for {{client_name}}',
+        subtitleText: "Open the Developers sidebar and select Webhooks inside the {{client_name}} dashboard.",
+        clickXRatio: 0.16,
+        clickYRatio: 0.42,
+        zoom: 1.75,
+        blurRects: [],
+        surfaceLabel: "Developers -> Webhooks",
+      },
+      {
+        actionTitle: 'Paste endpoint "{{webhook_url}}" & mask signing secret',
+        calloutText: "Never share whsec_ keys in plain screenshots",
+        calloutTone: "warn",
+        subtitleText: "Enter {{webhook_url}} and keep the signing secret blurred before sharing with ops.",
+        clickXRatio: 0.56,
+        clickYRatio: 0.48,
+        zoom: 1.9,
+        blurRects: [{ x: 0.32, y: 0.30, w: 0.38, h: 0.08 }],
+        surfaceLabel: "Add Webhook Endpoint",
+      },
+      {
+        actionTitle: 'Click "Send Test Event" and confirm HTTP 200 OK',
+        subtitleText: "Send a test checkout.completed event and verify a green 200 OK response.",
+        clickXRatio: 0.74,
+        clickYRatio: 0.66,
+        zoom: 1.8,
+        blurRects: [],
+        surfaceLabel: "Verify HTTP 200 Delivery",
+      },
+    ],
+  },
+  {
+    key: "support-macro",
+    category: "Customer Support",
+    name: "Zendesk / Intercom SSO & 2FA Reset Macro",
+    desc: "Turn repetitive customer support replies into clickable 3-step visual guides with customer variables.",
+    tags: ["support", "sso", "macro"],
+    variables: { user_email: "alex@client.io", org_name: "Client Workspace" },
+    buildTitle: () => "Support Guide: Reset 2FA for {{user_email}} in {{org_name}}",
+    steps: [
+      {
+        actionTitle: 'Search "{{user_email}}" under {{org_name}} -> Security',
+        subtitleText: "Locate {{user_email}} in the {{org_name}} admin directory under Security.",
+        clickXRatio: 0.48,
+        clickYRatio: 0.28,
+        zoom: 1.8,
+        blurRects: [{ x: 0.30, y: 0.22, w: 0.26, h: 0.07 }],
+        surfaceLabel: "Locate Member Security Profile",
+      },
+      {
+        actionTitle: 'Click "Revoke & Reset 2FA" after verifying identity',
+        calloutText: "Confirm ticket owner email before resetting MFA",
+        calloutTone: "info",
+        subtitleText: "Click Revoke & Reset 2FA to issue a fresh 15-minute enrollment link.",
+        clickXRatio: 0.68,
+        clickYRatio: 0.54,
+        zoom: 1.9,
+        blurRects: [],
+        surfaceLabel: "Revoke & Reset 2FA",
+      },
+      {
+        actionTitle: 'Copy recovery link & embed guide in ticket reply',
+        subtitleText: "Paste the interactive StepCast link directly into your Intercom or Zendesk reply.",
+        clickXRatio: 0.72,
+        clickYRatio: 0.70,
+        zoom: 1.8,
+        blurRects: [],
+        surfaceLabel: "Send Interactive Ticket Reply",
+      },
+    ],
+  },
+  {
+    key: "security-2fa",
+    category: "IT & Security",
+    name: "Employee Hardware Passkey & Key Rotation",
+    desc: "Onboard new engineers to hardware passkeys and quarterly API key rotation without leaking secrets.",
+    tags: ["security", "it", "onboarding"],
+    variables: { env_name: "Production", team_name: "Platform Eng" },
+    buildTitle: () => "Security SOP: Rotate {{env_name}} Keys for {{team_name}}",
+    steps: [
+      {
+        actionTitle: 'Open Vault Settings -> "{{env_name}} Access Tokens"',
+        subtitleText: "Open the team vault and filter for {{env_name}} credentials owned by {{team_name}}.",
+        clickXRatio: 0.20,
+        clickYRatio: 0.36,
+        zoom: 1.75,
+        blurRects: [],
+        surfaceLabel: "Open Production Access Tokens",
+      },
+      {
+        actionTitle: 'Click "Generate Replacement Key" & blur token value',
+        calloutText: "Keep old key active for 10 min during zero-downtime deploy",
+        calloutTone: "warn",
+        subtitleText: "Generate a replacement key while StepCast automatically keeps the raw secret blurred.",
+        clickXRatio: 0.62,
+        clickYRatio: 0.50,
+        zoom: 1.9,
+        blurRects: [{ x: 0.31, y: 0.27, w: 0.40, h: 0.08 }],
+        surfaceLabel: "Rotate Secret Safely",
+      },
+      {
+        actionTitle: 'Revoke legacy token & export audit PDF for {{team_name}}',
+        subtitleText: "Revoke the retired token and archive a timestamped local PDF for compliance.",
+        clickXRatio: 0.74,
+        clickYRatio: 0.68,
+        zoom: 1.8,
+        blurRects: [],
+        surfaceLabel: "Revoke Legacy Key & Archive",
+      },
+    ],
+  },
+  {
+    key: "release-changelog",
+    category: "Product Marketing",
+    name: "Interactive Release Changelog & Feature Demo",
+    desc: "Ship clickable feature launch demos with optical zoom & voiceover subtitles for Notion, Docs, or X.",
+    tags: ["changelog", "demo", "marketing"],
+    variables: { release_ver: "v1.0.0", feature_name: "SOP Template Library" },
+    buildTitle: () => "What's New in {{release_ver}}: {{feature_name}} Walkthrough",
+    steps: [
+      {
+        actionTitle: 'Click "{{feature_name}}" in the top Studio toolbar',
+        subtitleText: "In {{release_ver}}, open {{feature_name}} directly from the Studio header.",
+        clickXRatio: 0.52,
+        clickYRatio: 0.24,
+        zoom: 1.85,
+        blurRects: [],
+        surfaceLabel: "Open Template Library",
+      },
+      {
+        actionTitle: 'Pick a preset & customize {{variables}} in real time',
+        calloutText: "Zero cloud upload — 100% local rendering",
+        calloutTone: "info",
+        subtitleText: "Swap template variables live and preview optical zoom focus on every step.",
+        clickXRatio: 0.58,
+        clickYRatio: 0.54,
+        zoom: 1.9,
+        blurRects: [],
+        surfaceLabel: "Customize Live Variables",
+      },
+      {
+        actionTitle: 'Export as Auto-Zoom GIF or Embed </> iframe for {{release_ver}} notes',
+        subtitleText: "Export a subtitled Auto-Zoom GIF or copy a clean iframe embed for your changelog.",
+        clickXRatio: 0.76,
+        clickYRatio: 0.66,
+        zoom: 1.85,
+        blurRects: [],
+        surfaceLabel: "Export GIF or Embed Snippet",
+      },
+    ],
+  },
+];
+
+function buildTemplateGuide(templateKey) {
+  const tpl = SOP_TEMPLATE_PRESETS.find((t) => t.key === templateKey) || SOP_TEMPLATE_PRESETS[0];
+  const guide = {
+    id: `sc_sample_${tpl.key}_${Date.now().toString(36)}`,
+    title: tpl.buildTitle(),
+    tags: [...tpl.tags],
+    variables: { ...(tpl.variables || {}) },
+    startedAt: new Date().toISOString(),
+    steps: tpl.steps.map((s, idx) => ({
+      index: idx + 1,
+      actionTitle: s.actionTitle,
+      calloutText: s.calloutText || "",
+      calloutTone: s.calloutTone || "info",
+      subtitleText: s.subtitleText || "",
+      clickXRatio: s.clickXRatio,
+      clickYRatio: s.clickYRatio,
+      zoom: s.zoom || 1.8,
+      blurRects: (s.blurRects || []).map((r) => ({ ...r })),
+      screenshot: makeSampleSvgDataUrl(idx + 1, s.surfaceLabel || s.actionTitle, s.clickXRatio, s.clickYRatio),
+    })),
+  };
+  if (tpl.diagnostics) {
+    guide.diagnostics = {
+      consoleLogs: tpl.diagnostics.consoleLogs.map((l) => ({ ...l })),
+      failedRequests: tpl.diagnostics.failedRequests.map((r) => ({ ...r })),
+    };
+  }
+  return guide;
+}
+
+function openTemplatesModal() {
+  const backdrop = document.getElementById("tpl-modal-backdrop");
+  const grid = document.getElementById("tpl-grid");
+  if (!backdrop || !grid) return;
+  grid.innerHTML = "";
+  SOP_TEMPLATE_PRESETS.forEach((tpl) => {
+    const card = document.createElement("div");
+    card.className = "tpl-card";
+    const varKeys = Object.keys(tpl.variables || {});
+    card.innerHTML = `
+      <div>
+        <div class="tpl-cat">${escapeHtml(tpl.category)} · ${tpl.steps.length} Steps</div>
+        <div class="tpl-title">${escapeHtml(tpl.name)}</div>
+        <div class="tpl-desc" style="margin-top:4px;">${escapeHtml(tpl.desc)}</div>
+      </div>
+      <div class="tpl-meta">
+        <div class="tpl-vars">${varKeys.map((k) => `<span class="tpl-var-chip">{{${escapeHtml(k)}}}</span>`).join("")}</div>
+        <button class="primary sm" data-tpl-key="${escapeHtml(tpl.key)}">Use Template →</button>
+      </div>
+    `;
+    card.querySelector("button")?.addEventListener("click", async () => {
+      const g = buildTemplateGuide(tpl.key);
+      vault.unshift(g);
+      currentGuide = g;
+      activeStepIdx = 0;
+      await persistVault();
+      renderSidebar(document.getElementById("inp-search")?.value || "");
+      renderStage();
+      closeTemplatesModal();
+      showToast(`Loaded template: ${tpl.name}`);
+    });
+    grid.appendChild(card);
+  });
+  backdrop.classList.remove("hidden");
+}
+
+function closeTemplatesModal() {
+  document.getElementById("tpl-modal-backdrop")?.classList.add("hidden");
+}
+
+/* Legacy placeholder removed — superseded by buildTemplateGuide("saas-onboarding") */
+function _legacySampleUnused() {
   return {
     id: "sc_sample_" + Date.now().toString(36),
     title: "Client Onboarding: Connect {{company_name}} Payout & API Keys",
@@ -2180,6 +2508,12 @@ document.getElementById("btn-new-guide").addEventListener("click", async () => {
   if (!newId) return;
   renderStage();
   showToast("Created new empty SOP guide");
+});
+
+document.getElementById("btn-templates")?.addEventListener("click", openTemplatesModal);
+document.getElementById("btn-close-tpl-modal")?.addEventListener("click", closeTemplatesModal);
+document.getElementById("tpl-modal-backdrop")?.addEventListener("click", (e) => {
+  if (e.target.id === "tpl-modal-backdrop") closeTemplatesModal();
 });
 
 document.getElementById("btn-demo").addEventListener("click", async () => {

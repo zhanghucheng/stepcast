@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 APP_NAME="StepCast"
-VERSION="0.9.0"
+VERSION="1.0.0"
 BUILD_DIR="$ROOT_DIR/release_artifacts"
 APP_BUNDLE="$BUILD_DIR/${APP_NAME}.app"
 DMG_OUT="$BUILD_DIR/StepCast-macOS-v${VERSION}.dmg"
@@ -173,7 +173,7 @@ mkdir -p "$DMG_STAGE"
 cp -R "$APP_BUNDLE" "$DMG_STAGE/"
 ln -s /Applications "$DMG_STAGE/Applications"
 cat > "$DMG_STAGE/First-Run-macOS-Tip.txt" << 'TXT'
-StepCast Desktop Studio for macOS (v0.2.0 Universal)
+StepCast Desktop Studio for macOS (v1.0.0 Universal)
 ====================================================
 1. Drag StepCast.app into your Applications folder.
 2. Because this open-source build is not yet Apple-notarized:
